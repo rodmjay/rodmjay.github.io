@@ -24,12 +24,10 @@ const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a
 for (const v of desc.variants) {
   const { data, info } = await sharp(local(v.image)).removeAlpha().resize({ width: Math.round(v.size[0] / 2) }).raw().toBuffer({ resolveWithObject: true });
   const W = info.width, H = info.height, N = W * H;
-  const L = new Float32Array(N), S = new Float32Array(N), warm = new Uint8Array(N);
+  const L = new Float32Array(N), warm = new Uint8Array(N);
   for (let i = 0; i < N; i++) {
     const r = data[i * 3], g = data[i * 3 + 1], b = data[i * 3 + 2];
-    const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
     L[i] = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-    S[i] = mx ? (mx - mn) / mx : 0;
     warm[i] = r > 170 && g > 110 && b < 0.75 * r && r >= g ? 1 : 0;
   }
   const hz = Math.round(v.horizon * H);
@@ -60,12 +58,18 @@ for (const v of desc.variants) {
   }
   const land = blur(landRaw, 3);
 
-  // Ridge line per column: the topmost snowy point (bright, unsaturated) between 25% and the horizon, then a running
-  // minimum over ±3% of the width so gaps between peaks don't let the sky reach down into the haze.
+  // Ridge line per column: walking down from 20% of the height, the first clear step in colour (the dusk plate's sky is
+  // a cloudless gradient, so it changes by a level or two over 3 px and the mountain's edge by far more; the alpenglow
+  // makes the snow as pink as the sky, so a "bright and unsaturated snow" rule no longer works), skipping the moon. Then a
+  // running minimum over ±3% of the width so gaps between peaks don't let the sky reach down into the haze.
   const ridge = new Float32Array(W).fill(Math.round(0.45 * H)), found = new Uint8Array(W);
-  for (let x = 0; x < W; x++) for (let y = Math.round(0.25 * H); y < hz; y++) {
-    const i = y * W + x;
-    if (L[i] > 150 && S[i] < 0.28 && Math.hypot(x - mxp, y - myp) > mr * 2.5) { ridge[x] = y; found[x] = 1; break; }
+  const rgb = (x, y) => { const i = (y * W + x) * 3; return [data[i], data[i + 1], data[i + 2]]; };
+  const step = (x, y) => { const a = rgb(x, y - 3), b = rgb(x, y); return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); };
+  for (let x = 0; x < W; x++) for (let y = Math.round(0.2 * H) + 6; y < hz; y++) {
+    if (Math.hypot(x - mxp, y - myp) <= mr * 2.5) continue;
+    // A jump, not the gradient: the belt's lower edge is steep but smooth, so its steps come in a run of similar size.
+    const s = step(x, y);
+    if (s > 14 && s > 2.5 * step(x, y - 3)) { ridge[x] = y; found[x] = 1; break; }
   }
   const span = Math.round(0.03 * W), ridgeMin = new Float32Array(W);
   for (let x = 0; x < W; x++) { let m = hz; for (let k = -span; k <= span; k++) m = Math.min(m, ridge[Math.min(W - 1, Math.max(0, x + k))]); ridgeMin[x] = m; }
@@ -80,14 +84,13 @@ for (const v of desc.variants) {
   const line = (x) => (traced ? tracedAt(x) : found[x] ? ridge[x] : ridgeMin[x]); // no snow found in a column: the conservative line
   // Snap each column down to the mountain's own edge: the traced polyline's straight segments cut corners above concave
   // slopes and valleys, leaving strips of painted sky that read as a halo along the peaks (Designer 11/27). Below the line,
-  // find the first pixel whose colour leaves the sky's (measured just above the line) by a clear margin, within 24 px,
-  // passing over the pink glow;
+  // find the first pixel whose colour leaves the sky's (measured just above the line) by a clear margin, within 24 px
+  // (the pink is the alpenglow now, Rod 11/29, so it is no longer skipped as sky);
   // then a median across 9 columns removes single-column teeth where dark rock meets the sky.
   const px3 = (x, y) => { const i = (y * W + x) * 3; return [data[i], data[i + 1], data[i + 2]]; };
   const snapped = (x) => {
     const y0 = Math.round(line(x)), ref = px3(x, Math.max(0, y0 - 4));
     for (let y = y0 - 2; y <= Math.min(hz - 1, y0 + 24); y++) { const c = px3(x, y);
-      if (c[0] > c[1] * 1.06) continue; // the twilight's pink glow is sky (Rod rejected it); snow is neutral or blue
       if (Math.hypot(c[0] - ref[0], c[1] - ref[1], c[2] - ref[2]) > 38) return y; }
     return y0;
   };
