@@ -254,3 +254,43 @@ modules. Each later stage is reviewed by eye before the next.
 7. Add the Scene control.
 
 Each step is its own commit to `next` and its own staging check.
+
+## Addendum, 11/30: the purple mountain dusk, and no snap
+
+Rod (by voice to Duet, 11/29): "I don't really like the way the clouds work on the rodmjay.com. It starts as an image and
+then it snaps to the GPU cloud procedural generation. And it looks weird. So, what I want to do is, I would like you to
+study the purple mountain majesty … Keep the clouds pretty much empty … it would be nice if we can still show the moon,
+but the moon doesn't have to be so big … we will still use procedural clouds and procedural water, and they need to
+match. The water needs to reflect the sky. And I want to see the purple mountains." Full spec: the Google Doc "Duet
+handoff: rodmjay.com purple mountain panorama".
+
+**Why it snapped.** The canvas drew its own blurred "clear sky" and about 60 % procedural cover over the plate's painted
+clouds, so the first canvas frame was a different sky from the `<img>`, which broke this ADR's own rule above.
+
+**What changed (option A of the spec):**
+- **A new dusk plate**, about ten minutes after sunset: alpenglow on Olympus, Twin Peaks and Lone Peak, the Belt of Venus
+  above them, Earth's shadow band on the ridge, city lights on, and a **cloudless** sky. It re-lights the same scene, so
+  the crops (`cover-2560/1920/1280`, phone `cover-m-1125/750`) keep their sizes. The night plate stays as its own state:
+  `cover-night-*` with `home-night.json`, not wired to a page.
+- **The moon is true to scale**: measured in the plate at about 28 px across at 3840 w (0.0037 of the width as a
+  radius). The descriptor's `moon.r` is 0.005 at desktop (the disc plus its faint glow; was 0.016 to 0.025), low inside
+  the pink band left of centre (x 0.33). It lights nothing.
+- **The canvas draws only what moves.** Above the horizon it draws the clouds alone, with their own alpha, over the
+  page's `<img>`: no second sky texture (`skyTex` is now optional and unused here). The clouds are a few thin, high
+  wisps (about 4 to 8 % of the sky, upper sky only, never on the ridge or the moon) in the spec's palette, lit pink and
+  peach from below and the west. They **condense in place**: cover goes 0 → 1 with a smoothstep over the first 11 s, so
+  at t = 0 there is no cloud, and the first frame is the picture by construction.
+- **Removed at this state:** the low cloud layer, the aurora, the star twinkle, the moon as the clouds' light, the moon
+  veil and its occlusion signal, and the shader's "mauve twilight band" filter. That filter turned pink sky blue after
+  Rod rejected pink in the night lighting pass (11/27); his 11/29 words above reverse that for the dusk: the pink is
+  the alpenglow and the Belt of Venus. The mask script no longer treats pink as sky, and finds the ridge as the first
+  sharp step in colour below the smooth sky gradient (the pink snow defeats a "bright and unsaturated" rule).
+- **Water.** The plate's water already mirrors its own sky, peaks and city, so the ripples move it as before. Over it
+  the shader adds the procedural sky in the lake: the cloud sampled at the mirrored point (y' = 2·horizon − y) with the
+  ripple, ×0.75 and a touch more saturated, by Fresnel 0.85 at the far shore to 0.55 near. With no cloud at t = 0 that
+  term is zero at t = 0 (the phase 3 rule above). A moon glitter column, about two moon widths at the shore and widening
+  toward the viewer, fades in over 4 s. City-light streaks are the plate's own, moved by the ripples.
+- **A check that it can't snap again:** `e2e/living-hero.spec.ts` holds the clock so the engine draws exactly its t = 0
+  frame, then captures the cover with the canvas shown and hidden: over the sky the mean difference must stay under 1
+  level and none over 4 (at 1280 and 375). A deliberately broken build (cover at 1 from t = 0) fails it.
+- The name's scrim was re-measured for the new plate (`scripts/hero-legibility.mjs --write`).
