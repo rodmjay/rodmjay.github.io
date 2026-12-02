@@ -7,7 +7,6 @@ import { LivingHero } from "@/components/living-hero/LivingHero";
 import { checkDescriptor } from "@/components/living-hero/descriptor";
 import homeHero from "@/components/living-hero/home.json";
 import { dict, SITE, RECIPES_LIVE, asset } from "@/lib/site.mjs";
-import { DISCOVER_ON } from "@/lib/events.mjs";
 import { meta } from "@/lib/meta";
 // The living hero (docs/adr/0004): built where LIVING_HERO=1 (staging and checks; production once the privacy page lists
 // the "motion" key, Security passes the code and Designer the motion). The descriptor is checked at build here.
@@ -42,14 +41,16 @@ export function Home({ lang }: { lang: Lang }) {
   const about = `${home}about/`;
   // Live projects only, in Designer's order (a project behind an off flag is left out, never "coming soon").
   const projects = [
-    DISCOVER_ON && { key: "slc", href: lang === "en" ? "/slc/" : "/es/slc/", mark: mark("/img/marks/slc-light.svg", "/img/marks/slc-dark.svg") },
+    // The recipe sites, off-site (Rod 12/2: add Shirl's Dijon and Sazonera, take Discover SLC off the list).
+    { key: "shirls", href: "https://shirlsdijon.com", external: true, mark: <span className="home-mark"><img src="/img/marks/shirls.png" width={48} height={48} alt="" /></span> },
+    { key: "sazonera", href: "https://sazonera.com", external: true, mark: mark("/img/marks/sazonera-light.svg", "/img/marks/sazonera-dark.svg") },
     RECIPES_LIVE && { key: "recipes", href: `${home}recipes/`, mark: mark("/img/marks/recipes-light.svg", "/img/marks/recipes-dark.svg") },
     RVP_ON && { key: "test", href: rvpUrl(lang, ""), mark: TEST_MARK },
     // Coming soon, off-site (Rod 11/27 via EA; Business Executive cleared the URLs). No sign-up, no pricing, no availability claim.
     { key: "agencypro", href: "https://agency.squared.pro", external: true, mark: <span className="home-mark"><img src="/img/agencypro-icon.svg" width={48} height={48} alt="" /></span> },
     { key: "privacy", href: "https://privacy.squared.pro", external: true, mark: <span className="home-mark"><img src="/img/privacy-icon.svg" width={48} height={48} alt="" /></span> },
     { key: "blog", href: `${home}blog/`, mark: <span className="home-tile"><img src="/favicon.svg" width={48} height={48} alt="" /></span> },
-  ].filter(Boolean).map((x) => ({ ...(x as { key: "slc" | "recipes" | "test" | "agencypro" | "privacy" | "blog"; href: string; external?: boolean; mark: React.ReactNode }), ...h.projects[(x as { key: string }).key] }));
+  ].filter(Boolean).map((x) => ({ ...(x as { key: "shirls" | "sazonera" | "recipes" | "test" | "agencypro" | "privacy" | "blog"; href: string; external?: boolean; mark: React.ReactNode }), ...h.projects[(x as { key: string }).key] }));
   return (
     <>
       {/* The stage (Rod 11/27; design/specs/rodmjay-home.md): the cover, the avatar straddling its bottom edge, and the name
