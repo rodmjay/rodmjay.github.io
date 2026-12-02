@@ -728,10 +728,6 @@
         "name": "Sazonera",
         "line": "Latin home cooking."
       },
-      "recipes": {
-        "name": "Recipe Book",
-        "line": "Family recipes with photos, filters and notes."
-      },
       "test": {
         "name": "Personality test",
         "line": "A short test about how you work."
