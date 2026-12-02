@@ -75,3 +75,34 @@ test("the hero's shaders compile and link in a real WebGL context", async ({ pag
   test.skip(r === "no webgl", "no WebGL in this browser");
   expect(r).toBe("ok");
 });
+
+// No snap (Rod 11/29: "It starts as an image and then it snaps"): the canvas's first frame is the picture. The clock is
+// held, so the engine draws exactly its t = 0 frame and nothing after it; then the cover is captured with the canvas shown
+// and hidden, and the sky (above the ridge) must match: a mean difference under 1 level and none over 4.
+test("the canvas's first frame is the picture over the sky", async ({ page }) => {
+  const sharp = (await import("sharp")).default;
+  await page.clock.install();
+  await page.goto("/");
+  await page.waitForLoadState("load");
+  const canvas = page.locator("canvas.living-hero");
+  let on = false;
+  for (let i = 0; i < 400 && !on; i++) {
+    await page.clock.runFor(17);
+    on = await canvas.evaluate((c) => c.classList.contains("on"));
+    if (!on) await page.waitForTimeout(10);
+  }
+  test.skip(!on, "the hero didn't start here (no WebGL or too slow)");
+  const cover = page.locator(".cover");
+  const shot = async () => sharp(await cover.screenshot({ animations: "disabled" })).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const a = await shot();
+  await canvas.evaluate((c) => { (c as HTMLElement).style.visibility = "hidden"; });
+  const b = await shot();
+  expect([a.info.width, a.info.height]).toEqual([b.info.width, b.info.height]);
+  // The sky: the top 28 % of the band at every width sits above the highest peak.
+  const W = a.info.width, rows = Math.floor(a.info.height * 0.28);
+  let sum = 0, max = 0;
+  for (let i = 0; i < W * rows * 3; i++) { const d = Math.abs(a.data[i] - b.data[i]); sum += d; if (d > max) max = d; }
+  const mean = sum / (W * rows * 3);
+  expect(mean).toBeLessThan(1);
+  expect(max).toBeLessThan(4);
+});
