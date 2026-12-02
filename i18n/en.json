@@ -720,9 +720,13 @@
     "quotes": "Quotes",
     "privacy": "Privacy",
     "projects": {
-      "slc": {
-        "name": "Discover SLC",
-        "line": "What's on in Salt Lake, tonight and beyond."
+      "shirls": {
+        "name": "Shirl's Dijon",
+        "line": "Shirley's family recipes."
+      },
+      "sazonera": {
+        "name": "Sazonera",
+        "line": "Latin home cooking."
       },
       "recipes": {
         "name": "Recipe Book",
