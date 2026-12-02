@@ -728,10 +728,6 @@
         "name": "Sazonera",
         "line": "Cocina latina de casa."
       },
-      "recipes": {
-        "name": "Recetario familiar",
-        "line": "Recetas familiares con fotos, filtros y notas."
-      },
       "test": {
         "name": "Test de personalidad",
         "line": "Una prueba breve sobre cómo trabaja usted."
