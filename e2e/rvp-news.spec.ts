@@ -37,6 +37,32 @@ test("rvp news: a thin system shows only what it has, in Spanish too, with no si
   await expect(page.locator("html")).toHaveAttribute("lang", "es-419");
 });
 
+// Designer 12/3: a link's padded target must never cover the visible text of a neighbouring link (tapping "Texas"
+// opened the source under it). Every point of a link's own text has to hit that link.
+test("rvp news: no link's target covers another link's text", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  for (const path of ["/es/rvp/systems/gavin-newsom/", "/es/rvp/", "/rvp/systems/gavin-newsom/"]) {
+    await page.goto(path);
+    const stolen = await page.evaluate(() => {
+      const lost: string[] = [];
+      for (const a of document.querySelectorAll<HTMLAnchorElement>("main a")) {
+        const pad = parseFloat(getComputedStyle(a).paddingTop) || 0;
+        a.scrollIntoView({ block: "center" });
+        for (const r of a.getClientRects()) {
+          if (r.width < 2) continue;
+          // The top and bottom edge of this line's own text, inside the padding.
+          for (const y of [r.top + pad + 1, r.bottom - pad - 1]) {
+            const hit = document.elementFromPoint(r.left + r.width / 2, y)?.closest("a");
+            if (hit !== a) lost.push(`${a.textContent?.trim().slice(0, 30)} -> ${hit?.textContent?.trim().slice(0, 30)}`);
+          }
+        }
+      }
+      return [...new Set(lost)];
+    });
+    expect(stolen, path).toEqual([]);
+  }
+});
+
 test("rvp news: the test's other old addresses still redirect", async ({ request }) => {
   for (const [from, to] of [["/rvp/take/", "/personality-test/take/"], ["/es/rvp/result/", "/es/personality-test/result/"], ["/rvp/healer/", "/personality-test/healer/"]]) {
     const r = await request.get(from, { maxRedirects: 0 });

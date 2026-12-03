@@ -27,9 +27,15 @@
 .rvpn-page .ds-list-item.interactive { color: inherit; }
 .rvpn-sub { margin-top: var(--space-1); }
 .rvpn-ext { width: 1em; height: 1em; margin-left: 0.25em; vertical-align: -0.125em; fill: currentColor; }
-/* 48px targets: a link on its own line is 48px tall; one inside a sentence gets the height as padding, so the line doesn't grow. */
+/* Targets (Designer 12/3): a link on its own line is 48px tall. A link inside a line of text is exempt from 48: it gets
+   only as much padding as fits between the lines, so its target never covers the visible text of the link above or
+   below it. Lines that hold several name links are spaced 2rem apart to make that room. */
 .rvpn-back { display: inline-flex; align-items: center; min-height: 48px; }
-.rvpn-src, .rvpn-roles a, .rvpn-rel a, .rvpn-page .headline a { padding-block: 0.75rem; }
+.rvpn-page .headline a { padding-block: 0.75rem; }
+/* .ds-list-item .supporting sets its own line-height, so the relation line needs the longer selector to win. */
+.rvpn-page .ds-list-item .rvpn-rel, .rvpn-roles dd { line-height: 2rem; }
+.rvpn-rel a, .rvpn-roles a { padding-block: 0.4375rem; }
+.rvpn-src { padding-block: 0.5rem; }
 .rvpn-nw { white-space: nowrap; }
 .rvpn-story { padding: var(--space-4); }
 .rvpn-story h2 a { color: inherit; }
