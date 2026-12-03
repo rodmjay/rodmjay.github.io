@@ -751,5 +751,81 @@
     "motionOff": "Movimiento desactivado",
     "motionNameOn": "Movimiento: activado",
     "motionNameOff": "Movimiento: desactivado"
+  },
+  "rvpNews": {
+    "name": "RVP System",
+    "home": "RVP System, noticias",
+    "label": "Secciones",
+    "news": "Noticias",
+    "systems": "Sistemas",
+    "test": "Hacer la prueba",
+    "privacy": "Privacidad",
+    "newsLede": "Cada noticia, de quién trata y lo que mostró.",
+    "systemsDescription": "Las personas, organizaciones y lugares de los que tratan las noticias.",
+    "noDate": "Sin fecha",
+    "in1": "En 1 noticia",
+    "inN": "En {n} noticias",
+    "showed": "Qué mostró",
+    "role": {
+      "principal": "Quién actuó",
+      "stakeholder": "A quién afecta",
+      "commentator": "Quién opinó",
+      "context": "También se menciona",
+      "published": "Publicó",
+      "wrote": "Escribió"
+    },
+    "group": {
+      "person": "Personas",
+      "party": "Partidos",
+      "organization": "Organizaciones",
+      "group": "Grupos",
+      "place": "Lugares",
+      "other": "Otros",
+      "source": "Medios y autores"
+    },
+    "kind": {
+      "person": "Persona",
+      "party": "Partido",
+      "organization": "Organización",
+      "group": "Grupo",
+      "place": "Lugar",
+      "other": "Otro"
+    },
+    "resources": "Recursos",
+    "resourcesSub": "Con qué cuenta",
+    "holds": "Tiene",
+    "loses": "Pierde",
+    "values": "Valores",
+    "valuesSub": "Qué elige cuando tiene que escoger",
+    "said": "Lo dicho",
+    "shown": "Lo que muestran los actos",
+    "over": "{w} por encima de {l}",
+    "compared": "Lo dicho frente a los actos",
+    "notEnough": "Todavía no hay suficiente evidencia.",
+    "untested": "Ningún acto ha puesto a prueba lo dicho.",
+    "processes": "Procesos",
+    "processesSub": "Cómo actúa",
+    "timeline": "Cronología",
+    "backed": "Apoyos y oposición",
+    "link": {
+      "allied": "{a} apoyó a {b}.",
+      "opposed": "{a} se opuso a {b}.",
+      "criticizes": "{a} criticó a {b}."
+    },
+    "action": {
+      "signs_law": "Firmó {what}",
+      "vetoes": "Vetó {what}",
+      "campaigns": "Hizo campaña por {what}",
+      "authors": "Presentó {what}",
+      "criticizes": "Criticó a {what}"
+    },
+    "ownWords": "En sus propias palabras",
+    "stories": "Noticias y fuentes",
+    "weak": {
+      "estimate": "una estimación externa",
+      "columnist": "la opinión de un columnista",
+      "other": "una descripción de terceros"
+    },
+    "systemDescription": "Lo que las noticias registran sobre {name}: con qué cuenta, qué elige cuando tiene que escoger y cómo actúa."
   }
 }

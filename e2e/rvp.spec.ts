@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
 // The RVP archetype test (src/rvp): take it start to finish, read the result from the link, reopen it, Spanish, and
 // nothing sent anywhere while taking it. Skipped where the test isn't built (RVP_ON off: production before Rod's yes).
@@ -126,6 +126,8 @@ test("rvp: old /rvp/ links 301 to the personality test, the result link keeps it
   await built(page, "/personality-test/");
   for (const [from, to] of [["/rvp/", "/personality-test/"], ["/rvp/take/", "/personality-test/take/"], ["/rvp/strategist/", "/personality-test/strategist/"],
     ["/es/rvp/", "/es/personality-test/"], ["/es/rvp/result/", "/es/personality-test/result/"], ["/es/rvp/strategist/", "/es/personality-test/strategist/"]]) {
+    // Where RVP System's news pages are built (RVP_NEWS_ON), /rvp/ and /es/rvp/ are their home (e2e/rvp-news.spec.ts).
+    if (/\/rvp\/$/.test(from) && existsSync("out/rvp/systems/index.html")) continue;
     const r = await request.get(from, { maxRedirects: 0 });
     expect(r.status(), from).toBe(301);
     expect(new URL(r.headers()["location"], "http://x").pathname, from).toBe(to);

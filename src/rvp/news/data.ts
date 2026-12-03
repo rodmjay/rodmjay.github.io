@@ -1,0 +1,122 @@
+// RVP System news: the stories the RPV classifier has read and a profile of each system in them (a system is a person,
+// organization, party or place; Rod 12/3: "news site ... with page for each system"). Build time only, no browser code.
+// db.json is a hand export of the classifier database (English, as stored); words.json holds our headlines, display
+// names and the Spanish. Anything without its Spanish, or pointing at an id that isn't there, fails the build.
+// shortcut: a committed snapshot, re-exported by hand; move to a build-time feed (an Edge Function over curated views,
+// through DBA and Security) once the classifier ingests on its own.
+import dbJson from "./db.json" with { type: "json" };
+import wordsJson from "./words.json" with { type: "json" };
+
+export type Lang = "en" | "es";
+export type Text = { en: string; es: string };
+export type Role = "principal" | "stakeholder" | "commentator" | "context";
+export type System = { id: string; slug: string; name: Text; kind: string; qid: string | null; hasPage: boolean };
+export type Story = { id: string; url: string; date: string | null; title: Text; outlet: System; author: System | null; roles: { system: System; role: Role }[]; claims: Claim[] };
+export type Claim = { id: string; system: System; about: System | null; cat: string; link: string | null; attr: string; text: Text; quote: string | null; speaker: System | null; story: Story; on: string | null };
+export type Pair = { system: System; winner: Text; loser: Text; kind: "stated" | "revealed"; event: Text | null; on: string | null; claim: Claim };
+export type Event = { actor: System; type: string; target: System | null; what: Text | null; on: string; claim: Claim };
+export type Link = { from: System; to: System; type: string; on: string | null; claim: Claim };
+export type Gap = { held: number; reversed: number; untested: number; enough: boolean };
+
+type Words = { headlines: Record<string, Text>; names: Record<string, Text>; ownWords: Record<string, string>; claims: Record<string, string>; phrases: Record<string, string> };
+const db = dbJson, words = wordsJson as unknown as Words;
+const bad: string[] = [];
+const slugify = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/&/g, " ").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const es = (en: string | null): Text | null => {
+  if (en == null) return null;
+  const t = words.phrases[en];
+  if (!t?.trim()) bad.push(`no Spanish for "${en}"`);
+  return { en, es: t ?? en };
+};
+
+const byId = new Map<string, System>();
+for (const s of db.systems) {
+  const name = words.names[s.id] ?? { en: s.name, es: s.name };
+  byId.set(s.id, { id: s.id, slug: slugify(name.en), name, kind: s.kind, qid: s.qid, hasPage: false });
+}
+const sys = (id: string | null, where: string): System => {
+  const s = id ? byId.get(id) : undefined;
+  if (!s) { bad.push(`${where}: unknown system ${id}`); return { id: String(id), slug: "", name: { en: "", es: "" }, kind: "", qid: null, hasPage: false }; }
+  return s;
+};
+
+const storyById = new Map<string, Story>();
+for (const o of db.sources) {
+  const title = words.headlines[o.id];
+  if (!title?.en?.trim() || !title?.es?.trim()) bad.push(`story ${o.id}: no headline in both languages`);
+  if (!/^https:\/\//.test(o.url)) bad.push(`story ${o.id}: the link must be https`);
+  storyById.set(o.id, { id: o.id, url: o.url, date: o.date, title: title ?? { en: "", es: "" }, outlet: sys(o.outlet, `story ${o.id} outlet`),
+    author: o.author ? sys(o.author, `story ${o.id} author`) : null, roles: o.roles.map((r) => ({ system: sys(r.s, `story ${o.id} role`), role: r.r as Role })), claims: [] });
+}
+
+const claimById = new Map<string, Claim>();
+for (const c of db.claims) {
+  const story = storyById.get(c.src), esText = words.claims[c.id];
+  if (!story) { bad.push(`claim ${c.id}: unknown source ${c.src}`); continue; }
+  if (!esText?.trim()) bad.push(`claim ${c.id}: no Spanish`);
+  // A quote is shown only when it is the system's own words (words.json ownWords), never a line of the outlet's prose.
+  const speaker = words.ownWords[c.id] ? sys(words.ownWords[c.id], `ownWords ${c.id}`) : null;
+  if (speaker && !c.quote) bad.push(`ownWords ${c.id}: the claim has no quote`);
+  const claim: Claim = { id: c.id, system: sys(c.s, `claim ${c.id}`), about: c.o ? sys(c.o, `claim ${c.id} object`) : null, cat: c.cat, link: (c as { link?: string }).link ?? null, attr: c.attr,
+    text: { en: c.text, es: esText ?? c.text }, quote: speaker ? c.quote : null, speaker, story, on: c.on };
+  claimById.set(c.id, claim);
+  story.claims.push(claim);
+}
+const claim = (id: string, where: string): Claim => {
+  const c = claimById.get(id);
+  if (!c) bad.push(`${where}: unknown claim ${id}`);
+  return c as Claim;
+};
+
+const PAIRS: Pair[] = db.pairs.map((p) => ({ system: sys(p.s, "pair"), winner: es(p.w)!, loser: es(p.l)!, kind: p.kind as Pair["kind"], event: es(p.ev), on: p.on, claim: claim(p.c, "pair") }));
+const EVENTS: Event[] = db.events.map((e) => ({ actor: sys(e.a, "event"), type: e.type, target: e.t ? sys(e.t, "event target") : null, what: es(e.tt), on: e.on, claim: claim(e.c, "event") }));
+const LINKS: Link[] = db.links.map((l) => ({ from: sys(l.f, "link"), to: sys(l.to, "link"), type: l.type, on: l.on, claim: claim(l.c, "link") }));
+const ABILITIES = db.abilities.map((a) => ({ system: sys(a.s, "ability"), ladder: a.ladder, rung: a.rung, label: es(a.label)!, claim: claim(a.c, "ability") }));
+const GAPS = new Map(db.gaps.map((g) => [g.s, { held: g.held, reversed: g.reversed, untested: g.untested, enough: g.enough } as Gap]));
+
+/** Stories, newest first; the ones with no recorded date go last, in the export's order. */
+export const STORIES: Story[] = [...storyById.values()].sort((a, b) => (a.date && b.date ? b.date.localeCompare(a.date) : a.date ? -1 : b.date ? 1 : 0));
+
+// A system gets a page when something is recorded about it (a claim, a part in a story, a link, an action) or it
+// published or wrote a story (design/specs/rvp-news.md). The untouched ones (the 50 states) have none.
+for (const c of claimById.values()) { c.system.hasPage = true; if (c.about) c.about.hasPage = true; }
+for (const s of STORIES) { s.outlet.hasPage = true; if (s.author) s.author.hasPage = true; for (const r of s.roles) r.system.hasPage = true; }
+for (const l of LINKS) { l.from.hasPage = true; l.to.hasPage = true; }
+for (const e of EVENTS) e.actor.hasPage = true;
+export const SYSTEMS: System[] = [...byId.values()].filter((s) => s.hasPage).sort((a, b) => a.name.en.localeCompare(b.name.en));
+{
+  const seen = new Set<string>();
+  for (const s of SYSTEMS) { if (!s.slug || seen.has(s.slug)) bad.push(`system ${s.id}: slug "${s.slug}" is empty or used twice`); seen.add(s.slug); }
+}
+if (bad.length) throw new Error(`RVP news: ${bad.join("; ")}`);
+
+/** Only published or wrote stories: nothing recorded about it and no part in a story ("Outlets and writers" on the index). */
+export const onlySource = (s: System) => ![...claimById.values()].some((c) => c.system === s || c.about === s) && !STORIES.some((t) => t.roles.some((r) => r.system === s))
+  && !LINKS.some((l) => l.from === s || l.to === s) && !EVENTS.some((e) => e.actor === s);
+export const systemBySlug = (slug: string) => SYSTEMS.find((s) => s.slug === slug) ?? null;
+const byDate = <T extends { on: string | null }>(xs: T[]) => [...xs].sort((a, b) => (a.on && b.on ? a.on.localeCompare(b.on) : a.on ? -1 : b.on ? 1 : 0));
+
+/** Everything recorded about one system, in the order the page reads. Empty lists mean the section is left out. */
+export function profile(s: System) {
+  const own = [...claimById.values()].filter((c) => c.system === s);
+  return {
+    system: s,
+    resources: own.filter((c) => c.cat === "resource"),
+    processes: ABILITIES.filter((a) => a.system === s),
+    said: byDate(PAIRS.filter((p) => p.system === s && p.kind === "stated")),
+    shown: byDate(PAIRS.filter((p) => p.system === s && p.kind === "revealed")),
+    gap: GAPS.get(s.id) ?? null,
+    timeline: byDate(EVENTS.filter((e) => e.actor === s)),
+    // Backed or opposed, both directions: the links, plus a criticism aimed at another system that no link already records.
+    links: byDate([...LINKS, ...EVENTS.filter((e) => e.target && !LINKS.some((l) => l.from === e.actor && l.to === e.target && l.claim === e.claim))
+      .map((e) => ({ from: e.actor, to: e.target as System, type: e.type, on: e.on as string | null, claim: e.claim }))].filter((l) => l.from === s || l.to === s)),
+    ownWords: byDate(own.filter((c) => c.speaker === s)),
+    stories: STORIES.filter((t) => t.outlet === s || t.author === s || t.roles.some((r) => r.system === s)),
+  };
+}
+
+export const BASE: Record<Lang, string> = { en: "/rvp/", es: "/es/rvp/" };
+export const newsUrl = (lang: Lang, page = "") => `${BASE[lang]}${page ? `${page}/` : ""}`;
+export const systemUrl = (lang: Lang, s: System) => newsUrl(lang, `systems/${s.slug}`);
+/** Built only where RVP_NEWS_ON=1 (staging and pull-request checks). Production waits for the reviews and Rod's yes. */
+export const RVP_NEWS_ON = process.env.RVP_NEWS_ON === "1";

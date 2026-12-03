@@ -751,5 +751,81 @@
     "motionOff": "Motion off",
     "motionNameOn": "Motion: on",
     "motionNameOff": "Motion: off"
+  },
+  "rvpNews": {
+    "name": "RVP System",
+    "home": "RVP System, news",
+    "label": "Sections",
+    "news": "News",
+    "systems": "Systems",
+    "test": "Take the test",
+    "privacy": "Privacy",
+    "newsLede": "Each story, who it is about, and what it showed.",
+    "systemsDescription": "Everyone and everything the stories are about.",
+    "noDate": "No date",
+    "in1": "In 1 story",
+    "inN": "In {n} stories",
+    "showed": "What it showed",
+    "role": {
+      "principal": "Who acted",
+      "stakeholder": "Who is affected",
+      "commentator": "Who commented",
+      "context": "Also mentioned",
+      "published": "Published",
+      "wrote": "Wrote"
+    },
+    "group": {
+      "person": "People",
+      "party": "Parties",
+      "organization": "Organizations",
+      "group": "Groups",
+      "place": "Places",
+      "other": "Other",
+      "source": "Outlets and writers"
+    },
+    "kind": {
+      "person": "Person",
+      "party": "Party",
+      "organization": "Organization",
+      "group": "Group",
+      "place": "Place",
+      "other": "Other"
+    },
+    "resources": "Resources",
+    "resourcesSub": "What it has",
+    "holds": "Has",
+    "loses": "Loses",
+    "values": "Values",
+    "valuesSub": "What it picks when it must choose",
+    "said": "Said",
+    "shown": "Shown by actions",
+    "over": "{w} over {l}",
+    "compared": "Said and shown, compared",
+    "notEnough": "Not enough evidence yet.",
+    "untested": "No stated choice has been tested by an action.",
+    "processes": "Processes",
+    "processesSub": "How it acts",
+    "timeline": "Timeline",
+    "backed": "Backed or opposed",
+    "link": {
+      "allied": "{a} backed {b}.",
+      "opposed": "{a} opposed {b}.",
+      "criticizes": "{a} criticized {b}."
+    },
+    "action": {
+      "signs_law": "Signed {what}",
+      "vetoes": "Vetoed {what}",
+      "campaigns": "Campaigned for {what}",
+      "authors": "Authored {what}",
+      "criticizes": "Criticized {what}"
+    },
+    "ownWords": "In their own words",
+    "stories": "Stories and sources",
+    "weak": {
+      "estimate": "an outside estimate",
+      "columnist": "a columnist's view",
+      "other": "another party's description"
+    },
+    "systemDescription": "What the news records about {name}: what it has, what it picks when it must choose, and how it acts."
   }
 }
