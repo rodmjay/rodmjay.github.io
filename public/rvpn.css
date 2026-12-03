@@ -1,0 +1,49 @@
+/* RVP System's own stylesheet (design/specs/rvp-news.md). Linked only by its own root layout (src/rvp/news/Layout.tsx);
+   the personal site's site.css never loads here. Layout only: every color, size and font is a design-system token. */
+[data-brand="rod"] body.rvpn { --gutter: 16px; margin: 0; background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); }
+@media (min-width: 600px) { [data-brand="rod"] body.rvpn { --gutter: 24px; } }
+.rvpn-skip { position: absolute; left: -9999px; }
+.rvpn-skip:focus { left: var(--space-4); top: var(--space-4); z-index: 10; }
+
+/* Header: wordmark, the three links, the language menu. Below 600px the links take a second row; no Menu button. */
+.rvpn-bar { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-6); min-height: 64px; padding: 0 var(--gutter);
+  border-bottom: 1px solid var(--md-sys-color-outline-variant); background: var(--md-sys-color-surface); }
+.rvpn-lang { order: 2; }
+.rvpn-brand { display: inline-flex; align-items: center; min-height: 48px; margin-right: auto; text-decoration: none; color: var(--md-sys-color-on-surface);
+  font: 700 var(--md-sys-typescale-title-large-size)/1 var(--md-ref-typeface-brand, var(--md-ref-typeface-plain)); }
+.rvpn-links { display: flex; flex-wrap: wrap; order: 3; flex-basis: 100%; margin-inline: calc(-1 * var(--space-3)); }
+.rvpn-links a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 var(--space-3); text-decoration: none; white-space: nowrap;
+  color: var(--md-sys-color-on-surface-variant); font-weight: 500; border-bottom: 3px solid transparent; }
+.rvpn-links a:hover { color: var(--md-sys-color-on-surface); }
+.rvpn-links a[aria-current="page"] { color: var(--md-sys-color-on-surface); border-bottom-color: var(--md-sys-color-primary); }
+@media (min-width: 600px) { .rvpn-links { order: 1; flex-basis: auto; margin-inline: 0; gap: var(--space-2); } }
+
+/* One column: 720px, system pages 960px. */
+.rvpn-page { --container: 45rem; padding-block: var(--space-8) 0; }
+.rvpn-page.wide { --container: 60rem; }
+.rvpn-page > section { margin-top: var(--space-6); }
+.rvpn-page :is(h1, h2, h3, p, dl, dd, figure, blockquote) { margin: 0; }
+.rvpn-page a { color: var(--md-sys-color-primary); text-underline-offset: 3px; }
+.rvpn-page .ds-list-item.interactive { color: inherit; }
+.rvpn-sub { margin-top: var(--space-1); }
+.rvpn-ext { width: 1em; height: 1em; margin-left: 0.25em; vertical-align: -0.125em; fill: currentColor; }
+/* 48px targets: a link on its own line is 48px tall; one inside a sentence gets the height as padding, so the line doesn't grow. */
+.rvpn-back { display: inline-flex; align-items: center; min-height: 48px; }
+.rvpn-src, .rvpn-roles a, .rvpn-rel a, .rvpn-page .headline a { padding-block: 0.75rem; }
+.rvpn-nw { white-space: nowrap; }
+.rvpn-story { padding: var(--space-4); }
+.rvpn-story h2 a { color: inherit; }
+.rvpn-roles { display: grid; gap: var(--space-1); }
+.rvpn-roles dt { color: var(--md-sys-color-on-surface-variant); }
+@media (min-width: 600px) { .rvpn-roles > div { display: grid; grid-template-columns: 10rem 1fr; align-items: baseline; gap: var(--space-4); } }
+.rvpn-plain { margin: 0; padding-left: 1.25rem; display: grid; gap: var(--space-2); }
+.rvpn-sides { display: grid; gap: var(--space-4); align-items: start; }
+.rvpn-sides > .ds-card { padding: 0; }
+@media (min-width: 840px) { .rvpn-sides { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); } }
+.rvpn-side { display: flex; align-items: center; gap: var(--space-2); margin: 0; padding: var(--space-4) var(--space-4) 0; }
+.rvpn-side .ds-icon { fill: currentColor; }
+.rvpn-timeline { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); }
+.rvpn-quote { margin: 0; display: grid; gap: var(--space-1); padding-left: var(--space-4); border-left: 3px solid var(--md-sys-color-outline-variant); }
+.rvpn-foot { max-width: 60rem; margin: var(--space-16) auto 0; padding: var(--space-8) var(--gutter); border-top: 1px solid var(--md-sys-color-outline-variant); }
+.rvpn-foot p { margin: 0 0 var(--space-2); }
+.rvpn-foot a { display: inline-flex; align-items: center; min-height: 48px; color: var(--md-sys-color-primary); }

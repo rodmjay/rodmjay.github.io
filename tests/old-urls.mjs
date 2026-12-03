@@ -24,6 +24,12 @@ const moves = { "/rvp/": "/personality-test/", "/es/rvp/": "/es/personality-test
 const wrong = [];
 for (const [from, to] of Object.entries(moves)) {
   for (const tail of ["", "take/", "result/", ...archetypes.map((a) => `${a.slug}/`)]) {
+    // Where RVP System's news pages are built (RVP_NEWS_ON), /rvp/ and /es/rvp/ are their home, no longer a redirect.
+    if (process.env.RVP_NEWS_ON === "1" && tail === "" && /\/rvp\/$/.test(from)) {
+      const r = swa.routes.find((x) => x.route === from);
+      if (!r || r.redirect || !existsSync(join("out", from, "index.html"))) wrong.push(`${from} must serve the news home`);
+      continue;
+    }
     const r = swa.routes.find((x) => x.route === from + tail);
     if (!r || r.redirect !== to + tail || r.statusCode !== 301) wrong.push(`${from + tail} must 301 to ${to + tail}`);
     if (process.env.RVP_ON === "1" && !existsSync(join("out", to + tail, "index.html"))) wrong.push(`${to + tail} is missing from out/`);

@@ -1,0 +1,9 @@
+// RVP System's own root layout (en): its own <html>, header and footer (src/rvp/news/Layout.tsx), never the personal
+// site's shell. A .news.tsx file: compiled only where RVP_NEWS_ON=1 (next.config.mjs).
+import type { ReactNode } from "react";
+import { NewsLayout } from "@/rvp/news/Layout";
+
+export const viewport = { width: "device-width", initialScale: 1 };
+export default function Layout({ children }: { children: ReactNode }) {
+  return <NewsLayout lang="en">{children}</NewsLayout>;
+}

@@ -1,0 +1,128 @@
+{
+  "note": "Ours to edit: a headline per story (written by us, never the outlet's), display names, and the Spanish (es-419) for everything in db.json. Keys are db.json ids or its exact English phrases. The build fails on anything missing (src/rvp/news/data.ts). Spanish value and target phrases carry their article (\"el empleo\"), since they follow a verb or \"por encima de\".",
+  "headlines": {
+    "28070ff7": {
+      "en": "Newsom signs an energy package that speeds Kern County oil permits",
+      "es": "Newsom firma un paquete de energía que acelera los permisos petroleros en el condado de Kern"
+    },
+    "beb1ebef": {
+      "en": "California voters approve Prop 50, a congressional map drawn by the Legislature",
+      "es": "Los votantes de California aprueban la Proposición 50, un mapa del Congreso trazado por la Legislatura"
+    },
+    "33f81aa4": {
+      "en": "Newsom gives his final State of the State address",
+      "es": "Newsom da su último discurso sobre el Estado del Estado"
+    },
+    "bbda1fba": {
+      "en": "Newsom vetoes SB 954 on environmental review for manufacturing plants",
+      "es": "Newsom veta la SB 954 sobre la revisión ambiental de plantas de manufactura"
+    },
+    "c715e449": {
+      "en": "A columnist reads three Newsom vetoes as a move to the right",
+      "es": "Un columnista lee tres vetos de Newsom como un giro a la derecha"
+    },
+    "a364c02e": {
+      "en": "Newsom signs two bills that trim environmental review for housing",
+      "es": "Newsom firma dos leyes que recortan la revisión ambiental para vivienda"
+    },
+    "8c12879c": {
+      "en": "A group campaigns against Newsom ahead of the 2028 race",
+      "es": "Un grupo hace campaña contra Newsom antes de la contienda de 2028"
+    },
+    "3a03eb51": {
+      "en": "Newsom's tax returns and net worth, compared with other governors",
+      "es": "Las declaraciones de impuestos y el patrimonio de Newsom, comparados con otros gobernadores"
+    }
+  },
+  "names": {
+    "092ebffd": {
+      "en": "Dan Walters",
+      "es": "Dan Walters"
+    },
+    "4d5328d3": {
+      "en": "Democratic Party",
+      "es": "Partido Demócrata"
+    },
+    "d28af33f": {
+      "en": "California State Legislature",
+      "es": "Legislatura del Estado de California"
+    },
+    "29317924": {
+      "en": "California Governor's Office",
+      "es": "Oficina del Gobernador de California"
+    },
+    "5fb4441c": {
+      "en": "California Citizens Redistricting Commission",
+      "es": "Comisión Ciudadana de Redistribución de Distritos de California"
+    },
+    "8cba4300": {
+      "en": "California public employee unions",
+      "es": "Sindicatos de empleados públicos de California"
+    },
+    "22f65ea1": {
+      "en": "Environmental groups opposing the CEQA bills",
+      "es": "Grupos ambientalistas opuestos a las leyes sobre la CEQA"
+    }
+  },
+  "ownWords": {
+    "689b9e3a": "7ef83d41",
+    "68147edb": "7ef83d41",
+    "36e28a87": "7ef83d41",
+    "b6511f55": "01848074"
+  },
+  "claims": {
+    "8c868770": "Newsom firmó dos leyes que reducen la revisión de la Ley de Calidad Ambiental de California (CEQA) para vivienda, pese a la oposición de grupos ambientalistas.",
+    "402e16a4": "La refinería de Valero en Benicia iba a cerrar a fin de año si no había un acuerdo con el estado.",
+    "ea0fb2a5": "Newsom firmó un paquete que aprobó el informe ambiental para nuevos pozos petroleros en el condado de Kern, pese a la oposición de grupos ambientalistas, mientras dos refinerías iban a cerrar.",
+    "689b9e3a": "Newsom describió el paquete de energía como práctico y no ideológico.",
+    "1ac131e1": "Charles Munger Jr. encabezó la campaña contra la Proposición 50.",
+    "e92b0809": "Newsom impulsó la Proposición 50, que permite a la Legislatura trazar mapas del Congreso para hasta cinco escaños demócratas más y suspende la comisión independiente hasta después de 2030, en respuesta a la redistribución de distritos republicana de Texas.",
+    "8916baa8": "El exgobernador Arnold Schwarzenegger criticó la iniciativa de redistribución de distritos.",
+    "aab020a7": "La comisión independiente de redistribución de distritos pierde el trazado de mapas del Congreso hasta después de 2030.",
+    "f0810bb9": "En su último discurso sobre el Estado del Estado, Newsom puso primero el costo de la vivienda y luego mencionó empleo, educación, acción climática, recuperación tras incendios forestales y resistencia a los excesos federales, sin darles un orden.",
+    "2eaa8f0d": "NRDC apoyó la SB 954 para restablecer la revisión ambiental de las plantas de manufactura avanzada.",
+    "6a8ef8f3": "Newsom vetó la SB 954, que habría reducido la exención de la CEQA para plantas de manufactura avanzada; 78 legisladores y más de 100 grupos apoyaban el proyecto.",
+    "36e28a87": "Newsom vetó un proyecto respaldado por sindicatos que obligaba a las agencias estatales a justificar la negativa al teletrabajo; dijo que el trabajo presencial es más eficaz.",
+    "b6511f55": "El Center for Biological Diversity dijo que el veto a la SB 954 no protegió a los californianos ni al patrimonio natural del estado.",
+    "68147edb": "Newsom vetó un proyecto respaldado por sindicatos y aprobado casi por unanimidad que subía las pensiones de seguridad pública y bajaba la edad de retiro; citó el costo.",
+    "bf7b6293": "La California Manufacturers & Technology Association y otros grupos empresariales celebraron el veto a la SB 954.",
+    "fed02fdf": "Un columnista de CalMatters describe los tres vetos como un giro hacia la derecha política.",
+    "0452b195": "Newsom ha dicho que no se postularía a la presidencia si Kamala Harris lo hiciera.",
+    "77f37f93": "Una estimación externa calcula el patrimonio de Newsom en unos 30 millones de dólares; no es una cifra suya y la mayoría de las páginas repite un solo número.",
+    "4f89ead2": "Newsom ocupa el cargo de gobernador de California, un recurso de posición cuyo mandato termina pronto."
+  },
+  "phrases": {
+    "housing costs": "el costo de la vivienda",
+    "environmental review": "la revisión ambiental",
+    "practical results": "los resultados prácticos",
+    "ideology": "la ideología",
+    "fuel supply": "el suministro de combustible",
+    "climate action": "la acción climática",
+    "congressional seats for his party": "los escaños en el Congreso para su partido",
+    "independent redistricting": "la redistribución independiente de distritos",
+    "resisting federal overreach": "la resistencia a los excesos federales",
+    "wildfire recovery": "la recuperación tras incendios forestales",
+    "education": "la educación",
+    "jobs": "el empleo",
+    "advanced manufacturing": "la manufactura avanzada",
+    "public safety pensions": "las pensiones de seguridad pública",
+    "state budget": "el presupuesto estatal",
+    "telework": "el teletrabajo",
+    "in-person work": "el trabajo presencial",
+    "his own presidential run": "su propia candidatura presidencial",
+    "Kamala Harris running for president": "la candidatura presidencial de Kamala Harris",
+    "Signed two CEQA-trimming bills against environmental groups' opposition": "Firmó dos leyes que recortan la CEQA pese a la oposición de grupos ambientalistas",
+    "Signed SB 237 (up to 2,000 new Kern County well permits a year)": "Firmó la SB 237 (hasta 2,000 permisos nuevos de pozos al año en el condado de Kern)",
+    "Prop 50 passed; commission paused until after 2030": "Se aprobó la Proposición 50; la comisión queda suspendida hasta después de 2030",
+    "Vetoed SB 954 against a majority of the Legislature": "Vetó la SB 954 contra una mayoría de la Legislatura",
+    "Vetoed AB 1383 against the unions and a near-unanimous Legislature": "Vetó la AB 1383 contra los sindicatos y una Legislatura casi unánime",
+    "Vetoed AB 1729 against state worker unions": "Vetó la AB 1729 contra los sindicatos de trabajadores estatales",
+    "Prop 50 ballot placement": "la inclusión de la Proposición 50 en la boleta",
+    "SB 237 (Kern County oil permits)": "la SB 237 (permisos petroleros del condado de Kern)",
+    "Prop 50 (congressional maps)": "la Proposición 50 (mapas del Congreso)",
+    "SB 954 (CEQA manufacturing exemption)": "la SB 954 (exención de la CEQA para manufactura)",
+    "AB 1383 (public safety pensions)": "la AB 1383 (pensiones de seguridad pública)",
+    "AB 1729 (state telework)": "la AB 1729 (teletrabajo estatal)",
+    "signs and vetoes state law": "firma y veta leyes estatales"
+  }
+}
