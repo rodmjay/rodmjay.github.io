@@ -48,6 +48,7 @@ if (process.env.RVP_ON !== "1") for (const d of ["personality-test", "es/persona
 // RVP System's news pages (RVP_NEWS_ON; src/rvp/news) live at /rvp/ and /es/rvp/, where the test's old address still
 // 301s to /personality-test/. Where they're built, the two home redirects go and the news pages are named ahead of the
 // /rvp/* wildcard (the first matching route wins), so they are served; every other old /rvp/… path keeps its redirect.
+if (process.env.RVP_NEWS_ON !== "1") rmSync(join(OUT, "rvpn.css"), { force: true });
 if (process.env.RVP_NEWS_ON === "1") {
   const file = join(OUT, "staticwebapp.config.json"), cfg = JSON.parse(readFileSync(file, "utf8"));
   const serve = (route) => ({ route, headers: { "X-Robots-Tag": "noindex" } });

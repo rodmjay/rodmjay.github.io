@@ -57,6 +57,8 @@ for (const c of db.claims) {
   // A quote is shown only when it is the system's own words (words.json ownWords), never a line of the outlet's prose.
   const speaker = words.ownWords[c.id] ? sys(words.ownWords[c.id], `ownWords ${c.id}`) : null;
   if (speaker && !c.quote) bad.push(`ownWords ${c.id}: the claim has no quote`);
+  // The repo is public: a quote that no page shows stays out of the snapshot (Security 12/3).
+  if (c.quote && !speaker) bad.push(`claim ${c.id}: its quote isn't listed in ownWords, so strip it from db.json`);
   const claim: Claim = { id: c.id, system: sys(c.s, `claim ${c.id}`), about: c.o ? sys(c.o, `claim ${c.id} object`) : null, cat: c.cat, link: (c as { link?: string }).link ?? null, attr: c.attr,
     text: { en: c.text, es: esText ?? c.text }, quote: speaker ? c.quote : null, speaker, story, on: c.on };
   claimById.set(c.id, claim);
