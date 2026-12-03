@@ -29,7 +29,8 @@
 .rvpn-ext { width: 1em; height: 1em; margin-left: 0.25em; vertical-align: -0.125em; fill: currentColor; }
 /* 48px targets: a link on its own line is 48px tall; one inside a sentence gets the height as padding, so the line doesn't grow. */
 .rvpn-back { display: inline-flex; align-items: center; min-height: 48px; }
-.rvpn-src, .rvpn-roles a, .rvpn-page .headline a { padding-block: 0.75rem; }
+.rvpn-src, .rvpn-roles a, .rvpn-rel a, .rvpn-page .headline a { padding-block: 0.75rem; }
+.rvpn-nw { white-space: nowrap; }
 .rvpn-story { padding: var(--space-4); }
 .rvpn-story h2 a { color: inherit; }
 .rvpn-roles { display: grid; gap: var(--space-1); }
@@ -37,6 +38,7 @@
 @media (min-width: 600px) { .rvpn-roles > div { display: grid; grid-template-columns: 10rem 1fr; align-items: baseline; gap: var(--space-4); } }
 .rvpn-plain { margin: 0; padding-left: 1.25rem; display: grid; gap: var(--space-2); }
 .rvpn-sides { display: grid; gap: var(--space-4); align-items: start; }
+.rvpn-sides > .ds-card { padding: 0; }
 @media (min-width: 840px) { .rvpn-sides { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); } }
 .rvpn-side { display: flex; align-items: center; gap: var(--space-2); margin: 0; padding: var(--space-4) var(--space-4) 0; }
 .rvpn-side .ds-icon { fill: currentColor; }

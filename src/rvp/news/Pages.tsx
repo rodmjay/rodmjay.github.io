@@ -18,9 +18,11 @@ const EXT = <svg viewBox="0 0 24 24" aria-hidden="true" className="ds-icon rvpn-
 const SAID = <svg viewBox="0 0 24 24" aria-hidden="true" className="ds-icon"><path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H8l-4 4v-4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm0 2v11h16V5Z" /></svg>;
 const SHOWN = <svg viewBox="0 0 24 24" aria-hidden="true" className="ds-icon"><path d="M6 2h8l6 6v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm7 2H6v16h12V9h-5ZM8 12h8v2H8Zm0 4h5v2H8Z" /></svg>;
 
+/** A link's text with the external-link icon: the last word and the icon stay on one line. */
+const Out = ({ text }: { text: string }) => { const i = text.lastIndexOf(" "); return <>{text.slice(0, i + 1)}<span className="rvpn-nw">{text.slice(i + 1)}{EXT}</span></>; };
 const Name = ({ lang, s }: { lang: Lang; s: System }) => <Link href={systemUrl(lang, s)}>{s.name[lang]}</Link>;
 /** The source: the outlet's name, linking to the article in the same tab. */
-const Source = ({ lang, story }: { lang: Lang; story: Story }) => <a className="rvpn-src" href={story.url}>{story.outlet.name[lang]}{EXT}</a>;
+const Source = ({ lang, story }: { lang: Lang; story: Story }) => <a className="rvpn-src" href={story.url}><Out text={story.outlet.name[lang]} /></a>;
 const Under = ({ lang, on, story, lead }: { lang: Lang; on: string | null; story: Story; lead?: string | null }) => (
   <span className="supporting">{lead ? <>{lead} · </> : null}{on ? <><When lang={lang} on={on} /> · </> : null}<Source lang={lang} story={story} /></span>
 );
@@ -53,7 +55,7 @@ export function NewsHome({ lang }: { lang: Lang }) {
       {STORIES.map((t) => (
         <article key={t.id} className="ds-card outlined ds-stack rvpn-story">
           <p className="ds-caption">{t.outlet.name[lang]} · <When lang={lang} on={t.date} /></p>
-          <h2 className="ds-title-large"><a href={t.url}>{t.title[lang]}{EXT}</a></h2>
+          <h2 className="ds-title-large"><a href={t.url}><Out text={t.title[lang]} /></a></h2>
           <dl className="rvpn-roles">
             {ROLES.filter((r) => t.roles.some((x) => x.role === r)).map((r) => (
               <div key={r}>
@@ -137,7 +139,7 @@ export function SystemPage({ lang, slug }: { lang: Lang; slug: string }) {
             {p.resources.map((c) => (
               <li key={c.id} className="ds-list-item"><span className="text">
                 <span className="headline">{c.text[lang]}</span>
-                <Under lang={lang} on={c.on} story={c.story} lead={[c.link === "holds" ? w.holds : c.link === "loses" ? w.loses : null, weak(lang, c)].filter(Boolean).join(" · ") || null} />
+                <Under lang={lang} on={c.on} story={c.story} lead={[c.link === "loses" ? w.loses : null, weak(lang, c)].filter(Boolean).join(" · ") || null} />
               </span></li>
             ))}
           </ul>
@@ -177,8 +179,8 @@ export function SystemPage({ lang, slug }: { lang: Lang; slug: string }) {
               const [before, mid, after] = (w.link[l.type as keyof typeof w.link] ?? "{a} · {b}").split(/\{a\}|\{b\}/);
               return (
                 <li key={i} className="ds-list-item"><span className="text">
-                  <span className="headline">{before}<Name lang={lang} s={l.from} />{mid}<Name lang={lang} s={l.to} />{after}</span>
-                  <span className="supporting">{l.claim.text[lang]}</span>
+                  <span className="headline">{l.claim.text[lang]}</span>
+                  <span className="supporting rvpn-rel">{before}<Name lang={lang} s={l.from} />{mid}<Name lang={lang} s={l.to} />{after}</span>
                   <Under lang={lang} on={l.on} story={l.claim.story} />
                 </span></li>
               );
@@ -203,7 +205,7 @@ export function SystemPage({ lang, slug }: { lang: Lang; slug: string }) {
             const role = t.roles.find((r) => r.system === s)?.role ?? (t.outlet === s ? "published" : "wrote");
             return (
               <li key={t.id} className="ds-list-item"><span className="text">
-                <span className="headline"><a href={t.url}>{t.title[lang]}{EXT}</a></span>
+                <span className="headline"><a href={t.url}><Out text={t.title[lang]} /></a></span>
                 <span className="supporting">{t.outlet.name[lang]} · <When lang={lang} on={t.date} /> · {w.role[role]}</span>
               </span></li>
             );

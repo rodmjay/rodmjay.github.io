@@ -793,7 +793,6 @@
     },
     "resources": "Resources",
     "resourcesSub": "What it has",
-    "holds": "Has",
     "loses": "Loses",
     "values": "Values",
     "valuesSub": "What it picks when it must choose",
