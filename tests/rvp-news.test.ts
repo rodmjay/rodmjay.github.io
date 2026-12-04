@@ -29,7 +29,7 @@ test("a quote is shown only as the speaker's own words", () => {
 
 test("the full profile reads as recorded", () => {
   const p = profile(systemBySlug("gavin-newsom")!);
-  assert.deepEqual([p.resources.length, p.processes.length, p.said.length, p.shown.length, p.timeline.length, p.links.length, p.ownWords.length], [2, 1, 7, 6, 6, 9, 6]);
+  assert.deepEqual([p.resources.length, p.processes.length, p.said.length, p.shown.length, p.timeline.length, p.links.length, p.ownWords.length], [2, 1, 7, 6, 6, 21, 6]);
   assert.equal(p.gap?.enough, false);
 });
 

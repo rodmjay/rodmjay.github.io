@@ -8,7 +8,7 @@ test.skip(!existsSync("out/rvp/systems/index.html"), "the RVP System news pages 
 test("rvp news: home to a system and back without a reload; the header never re-mounts", async ({ page }) => {
   await page.goto("/rvp/");
   await expect(page.locator("h1")).toHaveText("News");
-  await expect(page.locator(".rvpn-story")).toHaveCount(14);
+  await expect(page.locator(".rvpn-story")).toHaveCount(29);
   await page.evaluate(() => { (window as unknown as { __same: boolean }).__same = true; (document.querySelector(".rvpn-bar") as HTMLElement).dataset.kept = "1"; });
   await page.locator(".rvpn-links a", { hasText: "Systems" }).click();
   await expect(page).toHaveURL(/\/rvp\/systems\/$/);

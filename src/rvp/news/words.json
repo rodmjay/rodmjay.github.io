@@ -56,6 +56,66 @@
     "614b0948": {
       "en": "Newsom vetoes SB 954 and keeps the manufacturing exemption",
       "es": "Newsom veta la SB 954 y mantiene la exención para la manufactura"
+    },
+    "ccd6e97f": {
+      "en": "Senate Democrats choose Monique Limón as their next leader",
+      "es": "Los demócratas del Senado eligen a Monique Limón como su próxima líder"
+    },
+    "14a99cff": {
+      "en": "Assembly Republicans elect Heath Flora to follow James Gallagher",
+      "es": "Los republicanos de la Asamblea eligen a Heath Flora para suceder a James Gallagher"
+    },
+    "6ef5d740": {
+      "en": "Pelosi and California's House Democrats back Newsom's new map",
+      "es": "Pelosi y los demócratas de California en la Cámara respaldan el nuevo mapa de Newsom"
+    },
+    "51959044": {
+      "en": "Kevin Kiley wants Congress to end mid-decade redistricting",
+      "es": "Kevin Kiley quiere que el Congreso ponga fin a la redistribución de distritos a mitad de década"
+    },
+    "ceccd215": {
+      "en": "The Legislature sends Newsom's redistricting plan to the voters",
+      "es": "La Legislatura envía a los votantes el plan de redistribución de distritos de Newsom"
+    },
+    "e71882e7": {
+      "en": "Padilla and Schiff ask the Justice Department to call off its election monitors",
+      "es": "Padilla y Schiff piden al Departamento de Justicia que retire a sus observadores electorales"
+    },
+    "f43654e7": {
+      "en": "Who backs Prop 50 and who opposes it",
+      "es": "Quién apoya la Proposición 50 y quién se opone"
+    },
+    "7f700c90": {
+      "en": "Calvert and Issa say they will keep fighting after Prop 50 passes",
+      "es": "Calvert e Issa dicen que seguirán luchando tras la aprobación de la Proposición 50"
+    },
+    "8d91814d": {
+      "en": "Assembly Republicans replace Heath Flora with Alexandra Macedo",
+      "es": "Los republicanos de la Asamblea reemplazan a Heath Flora por Alexandra Macedo"
+    },
+    "c6c20cc8": {
+      "en": "Monique Limón's first session leading the Senate",
+      "es": "La primera sesión de Monique Limón al frente del Senado"
+    },
+    "e3d52c74": {
+      "en": "California Democrats flip five House seats",
+      "es": "Los demócratas de California ganan cinco escaños de la Cámara que eran republicanos"
+    },
+    "bb2cfea4": {
+      "en": "After the Democratic wave, did California need Prop 50?",
+      "es": "Tras la ola demócrata, ¿necesitaba California la Proposición 50?"
+    },
+    "2bdea31e": {
+      "en": "Governor-elect Becerra appears with the Legislature's leaders",
+      "es": "El gobernador electo Becerra se presenta junto a los líderes de la Legislatura"
+    },
+    "7db8c510": {
+      "en": "House Democrats choose their leaders for the new majority",
+      "es": "Los demócratas de la Cámara eligen a sus líderes para la nueva mayoría"
+    },
+    "328783da": {
+      "en": "Shannon Grove welcomes the Kern County oil permit law",
+      "es": "Shannon Grove celebra la ley de permisos petroleros del condado de Kern"
     }
   },
   "names": {
@@ -94,6 +154,22 @@
     "314e0e93": {
       "en": "No on Prop 50",
       "es": "No on Prop 50"
+    },
+    "5621e553": {
+      "en": "California State Assembly",
+      "es": "Asamblea Estatal de California"
+    },
+    "34a0cf5c": {
+      "en": "California State Senate",
+      "es": "Senado Estatal de California"
+    },
+    "b2cecc83": {
+      "en": "U.S. House of Representatives",
+      "es": "Cámara de Representantes de EE. UU."
+    },
+    "c340e396": {
+      "en": "U.S. Senate",
+      "es": "Senado de EE. UU."
     }
   },
   "articles": {
@@ -125,6 +201,22 @@
     },
     "22f65ea1": {
       "es": "los"
+    },
+    "5621e553": {
+      "en": "the",
+      "es": "la"
+    },
+    "34a0cf5c": {
+      "en": "the",
+      "es": "el"
+    },
+    "b2cecc83": {
+      "en": "the",
+      "es": "la"
+    },
+    "c340e396": {
+      "en": "the",
+      "es": "el"
     }
   },
   "plural": [
@@ -144,7 +236,21 @@
     "ddcb35ec": "eb1e5346",
     "076f683a": "7ef83d41",
     "2c02c1b1": "585c84f4",
-    "4294905e": "7ef83d41"
+    "4294905e": "7ef83d41",
+    "e242055a": "a6c8f901",
+    "9f5d718a": "0cfc78c4",
+    "1dd60eb7": "10b856b7",
+    "24ab188f": "a6c8f901",
+    "b2b49b45": "acd0ecb2",
+    "fa8fd5e4": "acd0ecb2",
+    "2ece1ec2": "007a1bbd",
+    "de94d48c": "024f0491",
+    "6c36f8cd": "5c2825af",
+    "9824f966": "0cfc78c4",
+    "09cf8777": "de718590",
+    "61fd186e": "c1a1acb9",
+    "6881f1d9": "503cb2d1",
+    "50f73b08": "e500ceb7"
   },
   "claims": {
     "8c868770": "Newsom firmó dos leyes que reducen la revisión de la Ley de Calidad Ambiental de California (CEQA) para vivienda, pese a la oposición de grupos ambientalistas.",
@@ -182,7 +288,45 @@
     "4294905e": "Newsom dijo que California no estaría rehaciendo su mapa del Congreso si Texas no hubiera rehecho primero el suyo.",
     "69c1cf22": "Como gobernador, Schwarzenegger impulsó la Proposición 11, que creó la comisión independiente que traza los distritos de California.",
     "a7dc8e4d": "Newsom sacó adelante la reforma de 2025 de la Ley de Calidad Ambiental de California (CEQA) con la amenaza de retener fondos del presupuesto si los legisladores no actuaban.",
-    "a82af546": "CBS News describe a la asociación como una opositora firme y de larga data de las políticas climáticas de California."
+    "a82af546": "CBS News describe a la asociación como una opositora firme y de larga data de las políticas climáticas de California.",
+    "a5326b28": "McGuire dijo que la experiencia de Limón al representar un distrito afectado por incendios forestales le servirá al Senado.",
+    "3accba40": "Los demócratas del Senado eligieron a Limón el 9 de junio de 2025 para relevar a McGuire como líder del Senado al año siguiente.",
+    "08cb2309": "El bloque republicano de la Asamblea eligió por unanimidad a Flora como su próximo líder, para suceder a Gallagher cuando dejara el cargo el 16 de septiembre de 2025.",
+    "e242055a": "Gallagher, quien dirigía a los republicanos de la Asamblea desde 2022, celebró que el bloque eligiera a Flora y lo llamó su mano derecha.",
+    "66de6a2d": "Pelosi acusó a Trump y a los republicanos del Congreso de intentar amañar la próxima elección y dijo que California hacía bien en responder.",
+    "9f5d718a": "Rivas rechazó la crítica republicana de que el nuevo mapa se trazó en secreto y dijo que los votantes podrían estudiar los mapas una vez publicados.",
+    "36ab30e5": "Lofgren, quien preside la delegación demócrata de California en la Cámara, de 43 integrantes, dijo que todos ellos apoyan el plan de redistribución de distritos.",
+    "4a890589": "Pelosi respaldó públicamente por primera vez el plan de Newsom para redibujar el mapa del Congreso de California el 8 de agosto de 2025, en un acto con demócratas de Texas en la residencia del gobernador.",
+    "1dd60eb7": "Kiley, entonces congresista republicano de Rocklin, calificó de peligroso para California el plan de Newsom de pasar por alto a la comisión independiente de redistribución de distritos del estado.",
+    "7c89f877": "La Legislatura aprobó la propuesta de redistribución de distritos de Newsom el 21 de agosto de 2025 y la envió a una elección especial el 4 de noviembre. La Asamblea votó 57 a 20 y el Senado 30 a 8, según líneas partidistas.",
+    "7c77d837": "Macedo dijo que los republicanos derrotarían la medida de redistribución de distritos en el Capitolio, en un tribunal o en las urnas.",
+    "24ab188f": "Gallagher, líder de la minoría republicana en la Asamblea, dijo sobre la pelea por los distritos que alguien tiene que abstenerse de devolver el golpe y mostrar un camino mejor.",
+    "b2b49b45": "Padilla y Schiff pidieron al Departamento de Justicia cancelar su plan de enviar observadores electorales a California para la elección especial de noviembre de 2025.",
+    "fa8fd5e4": "Padilla respaldó la Proposición 50, la medida de redistribución de distritos que impulsaron Newsom y los demócratas de California, y dijo que estos no son tiempos normales.",
+    "2ece1ec2": "Schiff respaldó la Proposición 50 y dijo que los gobernadores republicanos redibujaban sus mapas porque temen perder su mayoría en el Congreso.",
+    "de94d48c": "Issa dijo que Newsom y los intereses especiales de Sacramento estaban haciendo trizas la constitución estatal y que él no iba a abandonar a California.",
+    "6c36f8cd": "Tras la aprobación de la Proposición 50, Calvert dijo que a los californianos los habían engañado, llamó a la medida una toma de poder que Newsom permitió y dijo que seguiría luchando.",
+    "fe049d4b": "Los republicanos de la Asamblea destituyeron a Flora como su líder el 3 de agosto de 2026, tras menos de un año, y Macedo, asambleísta de Tulare en su primer mandato, asumió el cargo.",
+    "fa530995": "McGuire, senador estatal demócrata, derrotó a Gallagher, el republicano que ocupaba el escaño, en el Distrito 1 del Congreso de California en la elección de noviembre de 2026.",
+    "394f551e": "Después de que la Proposición 50 redibujó su distrito, Kiley dejó el Partido Republicano y se postuló como independiente. El demócrata Richard Pan lo derrotó en el Distrito 6.",
+    "e77590cb": "Issa no buscó la reelección en 2026. La demócrata Marni von Wilpert ganó la contienda para sucederlo.",
+    "97d3b945": "Hilton, el candidato republicano, perdió ante Becerra la elección de noviembre de 2026 para gobernador. Le deseó lo mejor a Becerra y le ofreció su apoyo si cumple.",
+    "cbcb2812": "Tras el cambio de mapa, Calvert compitió contra la representante Young Kim, también republicana, y llevaba cerca del 54 por ciento de los votos al día siguiente de la elección.",
+    "9824f966": "Rivas acompañó al gobernador electo Becerra en su primera conferencia de prensa tras la elección y dijo que el resultado no fue un respaldo a los demócratas.",
+    "d2a88858": "Limón acompañó a Becerra y a Rivas en la conferencia de prensa, donde los tres mostraron un frente unido antes de la próxima sesión legislativa.",
+    "09cf8777": "Becerra dijo que el costo de vida sería una prioridad principal y no descartó recortes de impuestos como los que propuso Hilton.",
+    "61fd186e": "Lofgren, quien encabeza la delegación demócrata de California en la Cámara, dijo que la Proposición 50 dio a los demócratas y a los votantes una forma de actuar, y que el Congreso tiene derecho a legislar sobre la manipulación de distritos.",
+    "ea3f3b14": "Los demócratas de la Cámara eligieron a Aguilar, presidente de su bloque, como próximo coordinador de la mayoría (whip) el 18 de noviembre de 2026.",
+    "e9092dd5": "Lieu era vicepresidente del bloque demócrata de la Cámara al llegar a sus elecciones de liderazgo de noviembre de 2026.",
+    "ce4d4cd4": "Kiley presentó en el Congreso un proyecto para poner fin en todo el país a la redistribución de distritos a mitad de década y pidió al presidente de la Cámara, Mike Johnson, que lo sometiera a votación.",
+    "6881f1d9": "Grove calificó la SB 237 como un triunfo importante para el condado de Kern y agradeció al gobernador por los 2,000 nuevos permisos de perforación al año que permite.",
+    "9491ac07": "Como candidato a gobernador, Becerra hizo suyo el impuesto de «parte justa» sobre la nómina propuesto para empleadores con muchos trabajadores en Medi-Cal y se comprometió a aplicarlo si era elegido.",
+    "ade7a447": "En la última mañana de la sesión de 2026, la Asamblea encabezada por Rivas abandonó el acuerdo sobre responsabilidad por incendios forestales que Limón había negociado con él y con el gobernador. Rivas dijo que no ofrecía el alivio, la rendición de cuentas ni la reforma que merecen los californianos.",
+    "3a0b6bd5": "Limón redactó una ley de 2022 que fija distancias mínimas para los pozos petroleros e impulsó en 2021 un proyecto, que no prosperó, para prohibir el fracking.",
+    "7efd2f46": "Niello, próximo líder de los republicanos en el Senado, dijo que Limón es apreciada en ambos partidos y siempre accesible.",
+    "50f73b08": "Jones, líder saliente de los republicanos en el Senado, dijo que Limón se plantó ante el gobernador con más firmeza que sus predecesores.",
+    "b1d36a59": "Como líder del Senado, Limón tomó la inusual decisión de no someter a consideración a dos comisionados de libertad condicional que Newsom había vuelto a nombrar.",
+    "9a3227fb": "Flora enfrentaba un malestar creciente en su bloque por su voto a favor de un proyecto demócrata que permite a 14 gobiernos locales buscar aumentos del impuesto a las ventas."
   },
   "phrases": {
     "housing costs": "el costo de la vivienda",
@@ -228,6 +372,9 @@
     "Wrote SB 954 to narrow the CEQA exemption for advanced manufacturing": "Redactó la SB 954 para reducir la exención de la CEQA para la manufactura avanzada",
     "she will not run for California governor in 2026": "que no se postulará a la gubernatura de California en 2026",
     "his opposition to Prop 50 (congressional maps)": "su oposición a la Proposición 50 (mapas del Congreso)",
-    "she will bring the SB 954 issue back next year": "que volverá a plantear el tema de la SB 954 el próximo año"
+    "she will bring the SB 954 issue back next year": "que volverá a plantear el tema de la SB 954 el próximo año",
+    "the Prop 50 redistricting measure (57 to 20)": "la medida de redistribución de distritos de la Proposición 50 (57 a 20)",
+    "the Prop 50 redistricting measure (30 to 8)": "la medida de redistribución de distritos de la Proposición 50 (30 a 8)",
+    "her support for Newsom's redistricting plan": "su apoyo al plan de redistribución de distritos de Newsom"
   }
 }
