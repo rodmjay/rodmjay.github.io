@@ -38,6 +38,7 @@ test("rvp site: Spanish keeps the same page, and a missing page is a 404 in the 
   expect(res?.status()).toBe(404);
   await expect(page.locator("h1").first()).toHaveText("Page not found");
   await expect(page.locator('a[href="/"]')).toBeVisible();
+  for (const b of await page.locator("a.ds-btn").all()) expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(48);
   const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
   expect(violations.map((v) => `404 ${v.id}: ${v.nodes.length}`)).toEqual([]);
 });

@@ -38,6 +38,15 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci --ignore-scripts --no-audit --no-fund
+      # What goes public is pinned (Security 12/4): main requires only the `build` check, so without this a merge to main
+      # could publish new statements about real people unreviewed. The two files must be exactly the ones Security
+      # passed for production. A new batch means a new pin, and the new pin goes to Security first.
+      - name: The published snapshot is the one Security passed
+        if: github.ref == 'refs/heads/main' || github.base_ref == 'main'
+        run: |
+          db="$(git rev-parse HEAD:src/rvp/news/db.json)"; words="$(git rev-parse HEAD:src/rvp/news/words.json)"
+          [[ "$db" == 455bffa10be99888eae45a1262b1d4bde4a7fba1 && "$words" == cb5ec2079dd3b7e7cf6601aadae8387f8bae8c3c ]] \
+            || { echo "::error::src/rvp/news/db.json ($db) or words.json ($words) is not the snapshot Security passed for production"; exit 1; }
       - name: RVP System news data (ids resolve, Spanish complete, quotes only as own words)
         run: npm run test:rvp-news
       # next build with only the .site.tsx routes, then scripts/rvp-site.mjs (only these pages' files, this host's own
