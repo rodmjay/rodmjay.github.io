@@ -50,6 +50,41 @@
 .rvpn-side .ds-icon { fill: currentColor; }
 .rvpn-timeline { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); }
 .rvpn-quote { margin: 0; display: grid; gap: var(--space-1); padding-left: var(--space-4); border-left: 3px solid var(--md-sys-color-outline-variant); }
+
+/* The web of systems (design/specs/rvp-news.md "Connections, the web"; src/rvp/news/Web.tsx). The drawings are laid out
+   at build time; here are only their tokens. A phone drawing and wider ones are swapped, never one drawing shrunk, so
+   a name never renders under 12px: a drawing is shown at most at its own size. */
+.rvpn-webcard { padding: var(--space-2); }
+@media (min-width: 840px) { .rvpn-webcard { padding: var(--space-4); } }
+.rvpn-web svg { display: block; max-width: 100%; height: auto; margin-inline: auto; }
+.rvpn-web:is(.mid, .whole), .rvpn-from-840 { display: none; }
+@media (min-width: 600px) { .rvpn-web.phone { display: none; } .rvpn-web.mid { display: block; } }
+@media (min-width: 840px) {
+  .rvpn-home-web :is(.rvpn-web.mid, .rvpn-to-840) { display: none; }
+  .rvpn-web.whole, .rvpn-from-840 { display: block; }
+  /* The whole web's card is wider than the 720px story column and centered over it. */
+  .rvpn-home-web .rvpn-webcard { --web: min(60rem, 100vw - 2 * var(--gutter)); width: var(--web); margin-inline: calc((100% - var(--web)) / 2); }
+}
+.rvpn-node rect { fill: var(--md-sys-color-surface-container-high); stroke: var(--md-sys-color-outline); stroke-width: 1; }
+.rvpn-node text { fill: var(--md-sys-color-on-surface); font: 500 14px/18px var(--md-ref-typeface-plain); text-anchor: middle; }
+.rvpn-sp { font-size: 0; }
+.rvpn-node svg, .rvpn-arrow, .rvpn-kind { fill: var(--md-sys-color-on-surface-variant); }
+.rvpn-node.mid rect { fill: var(--md-sys-color-primary-container); }
+.rvpn-node.mid :is(text, svg) { fill: var(--md-sys-color-on-primary-container); }
+a.rvpn-node { outline: none; }
+a.rvpn-node:hover rect { fill: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, var(--md-sys-color-surface-container-high)); }
+a.rvpn-node:focus-visible rect { stroke: var(--md-sys-color-primary); stroke-width: 2; }
+/* Told apart by pattern, not color: backed solid, opposed dashed, criticized dotted, funded dash-dot, member a double line. */
+.rvpn-tie { stroke: var(--md-sys-color-on-surface-variant); stroke-width: 2; }
+.rvpn-tie.opposed { stroke-dasharray: 8 5; }
+.rvpn-tie.criticizes { stroke-dasharray: 2 5; stroke-linecap: round; }
+.rvpn-tie.funds { stroke-dasharray: 12 4 2 4; }
+.rvpn-tie.member { stroke-width: 1; }
+.rvpn-key { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin: var(--space-4) 0 0; padding: 0; list-style: none; color: var(--md-sys-color-on-surface-variant); }
+.rvpn-key li { display: inline-flex; align-items: center; gap: var(--space-2); }
+.rvpn-web > p { margin-top: var(--space-2); }
+.rvpn-more { display: inline-flex; align-items: center; min-height: 48px; }
+.rvpn-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .rvpn-foot { max-width: 60rem; margin: var(--space-16) auto 0; padding: var(--space-8) var(--gutter); border-top: 1px solid var(--md-sys-color-outline-variant); }
 .rvpn-foot p { margin: 0 0 var(--space-2); }
 .rvpn-foot a { display: inline-flex; align-items: center; min-height: 48px; color: var(--md-sys-color-primary); }

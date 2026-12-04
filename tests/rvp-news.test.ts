@@ -2,7 +2,8 @@
 // (every id resolves, every phrase has its Spanish); these pin what the pages rely on.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { STORIES, SYSTEMS, systemBySlug, onlySource, profile } from "../src/rvp/news/data.ts";
+import { STORIES, SYSTEMS, TIES, connections, degree, systemBySlug, onlySource, profile } from "../src/rvp/news/data.ts";
+import { check, hub, star, tabOrder, whole } from "../src/rvp/news/weblayout.ts";
 
 test("stories are newest first, undated last, each with a headline in both languages", () => {
   const dates = STORIES.map((s) => s.date);
@@ -16,7 +17,7 @@ test("a writer is listed only as a source; every page has something to show", ()
   assert.ok(onlySource(systemBySlug("jeanne-kuang")!) && !onlySource(systemBySlug("natural-resources-defense-council")!));
   for (const s of SYSTEMS) {
     const p = profile(s);
-    const n = p.resources.length + p.processes.length + p.said.length + p.shown.length + p.timeline.length + p.links.length + p.stories.length;
+    const n = p.resources.length + p.processes.length + p.said.length + p.shown.length + p.timeline.length + p.links.length + p.stories.length + connections(s, "en").drawn.length;
     assert.ok(n > 0, s.slug);
   }
 });
@@ -28,6 +29,46 @@ test("a quote is shown only as the speaker's own words", () => {
 
 test("the full profile reads as recorded", () => {
   const p = profile(systemBySlug("gavin-newsom")!);
-  assert.deepEqual([p.resources.length, p.processes.length, p.said.length, p.shown.length, p.timeline.length, p.links.length, p.ownWords.length], [2, 1, 7, 6, 6, 7, 3]);
+  assert.deepEqual([p.resources.length, p.processes.length, p.said.length, p.shown.length, p.timeline.length, p.links.length, p.ownWords.length], [2, 1, 7, 6, 6, 9, 6]);
   assert.equal(p.gap?.enough, false);
+});
+
+test("connections: a drawn tie is a recorded relation or a sourced membership; sharing a story is listed apart", () => {
+  const newsom = systemBySlug("gavin-newsom")!, c = connections(newsom, "en");
+  assert.equal(c.drawn.length, degree(newsom));
+  assert.deepEqual(c.drawn.find((d) => d.other.slug === "democratic-party")?.ties.map((t) => t.type), ["member"]);
+  assert.deepEqual(c.drawn.map((d) => d.other.name.en), c.drawn.map((d) => d.other.name.en).sort((a, b) => a.localeCompare(b)));
+  assert.ok(c.shared.length > 0 && c.shared.every((x) => !c.drawn.some((d) => d.other === x.other)) && c.shared[0].n >= c.shared[c.shared.length - 1].n);
+  for (const t of TIES) assert.ok(t.from !== t.to && t.story.url.startsWith("https://"), `${t.from.slug} ${t.type} ${t.to.slug}`);
+  // A writer with no tie and no part in a story has no Connections section at all.
+  const kuang = connections(systemBySlug("jeanne-kuang")!, "en");
+  assert.equal(kuang.drawn.length + kuang.shared.length, 0);
+});
+
+// design/specs/rvp-news.md "Layout must hold". star() and whole() throw on a drawing that breaks it, so building every one is the test.
+test("the web: every drawing holds, in both languages", () => {
+  for (const lang of ["en", "es"] as const) {
+    for (const s of SYSTEMS) for (const wide of [false, true]) {
+      const d = star(s, lang, wide);
+      assert.equal(d === null, degree(s) === 0, s.slug);
+      if (!d) continue;
+      assert.deepEqual(check(d), []);
+      assert.equal(d.nodes.length - 1 + d.left, degree(s));
+      assert.ok(d.nodes.length - 1 <= (wide ? 14 : 8) && d.w === (wide ? 600 : 311));
+      assert.equal(tabOrder(d)[0].s, s);
+      assert.ok(d.lines.length >= d.nodes.length - 1 && d.lines.every((l) => l.from === s || l.to === s));
+    }
+    const all = whole(lang);
+    assert.deepEqual(check(all), []);
+    assert.deepEqual(all.nodes.map((n) => n.s.slug).sort(), SYSTEMS.filter((s) => degree(s) > 0).map((s) => s.slug).sort());
+    assert.equal(all.lines.length, TIES.length);
+    assert.ok(all.nodes[0].mid && all.nodes[0].s === hub() && all.h <= 800, `whole web is ${all.h}px tall`);
+  }
+});
+
+test("the web: a line under a node, two nodes over each other and a too-short line are all caught", () => {
+  const d = star(systemBySlug("gavin-newsom")!, "en", true)!, [mid, a, b] = d.nodes;
+  assert.ok(check({ ...d, nodes: [mid, a, { ...b, x: a.x + 4, y: a.y + 4 }], lines: [] }).some((m) => m.includes("covers")));
+  assert.ok(check({ ...d, nodes: [mid, a, b], lines: [{ x1: a.x - 20, y1: a.y + 5, x2: a.x + a.w + 20, y2: a.y + 5, type: "allied", from: mid.s, to: b.s }] }).some((m) => m.includes("runs under")));
+  assert.ok(check({ ...d, lines: [{ x1: 0, y1: 0, x2: 10, y2: 0, type: "allied", from: mid.s, to: a.s }] }).some((m) => m.includes("under 24px")));
 });

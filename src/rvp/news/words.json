@@ -1,5 +1,5 @@
 {
-  "note": "Ours to edit: a headline per story (written by us, never the outlet's), display names, and the Spanish (es-419) for everything in db.json. Keys are db.json ids or its exact English phrases. The build fails on anything missing (src/rvp/news/data.ts). Spanish value and target phrases carry their article (\"el empleo\"), since they follow a verb or \"por encima de\".",
+  "note": "Ours to edit: a headline per story (written by us, never the outlet's), display names, and the Spanish (es-419) for everything in db.json. Keys are db.json ids or its exact English phrases. The build fails on anything missing (src/rvp/news/data.ts). Spanish value and target phrases carry their article (\"el empleo\"), since they follow a verb or \"por encima de\". \"articles\" holds the article a name needs inside a sentence (\"a member of the Democratic Party\", \"a la Legislatura\"); \"plural\" lists the names that take a plural verb.",
   "headlines": {
     "28070ff7": {
       "en": "Newsom signs an energy package that speeds Kern County oil permits",
@@ -32,6 +32,30 @@
     "3a03eb51": {
       "en": "Newsom's tax returns and net worth, compared with other governors",
       "es": "Las declaraciones de impuestos y el patrimonio de Newsom, comparados con otros gobernadores"
+    },
+    "9bc825a4": {
+      "en": "Harris says she will not run for California governor in 2026",
+      "es": "Harris dice que no se postulará a la gubernatura de California en 2026"
+    },
+    "a7d57c76": {
+      "en": "The Legislature passes SB 237 and the Center for Biological Diversity calls it a betrayal",
+      "es": "La Legislatura aprueba la SB 237 y el Center for Biological Diversity lo llama una traición"
+    },
+    "b9854a74": {
+      "en": "Schwarzenegger makes his case against Prop 50",
+      "es": "Schwarzenegger expone sus razones contra la Proposición 50"
+    },
+    "fcfb8667": {
+      "en": "Newsom signs a six-bill climate and energy package",
+      "es": "Newsom firma un paquete de seis leyes sobre clima y energía"
+    },
+    "43bf0e95": {
+      "en": "The top donor against Prop 50 explains why",
+      "es": "El mayor donante contra la Proposición 50 explica sus razones"
+    },
+    "614b0948": {
+      "en": "Newsom vetoes SB 954 and keeps the manufacturing exemption",
+      "es": "Newsom veta la SB 954 y mantiene la exención para la manufactura"
     }
   },
   "names": {
@@ -62,13 +86,65 @@
     "22f65ea1": {
       "en": "Environmental groups opposing the CEQA bills",
       "es": "Grupos ambientalistas opuestos a las leyes sobre la CEQA"
+    },
+    "6a135fbf": {
+      "en": "Republican Party",
+      "es": "Partido Republicano"
+    },
+    "314e0e93": {
+      "en": "No on Prop 50",
+      "es": "No on Prop 50"
     }
   },
+  "articles": {
+    "4d5328d3": {
+      "en": "the",
+      "es": "el"
+    },
+    "6a135fbf": {
+      "en": "the",
+      "es": "el"
+    },
+    "d28af33f": {
+      "en": "the",
+      "es": "la"
+    },
+    "29317924": {
+      "en": "the",
+      "es": "la"
+    },
+    "5fb4441c": {
+      "en": "the",
+      "es": "la"
+    },
+    "21dff825": {
+      "en": "the"
+    },
+    "8cba4300": {
+      "es": "los"
+    },
+    "22f65ea1": {
+      "es": "los"
+    }
+  },
+  "plural": [
+    "8cba4300",
+    "22f65ea1"
+  ],
   "ownWords": {
     "689b9e3a": "7ef83d41",
     "68147edb": "7ef83d41",
     "36e28a87": "7ef83d41",
-    "b6511f55": "01848074"
+    "b6511f55": "01848074",
+    "c8a6dd59": "2a5822c3",
+    "52827af2": "01848074",
+    "c26aa482": "69ce39d9",
+    "9bde4848": "7ef83d41",
+    "e52dacc6": "6bf64295",
+    "ddcb35ec": "eb1e5346",
+    "076f683a": "7ef83d41",
+    "2c02c1b1": "585c84f4",
+    "4294905e": "7ef83d41"
   },
   "claims": {
     "8c868770": "Newsom firmó dos leyes que reducen la revisión de la Ley de Calidad Ambiental de California (CEQA) para vivienda, pese a la oposición de grupos ambientalistas.",
@@ -89,7 +165,24 @@
     "fed02fdf": "Un columnista de CalMatters describe los tres vetos como un giro hacia la derecha política.",
     "0452b195": "Newsom ha dicho que no se postularía a la presidencia si Kamala Harris lo hiciera.",
     "77f37f93": "Una estimación externa calcula el patrimonio de Newsom en unos 30 millones de dólares; no es una cifra suya y la mayoría de las páginas repite un solo número.",
-    "4f89ead2": "Newsom ocupa el cargo de gobernador de California, un recurso de posición cuyo mandato termina pronto."
+    "4f89ead2": "Newsom ocupa el cargo de gobernador de California, un recurso de posición cuyo mandato termina pronto.",
+    "c8a6dd59": "Harris dijo que no se postulará a la gubernatura de California en 2026 y que, por ahora, su servicio público no será en un cargo de elección.",
+    "00bf8a64": "La Legislatura aprobó la SB 237, que facilita los permisos para nuevos pozos petroleros en el condado de Kern, el 13 de septiembre de 2025, en los últimos días de su sesión.",
+    "52827af2": "El Center for Biological Diversity calificó de traición la aprobación de la SB 237 por la Legislatura y dijo que más perforación en el condado de Kern traería más contaminación sin bajar el precio de la gasolina.",
+    "c26aa482": "Schwarzenegger pidió a los votantes rechazar la Proposición 50 y dijo que California no debería responder a Texas dejando de lado su comisión independiente de redistribución de distritos.",
+    "15971417": "Consumer Watchdog calificó de farsa lo que la Oficina del Gobernador afirmó sobre el paquete y dijo que la mayoría de las medidas encarecerían la gasolina y la electricidad.",
+    "9bde4848": "Newsom llamó al paquete de seis leyes reformas históricas que bajarán las cuentas de electricidad, estabilizarán el suministro de gasolina y reducirán la contaminación del aire.",
+    "e52dacc6": "La Western States Petroleum Association elogió el papel de Newsom en la SB 237 y lo llamó la base de una alianza renovada con la industria del petróleo y el gas.",
+    "21e7dff2": "A finales de octubre de 2025, Munger había gastado casi 33 millones de dólares contra la Proposición 50, mucho más que cualquier otro donante de la campaña.",
+    "ddcb35ec": "Munger dijo que los demócratas pueden ganar tantos escaños con los distritos de la comisión como con el mapa de la Proposición 50, y que la diferencia es que los políticos no elegirían a los ganadores.",
+    "076f683a": "En su carta de veto, Newsom dijo que proteger a las comunidades y hacer crecer la manufactura avanzada no se excluyen, y que la exención debe tener la oportunidad de funcionar.",
+    "2c02c1b1": "Blakespear, autora de la SB 954 para reducir la exención de revisión ambiental de la manufactura avanzada, dijo tras el veto que volverá a plantear el tema el próximo año.",
+    "612fa8a6": "El Bay Area Council se opuso a la SB 954 y elogió el veto; dijo que el proyecto habría frenado el desarrollo económico.",
+    "3ff04b37": "Munger financió la iniciativa de 2008 que creó la comisión ciudadana de redistribución de distritos de California.",
+    "4294905e": "Newsom dijo que California no estaría rehaciendo su mapa del Congreso si Texas no hubiera rehecho primero el suyo.",
+    "69c1cf22": "Como gobernador, Schwarzenegger impulsó la Proposición 11, que creó la comisión independiente que traza los distritos de California.",
+    "a7dc8e4d": "Newsom sacó adelante la reforma de 2025 de la Ley de Calidad Ambiental de California (CEQA) con la amenaza de retener fondos del presupuesto si los legisladores no actuaban.",
+    "a82af546": "CBS News describe a la asociación como una opositora firme y de larga data de las políticas climáticas de California."
   },
   "phrases": {
     "housing costs": "el costo de la vivienda",
@@ -123,6 +216,18 @@
     "SB 954 (CEQA manufacturing exemption)": "la SB 954 (exención de la CEQA para manufactura)",
     "AB 1383 (public safety pensions)": "la AB 1383 (pensiones de seguridad pública)",
     "AB 1729 (state telework)": "la AB 1729 (teletrabajo estatal)",
-    "signs and vetoes state law": "firma y veta leyes estatales"
+    "signs and vetoes state law": "firma y veta leyes estatales",
+    "oil drilling": "la perforación petrolera",
+    "answering Texas in kind": "responder a Texas con lo mismo",
+    "his own money": "su propio dinero",
+    "maps drawn by politicians": "los mapas trazados por políticos",
+    "legislature-drawn maps": "los mapas trazados por la Legislatura",
+    "Spent nearly $33 million against Prop 50": "Gastó casi 33 millones de dólares contra la Proposición 50",
+    "Bankrolled the 2008 measure that created the commission": "Financió la iniciativa de 2008 que creó la comisión",
+    "Championed Prop 11, which created the independent commission": "Impulsó la Proposición 11, que creó la comisión independiente",
+    "Wrote SB 954 to narrow the CEQA exemption for advanced manufacturing": "Redactó la SB 954 para reducir la exención de la CEQA para la manufactura avanzada",
+    "she will not run for California governor in 2026": "que no se postulará a la gubernatura de California en 2026",
+    "his opposition to Prop 50 (congressional maps)": "su oposición a la Proposición 50 (mapas del Congreso)",
+    "she will bring the SB 954 issue back next year": "que volverá a plantear el tema de la SB 954 el próximo año"
   }
 }

@@ -789,7 +789,8 @@
       "organization": "Organización",
       "group": "Grupo",
       "place": "Lugar",
-      "other": "Otro"
+      "other": "Otro",
+      "source": "Medio o autor"
     },
     "resources": "Recursos",
     "resourcesSub": "Con qué cuenta",
@@ -809,14 +810,44 @@
     "link": {
       "allied": "{a} apoyó a {b}.",
       "opposed": "{a} se opuso a {b}.",
-      "criticizes": "{a} criticó a {b}."
+      "criticizes": "{a} criticó a {b}.",
+      "funds": "{a} financió a {b}.",
+      "member": "{a} es integrante de {b}.",
+      "part_of": "{a} es parte de {b}."
+    },
+    "linkPlural": {
+      "allied": "{a} apoyaron a {b}.",
+      "opposed": "{a} se opusieron a {b}.",
+      "criticizes": "{a} criticaron a {b}.",
+      "funds": "{a} financiaron a {b}.",
+      "member": "{a} son integrantes de {b}.",
+      "part_of": "{a} son parte de {b}."
+    },
+    "connections": "Conexiones",
+    "connectionsSub": "Con quién está relacionado",
+    "connectionsLede": "Quién apoya, se opone, critica o financia a quién, y quién pertenece a qué. Toque un nombre para abrir su página.",
+    "around": "En torno a {name}. Toque un nombre para recorrer la red.",
+    "moreInList": "{n} más en la lista",
+    "moreOnPage": "{n} más en la página de {name}",
+    "sameStories": "En las mismas noticias",
+    "same1": "En la misma noticia",
+    "sameN": "En {n} noticias en común",
+    "key": {
+      "allied": "Apoyó",
+      "opposed": "Se opuso",
+      "criticizes": "Criticó",
+      "funds": "Financió",
+      "member": "Integrante o parte de"
     },
     "action": {
       "signs_law": "Firmó {what}",
       "vetoes": "Vetó {what}",
       "campaigns": "Hizo campaña por {what}",
       "authors": "Presentó {what}",
-      "criticizes": "Criticó a {what}"
+      "criticizes": "Criticó a {what}",
+      "announces": "Anunció {what}",
+      "funds": "Financió {what}",
+      "votes": "Votó sobre {what}"
     },
     "ownWords": "En sus propias palabras",
     "stories": "Noticias y fuentes",
