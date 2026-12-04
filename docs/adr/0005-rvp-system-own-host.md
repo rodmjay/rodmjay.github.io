@@ -2,7 +2,7 @@
 
 Date: 2026-12-04. Status: **accepted** (Rod 12/4: "publish" at the real address, after Security's production check;
 Compliance reviews after launch). Deciders: Rod, Software Architect. Look: Designer (design/specs/rvp-news.md, unchanged).
-Infrastructure: psh ADR for `rvp.tf` (a Free Static Web App, the `rvp` CNAME in the squared.pro zone, its certificate).
+Infrastructure: psh ADR 0068 (`rvp.tf`: a Free Static Web App, the `rvp` CNAME in the squared.pro zone, its certificate).
 
 ## Context
 
@@ -19,7 +19,8 @@ domains are used, and it serves the whole personal site, so the new host can't b
   system's style sheet and fonts and the product's style sheet, and writes this host's own staticwebapp.config.json:
   the same security headers, `connect-src 'self'` (the pages call nothing), no routes from rodmjay.com.
 - **Its own Static Web App (Free, $0)** with one custom domain. .github/workflows/rvp-site.yml deploys from `main`
-  only, with the deploy identity azure-swa.yml already uses, which gets read and list-token on this one app.
+  only, with an identity of its own that is trusted from `main` alone and can read this one app and list its
+  deployment token (psh ADR 0068). The personal site's identity, which `next` can use, has no access to it.
 - **Not indexed yet.** Every page answers `X-Robots-Tag: noindex` and carries the robots meta. Lifting both, and a
   sitemap, wait for Compliance's review and Rod's word.
 - **The test and the privacy page stay on rodmjay.com.** The header's "Take the test" and the footer's privacy link
