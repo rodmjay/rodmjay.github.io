@@ -98,5 +98,6 @@ a.rvpn-node:focus-visible rect { stroke: var(--md-sys-color-primary); stroke-wid
 .rvpn-belong :is(dd, p) a { white-space: nowrap; }
 /* In a card the party label sits above its members at every width, and as a row of its own it is a 48px link (Designer 12/4). */
 .rvpn-belong .rvpn-roles > div { display: block; }
+.rvpn-belong dt { display: flex; align-items: center; min-height: 48px; }
 .rvpn-belong dt a { display: inline-flex; align-items: center; min-height: 48px; padding-block: 0; }
 .rvpn-belong p.rvpn-rel { line-height: 2rem; }
