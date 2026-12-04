@@ -6,11 +6,17 @@
 import { SYSTEMS, TIES, degree, groupOf, type Lang, type System, type Tie } from "./data.ts";
 
 export type Node = { s: System; x: number; y: number; w: number; h: number; lines: string[]; kind: string; mid: boolean };
-/** A line from (x1, y1) to (x2, y2). With `via` it runs level to x = s1, bends in one smooth curve whose two control points sit at x = c, and runs level again from x = s2. */
-export type Line = { x1: number; y1: number; x2: number; y2: number; type: string; from: System; to: System; via?: { s1: number; c: number; s2: number } };
+/**
+ * A line from (x1, y1) to (x2, y2). With `via` it leaves and arrives level. `{ s1, c, s2 }`: level to x = s1, one
+ * S-bend whose two control points sit at x = c, level again from x = s2. `{ lane }`: level out to x = lane, round the
+ * corner (radius TURN), straight down or up that lane, round the corner and level back in.
+ */
+export type Line = { x1: number; y1: number; x2: number; y2: number; type: string; from: System; to: System; via?: { s1: number; c: number; s2: number } | { lane: number } };
+export const TURN = 10;
 /** The points a line passes through, close enough together to test it as short straight pieces. */
 export const trace = (l: Pick<Line, "x1" | "y1" | "x2" | "y2" | "via">): [number, number][] => {
   if (!l.via) return [[l.x1, l.y1], [l.x2, l.y2]];
+  if ("lane" in l.via) { const x = l.via.lane, s = Math.sign(l.y2 - l.y1) * TURN, o = Math.sign(x - l.x1) * TURN; return [[l.x1, l.y1], [x - o, l.y1], [x, l.y1 + s], [x, l.y2 - s], [x - o, l.y2], [l.x2, l.y2]]; }
   const { s1, c, s2 } = l.via, pts: [number, number][] = [[l.x1, l.y1]];
   for (let i = 0; i <= 24; i++) { const t = i / 24, u = 1 - t; pts.push([u * u * u * s1 + 3 * u * t * c + t * t * t * s2, l.y1 + (l.y2 - l.y1) * (3 * t * t - 2 * t * t * t)]); }
   return [...pts, [l.x2, l.y2]];
@@ -217,8 +223,10 @@ export function whole(lang: Lang): Drawing {
     for (const t of drawn) for (const [a, b] of [[t.from, t.to], [t.to, t.from]]) { const k = `${a.id}${sideOf(a, b)}`; if (!(ports.get(k) ?? ports.set(k, []).get(k)!).includes(b)) ports.get(k)!.push(b); }
     for (const list of ports.values()) list.sort((a, b) => cy(place.get(a)!.n) - cy(place.get(b)!.n));
     const port = (a: System, b: System) => { const n = place.get(a)!.n, list = ports.get(`${a.id}${sideOf(a, b)}`)!; return cy(n) + clamp((list.indexOf(b) - (list.length - 1) / 2) * 12, 10 - n.h / 2, n.h / 2 - 10); };
-    const lanes = new Map<number, number>(), arcs = new Map<number, number>();
-    for (const t of drawn) {
+    const lanes = new Map<number, number>(), arcs = new Map<number, { k: number; span: [number, number] }[]>();
+    // Shorter same-column lines first, so the shorter of two that overlap gets the inside lane.
+    const reach = (t: Tie) => Math.abs(cy(place.get(t.from)!.n) - cy(place.get(t.to)!.n));
+    for (const t of [...drawn].sort((a, b) => reach(a) - reach(b))) {
       const A = place.get(t.from)!, B = place.get(t.to)!, a = A.n, b = B.n;
       const twin = drawn.filter((x) => (x.from === t.from && x.to === t.to) || (x.from === t.to && x.to === t.from)), off = (twin.indexOf(t) - (twin.length - 1) / 2) * 8;
       const edge = (n: Node, s: string) => (s === "r" ? n.x + n.w : n.x);
@@ -240,11 +248,16 @@ export function whole(lang: Lang): Drawing {
           const x = Math.max(a.x, b.x) + Math.min(a.x + a.w - Math.max(a.x, b.x), b.x + b.w - Math.max(a.x, b.x)) / 2 + off, down = b.y > a.y;
           l = { x1: x, y1: down ? a.y + a.h : a.y, x2: x, y2: down ? b.y : b.y + b.h, type: t.type, from: t.from, to: t.to };
         } else {
-          // Same column, others between: out to the far side of the column, down the outside, and back in.
-          const s = sideOf(t.from, t.to), k = arcs.get(A.col) ?? 0, sign = s === "l" ? -1 : 1;
-          arcs.set(A.col, k + 1);
-          const tight = A.col === 1 || A.col === 3, far = sign * Math.max(...[a, b, ...between].map((n) => sign * edge(n, s))) + sign * ((tight ? 8 : 10) + 8 * k);
-          l = { x1: edge(a, s), y1: port(t.from, t.to) + off, x2: edge(b, s), y2: port(t.to, t.from) + off, type: t.type, from: t.from, to: t.to, via: { s1: far, c: far + sign * (tight ? 18 : 26), s2: far } };
+          // Same column, others between: out to a lane beyond the column, straight along it, and back in. Two that
+          // overlap take lanes 24px apart (the shorter one inside), so where they cross, one runs level across the
+          // other's straight run and they never read as one forking line (Designer 12/4).
+          const s = sideOf(t.from, t.to), sign = s === "l" ? -1 : 1, y1 = port(t.from, t.to) + off, y2 = port(t.to, t.from) + off;
+          const span: [number, number] = [Math.min(y1, y2) - 12, Math.max(y1, y2) + 12], taken = arcs.get(A.col) ?? arcs.set(A.col, []).get(A.col)!;
+          let k = 0;
+          while (taken.some((x) => x.k === k && x.span[0] < span[1] && span[0] < x.span[1])) k++;
+          taken.push({ k, span });
+          const lane = sign * Math.max(...nodes.filter((n) => place.get(n.s)!.col === A.col).map((n) => sign * edge(n, s))) + sign * (12 + 24 * k);
+          l = { x1: edge(a, s), y1, x2: edge(b, s), y2, type: t.type, from: t.from, to: t.to, via: { lane } };
         }
       }
       d.lines.push(l);

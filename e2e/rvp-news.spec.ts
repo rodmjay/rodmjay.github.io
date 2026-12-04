@@ -142,3 +142,22 @@ test("rvp news: the test's other old addresses still redirect", async ({ request
     expect(r.headers().location).toBe(to);
   }
 });
+
+// Who belongs where (Designer 12/4): in a card the party label sits above its members, and no name runs past the card.
+test("rvp news: in the belong cards no link passes its card, and a party label is a 48px link", async ({ page }) => {
+  for (const width of [375, 840, 1280]) for (const path of ["/rvp/systems/", "/es/rvp/systems/"]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    const out = await page.evaluate(() => {
+      const bad: string[] = [];
+      for (const card of document.querySelectorAll<HTMLElement>(".rvpn-belong > .ds-card")) {
+        const box = card.getBoundingClientRect(), cs = getComputedStyle(card), left = box.left + parseFloat(cs.paddingLeft), right = box.right - parseFloat(cs.paddingRight);
+        for (const a of card.querySelectorAll("a")) for (const r of a.getClientRects()) if (r.left < left - 0.5 || r.right > right + 0.5) bad.push(`"${a.textContent}" passes its card`);
+        for (const a of card.querySelectorAll("dt a, h3 a")) if (a.getBoundingClientRect().height < 48) bad.push(`"${a.textContent}" is under 48px tall`);
+      }
+      return bad;
+    });
+    expect(out, `${path} at ${width}`).toEqual([]);
+  }
+});
