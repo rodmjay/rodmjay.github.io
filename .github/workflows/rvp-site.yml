@@ -27,7 +27,8 @@ env:
   NEXT_TELEMETRY_DISABLED: "1"
 
 jobs:
-  build:
+  # Not named `build`: that is the required check on main, and it must stay azure-swa.yml's alone.
+  rvp-site:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -54,7 +55,7 @@ jobs:
           retention-days: 3
 
   deploy:
-    needs: build
+    needs: rvp-site
     if: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.RVP_SWA_NAME != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
