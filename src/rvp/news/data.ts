@@ -6,6 +6,7 @@
 // through DBA and Security) once the classifier ingests on its own.
 import dbJson from "./db.json" with { type: "json" };
 import nextJson from "./db.next.json" with { type: "json" };
+import wordsNextJson from "./words.next.json" with { type: "json" };
 import wordsJson from "./words.json" with { type: "json" };
 
 export type Lang = "en" | "es";
@@ -22,10 +23,10 @@ export type Tie = { from: System; to: System; type: string; story: Story };
 export type Gap = { held: number; reversed: number; untested: number; enough: boolean };
 
 type Words = { headlines: Record<string, Text>; names: Record<string, Text>; articles: Record<string, { en?: string; es?: string }>; plural: string[]; ownWords: Record<string, string>; claims: Record<string, string>; phrases: Record<string, string> };
-// db.json is what is public. db.next.json is the next batch, read only where RVP_NEWS_STAGED=1 (staging and checks):
-// it becomes public by being copied over db.json, on its own yes (docs: design/specs/rvp-news.md, DECISIONS 12/4).
+// db.json and words.json are what is public (Security pins both for production). db.next.json and words.next.json are the next batch, read only where RVP_NEWS_STAGED=1 (staging and checks):
+// it becomes public by being copied over db.json and words.json, on its own yes and a new pin (docs: design/specs/rvp-news.md, DECISIONS 12/4).
 export const STAGED = process.env.RVP_NEWS_STAGED === "1";
-const db = (STAGED ? nextJson : dbJson) as typeof nextJson, words = wordsJson as unknown as Words;
+const db = (STAGED ? nextJson : dbJson) as typeof nextJson, words = (STAGED ? wordsNextJson : wordsJson) as unknown as Words;
 const bad: string[] = [];
 const slugify = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/&/g, " ").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const es = (en: string | null): Text | null => {
