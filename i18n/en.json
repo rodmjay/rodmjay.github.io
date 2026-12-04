@@ -789,7 +789,8 @@
       "organization": "Organization",
       "group": "Group",
       "place": "Place",
-      "other": "Other"
+      "other": "Other",
+      "source": "Outlet or writer"
     },
     "resources": "Resources",
     "resourcesSub": "What it has",
@@ -809,14 +810,35 @@
     "link": {
       "allied": "{a} backed {b}.",
       "opposed": "{a} opposed {b}.",
-      "criticizes": "{a} criticized {b}."
+      "criticizes": "{a} criticized {b}.",
+      "funds": "{a} funded {b}.",
+      "member": "{a} is a member of {b}.",
+      "part_of": "{a} is part of {b}."
+    },
+    "connections": "Connections",
+    "connectionsSub": "Who it is connected to",
+    "connectionsLede": "Who backs, opposes, criticizes or funds whom, and who belongs to what. Tap a name to open its page.",
+    "around": "Around {name}. Tap a name to move through the web.",
+    "moreInList": "{n} more in the list",
+    "sameStories": "In the same stories",
+    "same1": "In the same story",
+    "sameN": "In {n} of the same stories",
+    "key": {
+      "allied": "Backed",
+      "opposed": "Opposed",
+      "criticizes": "Criticized",
+      "funds": "Funded",
+      "member": "Member or part of"
     },
     "action": {
       "signs_law": "Signed {what}",
       "vetoes": "Vetoed {what}",
       "campaigns": "Campaigned for {what}",
       "authors": "Authored {what}",
-      "criticizes": "Criticized {what}"
+      "criticizes": "Criticized {what}",
+      "announces": "Announced {what}",
+      "funds": "Funded {what}",
+      "votes": "Voted on {what}"
     },
     "ownWords": "In their own words",
     "stories": "Stories and sources",

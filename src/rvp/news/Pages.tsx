@@ -1,11 +1,13 @@
 // RVP System's three pages (design/specs/rvp-news.md): the news home, the systems index and one page per system.
 // Server components, static. A section with nothing recorded is left out: no placeholders. Off these pages on purpose:
-// photos, article text, charts, scores and confidence numbers.
+// photos, article text, scores and confidence numbers, and any chart but the web of systems (Web.tsx).
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { STORIES, SYSTEMS, newsUrl, onlySource, profile, systemBySlug, systemUrl, type Claim, type Lang, type Pair, type Story, type System } from "./data";
+import { STORIES, SYSTEMS, TIES, connections, groupOf, newsUrl, profile, systemBySlug, systemUrl, type Claim, type Lang, type Pair, type Story, type System, type Tie } from "./data";
 import { newsMeta, words } from "./Layout";
+import { Web } from "./Web";
+import { hub, star, whole } from "./weblayout";
 
 const other = (lang: Lang): Lang => (lang === "en" ? "es" : "en");
 const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k) => String(v[k] ?? ""));
@@ -21,6 +23,10 @@ const SHOWN = <svg viewBox="0 0 24 24" aria-hidden="true" className="ds-icon"><p
 /** A link's text with the external-link icon: the last word and the icon stay on one line. */
 const Out = ({ text }: { text: string }) => { const i = text.lastIndexOf(" "); return <>{text.slice(0, i + 1)}<span className="rvpn-nw">{text.slice(i + 1)}{EXT}</span></>; };
 const Name = ({ lang, s }: { lang: Lang; s: System }) => <Link href={systemUrl(lang, s)}>{s.name[lang]}</Link>;
+// Spanish: a name that needs its article after "a" or "de" carries it ("criticó a la Legislatura", "integrante del Partido").
+const the = (lang: Lang, s: System) => (lang === "es" && s.article ? `${s.article} ` : "");
+/** A drawn tie as one plain sentence: "NRDC opposed Gavin Newsom." */
+const sentence = (lang: Lang, t: Tie) => join(lang, fill(words(lang).link[t.type as keyof ReturnType<typeof words>["link"]] ?? "{a} · {b}", { a: t.from.name[lang], b: the(lang, t.to) + t.to.name[lang] }));
 /** The source: the outlet's name, linking to the article in the same tab. */
 const Source = ({ lang, story }: { lang: Lang; story: Story }) => <a className="rvpn-src" href={story.url}><Out text={story.outlet.name[lang]} /></a>;
 const Under = ({ lang, on, story, lead }: { lang: Lang; on: string | null; story: Story; lead?: string | null }) => (
@@ -32,7 +38,6 @@ function weak(lang: Lang, c: Claim) {
   const w = words(lang).weak;
   return c.cat === "resource" ? w.estimate : c.story.roles.some((r) => r.system === c.story.author && r.role === "commentator") ? w.columnist : w.other;
 }
-const groupOf = (s: System) => (onlySource(s) ? "source" : s.kind === "state" || s.kind === "country" ? "place" : ["person", "party", "organization", "group"].includes(s.kind) ? s.kind : "other");
 const GROUPS = ["person", "party", "organization", "group", "place", "other", "source"] as const;
 const ROLES = ["principal", "stakeholder", "commentator", "context"] as const;
 
@@ -52,6 +57,7 @@ export function NewsHome({ lang }: { lang: Lang }) {
     <main id="main" className="ds-container ds-stack rvpn-page">
       <h1 className="ds-headline-large">{w.news}</h1>
       <p className="ds-body-large ds-variant">{w.newsLede}</p>
+      <HomeWeb lang={lang} />
       {STORIES.map((t) => (
         <article key={t.id} className="ds-card outlined ds-stack rvpn-story">
           <p className="ds-caption">{t.outlet.name[lang]} · <When lang={lang} on={t.date} /></p>
@@ -73,6 +79,51 @@ export function NewsHome({ lang }: { lang: Lang }) {
         </article>
       ))}
     </main>
+  );
+}
+
+/** The web on the news home: the whole web from 840px; below that the most connected system's small web, which walks page to page. */
+function HomeWeb({ lang }: { lang: Lang }) {
+  const w = words(lang), h = hub(), label = `${w.connections}: ${h.name[lang]}`;
+  return (
+    <section className="ds-stack rvpn-home-web" aria-labelledby="connections">
+      <h2 className="ds-feed-title" id="connections">{w.connections}</h2>
+      <p className="ds-body-medium ds-variant rvpn-from-840">{w.connectionsLede}</p>
+      <p className="ds-body-medium ds-variant rvpn-to-840">{fill(w.around, { name: h.name[lang] })}</p>
+      <div className="ds-card outlined rvpn-webcard">
+        <Web lang={lang} d={star(h, lang, false)!} label={label} className="phone" />
+        <Web lang={lang} d={star(h, lang, true)!} label={label} className="mid" />
+        <Web lang={lang} d={whole(lang)} label={w.connections} className="whole" />
+      </div>
+      {/* No visible list here (it would push the news down); every drawn tie in words for screen readers. */}
+      <ul className="rvpn-hidden">{TIES.map((t, i) => <li key={i}>{sentence(lang, t)}</li>)}</ul>
+    </section>
+  );
+}
+
+/** A system's ties: its small web, each drawn tie in words, then the systems it only shares a story with. */
+function Connections({ lang, s }: { lang: Lang; s: System }) {
+  const w = words(lang), c = connections(s, lang), phone = star(s, lang, false), wide = star(s, lang, true), label = `${w.connections}: ${s.name[lang]}`;
+  if (!c.drawn.length && !c.shared.length) return null;
+  const row = (o: System, under: string) => (
+    <li key={o.id}><Link href={systemUrl(lang, o)} className="ds-list-item interactive"><span className="text"><span className="headline">{o.name[lang]}</span><span className="supporting">{under}</span></span></Link></li>
+  );
+  return (
+    <Section id="connections" title={w.connections} sub={w.connectionsSub}>
+      {phone && wide && (
+        <div className="ds-card outlined rvpn-webcard">
+          <Web lang={lang} d={phone} label={label} here={s.id} className="phone" />
+          <Web lang={lang} d={wide} label={label} here={s.id} className="mid" />
+        </div>
+      )}
+      {c.drawn.length > 0 && <ul className="ds-card outlined ds-list" role="list">{c.drawn.map((d) => row(d.other, d.ties.map((t) => sentence(lang, t)).join(" ")))}</ul>}
+      {c.shared.length > 0 && (
+        <>
+          <h3 className="ds-title-medium" id="same-stories">{w.sameStories}</h3>
+          <ul className="ds-card outlined ds-list" role="list" aria-labelledby="same-stories">{c.shared.map((x) => row(x.other, x.n === 1 ? w.same1 : fill(w.sameN, { n: x.n })))}</ul>
+        </>
+      )}
+    </Section>
   );
 }
 
@@ -165,7 +216,7 @@ export function SystemPage({ lang, slug }: { lang: Lang; slug: string }) {
             {p.timeline.map((e, i) => (
               <li key={i}>
                 <p className="ds-caption"><When lang={lang} on={e.on} /></p>
-                <p className="ds-body-large">{join(lang, fill(w.action[e.type as keyof typeof w.action] ?? "{what}", { what: e.target ? e.target.name[lang] : e.what?.[lang] ?? "" }))}</p>
+                <p className="ds-body-large">{join(lang, fill(w.action[e.type as keyof typeof w.action] ?? "{what}", { what: e.target ? the(lang, e.target) + e.target.name[lang] : e.what?.[lang] ?? "" }))}</p>
                 <p className="ds-body-medium ds-variant"><Source lang={lang} story={e.claim.story} /></p>
               </li>
             ))}
@@ -180,7 +231,7 @@ export function SystemPage({ lang, slug }: { lang: Lang; slug: string }) {
               return (
                 <li key={i} className="ds-list-item"><span className="text">
                   <span className="headline">{l.claim.text[lang]}</span>
-                  <span className="supporting rvpn-rel">{before}<Name lang={lang} s={l.from} />{mid}<Name lang={lang} s={l.to} />{after}</span>
+                  <span className="supporting rvpn-rel">{before}<Name lang={lang} s={l.from} />{join(lang, mid + the(lang, l.to))}<Name lang={lang} s={l.to} />{after}</span>
                   <Under lang={lang} on={l.on} story={l.claim.story} />
                 </span></li>
               );
@@ -188,6 +239,7 @@ export function SystemPage({ lang, slug }: { lang: Lang; slug: string }) {
           </ul>
         </Section>
       )}
+      <Connections lang={lang} s={s} />
       {p.ownWords.length > 0 && (
         <Section id="own-words" title={w.ownWords}>
           {p.ownWords.map((c) => (
@@ -199,19 +251,21 @@ export function SystemPage({ lang, slug }: { lang: Lang; slug: string }) {
           ))}
         </Section>
       )}
-      <Section id="stories" title={w.stories}>
-        <ul className="ds-card outlined ds-list" role="list">
-          {p.stories.map((t) => {
-            const role = t.roles.find((r) => r.system === s)?.role ?? (t.outlet === s ? "published" : "wrote");
-            return (
-              <li key={t.id} className="ds-list-item"><span className="text">
-                <span className="headline"><a href={t.url}><Out text={t.title[lang]} /></a></span>
-                <span className="supporting">{t.outlet.name[lang]} · <When lang={lang} on={t.date} /> · {w.role[role]}</span>
-              </span></li>
-            );
-          })}
-        </ul>
-      </Section>
+      {p.stories.length > 0 && (
+        <Section id="stories" title={w.stories}>
+          <ul className="ds-card outlined ds-list" role="list">
+            {p.stories.map((t) => {
+              const role = t.roles.find((r) => r.system === s)?.role ?? (t.outlet === s ? "published" : "wrote");
+              return (
+                <li key={t.id} className="ds-list-item"><span className="text">
+                  <span className="headline"><a href={t.url}><Out text={t.title[lang]} /></a></span>
+                  <span className="supporting">{t.outlet.name[lang]} · <When lang={lang} on={t.date} /> · {w.role[role]}</span>
+                </span></li>
+              );
+            })}
+          </ul>
+        </Section>
+      )}
     </main>
   );
 }

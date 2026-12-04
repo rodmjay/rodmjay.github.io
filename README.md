@@ -68,6 +68,11 @@ npm run test:e2e     # Playwright: axe (WCAG 2.1 AA) at 1280 and 375 in EN and E
   Spanish. A story is a reference (headline, outlet, date, link), never the article's text; a quote is shown only as
   the speaker's own words, in its original language. The build fails on a missing translation or a dangling id
   (`npm run test:rvp-news`).
+- The web of systems ("Connections" on the news home and on each system page): build-time inline SVG, no script
+  (`src/rvp/news/weblayout.ts` places the nodes, `Web.tsx` draws them). A line is a recorded relation (backed, opposed,
+  criticized, funded) or a membership with a source; appearing in the same story is listed in words only. Every node
+  is a Next `<Link>`, so a click walks the web page to page. The layout checks itself (no node over another, no line
+  under a node, no line shorter than 24px) and fails the build if a drawing breaks that; take that to Designer.
 - Never on these pages: scores, confidence numbers, the word "hypocrisy", photos or logos.
 
 ## Recipes

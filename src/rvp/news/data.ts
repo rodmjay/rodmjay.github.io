@@ -10,15 +10,17 @@ import wordsJson from "./words.json" with { type: "json" };
 export type Lang = "en" | "es";
 export type Text = { en: string; es: string };
 export type Role = "principal" | "stakeholder" | "commentator" | "context";
-export type System = { id: string; slug: string; name: Text; kind: string; qid: string | null; hasPage: boolean };
+export type System = { id: string; slug: string; name: Text; kind: string; qid: string | null; hasPage: boolean; article: string | null };
 export type Story = { id: string; url: string; date: string | null; title: Text; outlet: System; author: System | null; roles: { system: System; role: Role }[]; claims: Claim[] };
 export type Claim = { id: string; system: System; about: System | null; cat: string; link: string | null; attr: string; text: Text; quote: string | null; speaker: System | null; story: Story; on: string | null };
 export type Pair = { system: System; winner: Text; loser: Text; kind: "stated" | "revealed"; event: Text | null; on: string | null; claim: Claim };
 export type Event = { actor: System; type: string; target: System | null; what: Text | null; on: string; claim: Claim };
 export type Link = { from: System; to: System; type: string; on: string | null; claim: Claim };
+/** A tie the web draws as a line: a recorded relation with a claim behind it, or a membership with a source. */
+export type Tie = { from: System; to: System; type: string; story: Story };
 export type Gap = { held: number; reversed: number; untested: number; enough: boolean };
 
-type Words = { headlines: Record<string, Text>; names: Record<string, Text>; ownWords: Record<string, string>; claims: Record<string, string>; phrases: Record<string, string> };
+type Words = { headlines: Record<string, Text>; names: Record<string, Text>; articles: Record<string, string>; ownWords: Record<string, string>; claims: Record<string, string>; phrases: Record<string, string> };
 const db = dbJson, words = wordsJson as unknown as Words;
 const bad: string[] = [];
 const slugify = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/&/g, " ").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -32,11 +34,11 @@ const es = (en: string | null): Text | null => {
 const byId = new Map<string, System>();
 for (const s of db.systems) {
   const name = words.names[s.id] ?? { en: s.name, es: s.name };
-  byId.set(s.id, { id: s.id, slug: slugify(name.en), name, kind: s.kind, qid: s.qid, hasPage: false });
+  byId.set(s.id, { id: s.id, slug: slugify(name.en), name, kind: s.kind, qid: s.qid, hasPage: false, article: words.articles[s.id] ?? null });
 }
 const sys = (id: string | null, where: string): System => {
   const s = id ? byId.get(id) : undefined;
-  if (!s) { bad.push(`${where}: unknown system ${id}`); return { id: String(id), slug: "", name: { en: "", es: "" }, kind: "", qid: null, hasPage: false }; }
+  if (!s) { bad.push(`${where}: unknown system ${id}`); return { id: String(id), slug: "", name: { en: "", es: "" }, kind: "", qid: null, hasPage: false, article: null }; }
   return s;
 };
 
@@ -74,6 +76,13 @@ const PAIRS: Pair[] = db.pairs.map((p) => ({ system: sys(p.s, "pair"), winner: e
 const EVENTS: Event[] = db.events.map((e) => ({ actor: sys(e.a, "event"), type: e.type, target: e.t ? sys(e.t, "event target") : null, what: es(e.tt), on: e.on, claim: claim(e.c, "event") }));
 const LINKS: Link[] = db.links.map((l) => ({ from: sys(l.f, "link"), to: sys(l.to, "link"), type: l.type, on: l.on, claim: claim(l.c, "link") }));
 const ABILITIES = db.abilities.map((a) => ({ system: sys(a.s, "ability"), ladder: a.ladder, rung: a.rung, label: es(a.label)!, claim: claim(a.c, "ability") }));
+const story = (id: string, where: string): Story => {
+  const t = storyById.get(id);
+  if (!t) bad.push(`${where}: unknown source ${id}`);
+  return t as Story;
+};
+// Memberships are in the snapshot only when a source backs them (rpv/export/site-snapshot.sql).
+const MEMBERS = db.members.map((m) => ({ member: sys(m.m, "member"), parent: sys(m.p, "member of"), kind: m.kind, story: story(m.src, "membership") }));
 const GAPS = new Map(db.gaps.map((g) => [g.s, { held: g.held, reversed: g.reversed, untested: g.untested, enough: g.enough } as Gap]));
 
 /** Stories, newest first; the ones with no recorded date go last, in the export's order. */
@@ -85,6 +94,7 @@ for (const c of claimById.values()) { c.system.hasPage = true; if (c.about) c.ab
 for (const s of STORIES) { s.outlet.hasPage = true; if (s.author) s.author.hasPage = true; for (const r of s.roles) r.system.hasPage = true; }
 for (const l of LINKS) { l.from.hasPage = true; l.to.hasPage = true; }
 for (const e of EVENTS) e.actor.hasPage = true;
+for (const m of MEMBERS) { m.member.hasPage = true; m.parent.hasPage = true; }
 export const SYSTEMS: System[] = [...byId.values()].filter((s) => s.hasPage).sort((a, b) => a.name.en.localeCompare(b.name.en));
 {
   const seen = new Set<string>();
@@ -94,7 +104,29 @@ if (bad.length) throw new Error(`RVP news: ${bad.join("; ")}`);
 
 /** Only published or wrote stories: nothing recorded about it and no part in a story ("Outlets and writers" on the index). */
 export const onlySource = (s: System) => ![...claimById.values()].some((c) => c.system === s || c.about === s) && !STORIES.some((t) => t.roles.some((r) => r.system === s))
-  && !LINKS.some((l) => l.from === s || l.to === s) && !EVENTS.some((e) => e.actor === s);
+  && !LINKS.some((l) => l.from === s || l.to === s) && !EVENTS.some((e) => e.actor === s) && !MEMBERS.some((m) => m.member === s || m.parent === s);
+/** The kind a system is listed and drawn as: an outlet or writer with nothing else recorded is a "source". */
+export const groupOf = (s: System) => (onlySource(s) ? "source" : s.kind === "state" || s.kind === "country" ? "place" : ["person", "party", "organization", "group"].includes(s.kind) ? s.kind : "other");
+
+// Backed, opposed, criticized, funded: the links, plus an action aimed at another system that no link already records.
+const RELATIONS: Link[] = [...LINKS, ...EVENTS.filter((e) => e.target && !LINKS.some((l) => l.from === e.actor && l.to === e.target && l.claim === e.claim))
+  .map((e) => ({ from: e.actor, to: e.target as System, type: e.type, on: e.on as string | null, claim: e.claim }))];
+/** Every drawn tie, once per pair, direction and kind. Appearing in the same story is not one (design/specs/rvp-news.md). */
+export const TIES: Tie[] = [...RELATIONS.map((l) => ({ from: l.from, to: l.to, type: l.type, story: l.claim.story })), ...MEMBERS.map((m) => ({ from: m.member, to: m.parent, type: m.kind, story: m.story }))]
+  .filter((t, i, all) => all.findIndex((x) => x.from === t.from && x.to === t.to && x.type === t.type) === i);
+const other = (t: Tie, s: System) => (t.from === s ? t.to : t.from);
+const DEGREE = new Map<System, number>(SYSTEMS.map((s) => [s, new Set(TIES.filter((t) => t.from === s || t.to === s).map((t) => other(t, s))).size]));
+export const degree = (s: System) => DEGREE.get(s) ?? 0;
+
+/** Who a system is connected to: its drawn ties grouped by the other system (A to Z), then the systems it only shares a story with (most shared first). */
+export function connections(s: System, lang: Lang) {
+  const az = (a: System, b: System) => a.name[lang].localeCompare(b.name[lang], lang);
+  const mine = TIES.filter((t) => t.from === s || t.to === s);
+  const drawn = [...new Set(mine.map((t) => other(t, s)))].sort(az).map((o) => ({ other: o, ties: mine.filter((t) => other(t, s) === o) }));
+  const count = new Map<System, number>();
+  for (const t of STORIES) if (t.roles.some((r) => r.system === s)) for (const o of new Set(t.roles.map((r) => r.system))) if (o !== s && !drawn.some((d) => d.other === o)) count.set(o, (count.get(o) ?? 0) + 1);
+  return { drawn, shared: [...count].map(([o, n]) => ({ other: o, n })).sort((a, b) => b.n - a.n || az(a.other, b.other)) };
+}
 export const systemBySlug = (slug: string) => SYSTEMS.find((s) => s.slug === slug) ?? null;
 const byDate = <T extends { on: string | null }>(xs: T[]) => [...xs].sort((a, b) => (a.on && b.on ? a.on.localeCompare(b.on) : a.on ? -1 : b.on ? 1 : 0));
 
@@ -109,9 +141,7 @@ export function profile(s: System) {
     shown: byDate(PAIRS.filter((p) => p.system === s && p.kind === "revealed")),
     gap: GAPS.get(s.id) ?? null,
     timeline: byDate(EVENTS.filter((e) => e.actor === s)),
-    // Backed or opposed, both directions: the links, plus a criticism aimed at another system that no link already records.
-    links: byDate([...LINKS, ...EVENTS.filter((e) => e.target && !LINKS.some((l) => l.from === e.actor && l.to === e.target && l.claim === e.claim))
-      .map((e) => ({ from: e.actor, to: e.target as System, type: e.type, on: e.on as string | null, claim: e.claim }))].filter((l) => l.from === s || l.to === s)),
+    links: byDate(RELATIONS.filter((l) => l.from === s || l.to === s)),
     ownWords: byDate(own.filter((c) => c.speaker === s)),
     stories: STORIES.filter((t) => t.outlet === s || t.author === s || t.roles.some((r) => r.system === s)),
   };
