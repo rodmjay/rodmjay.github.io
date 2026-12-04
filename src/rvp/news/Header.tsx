@@ -9,13 +9,12 @@ type Lang = "en" | "es";
 export type HeaderWords = Record<"name" | "home" | "label" | "news" | "systems" | "test" | "language", string>;
 const NAMES = { en: "English", es: "Español" } as const;
 const HTML_LANG = { en: "en", es: "es-419" } as const;
-const BASE = { en: "/rvp/", es: "/es/rvp/" } as const;
 
-export function Header({ lang, w, test }: { lang: Lang; w: HeaderWords; test: string | null }) {
+export function Header({ lang, w, test, base: BASE }: { lang: Lang; w: HeaderWords; test: string | null; base: Record<Lang, string> }) {
   const path = usePathname() || BASE[lang];
   const here = path.endsWith("/") ? path : `${path}/`;
   const systems = `${BASE[lang]}systems/`;
-  // The same page in the other language: the pages share their slugs under /es/rvp/.
+  // The same page in the other language: the pages share their slugs under each base.
   const onLang = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const to = e.target.value as Lang;
     try { localStorage.setItem("ds-lang", to); } catch {}

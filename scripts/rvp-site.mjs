@@ -1,0 +1,41 @@
+// After `next build` with RVP_SITE=1, before scripts/postbuild.mjs: makes out/ the RVP System site for rvp.squared.pro
+// (docs/adr/0005). Next copies all of public/ into out/, so everything that isn't the news pages or what they load is
+// removed (the upload must carry nothing of the personal site), and the personal site's staticwebapp.config.json is
+// replaced by this host's own: the same security headers, no routes of rodmjay.com.
+// Every page answers X-Robots-Tag: noindex until Compliance's review is done and Rod says to index it (DECISIONS 12/4).
+import { readdirSync, readFileSync, rmSync, writeFileSync, existsSync } from "node:fs";
+import { join } from "node:path";
+
+const OUT = "out";
+// The pages (Next writes index.html and its .txt payloads at the top, in es/ and in systems/), their code, the design
+// system's files they link, the product's style sheet and the 404.
+const KEEP = new Set(["_next", "es", "systems", "ds", "rvpn.css", "index.html", "index.txt", "404.html", "favicon.ico"]);
+const DS_KEEP = new Set(["design-system.css", "fonts.css", "fonts"]);
+for (const name of readdirSync(OUT)) if (!KEEP.has(name) && !/^__next\..*\.txt$/.test(name)) rmSync(join(OUT, name), { recursive: true, force: true });
+for (const name of readdirSync(join(OUT, "ds"))) if (!DS_KEEP.has(name)) rmSync(join(OUT, "ds", name), { recursive: true, force: true });
+
+const site = JSON.parse(readFileSync("public/staticwebapp.config.json", "utf8"));
+const headers = { ...site.globalHeaders, "X-Robots-Tag": "noindex" };
+// These pages call nothing: no fetch to Supabase or anywhere else.
+headers["Content-Security-Policy"] = headers["Content-Security-Policy"].replace(/connect-src [^;]*/, "connect-src 'self'");
+if (/supabase|https?:\/\//.test(headers["Content-Security-Policy"])) throw new Error("rvp-site: the CSP still names another host");
+writeFileSync(join(OUT, "staticwebapp.config.json"), `${JSON.stringify({ trailingSlash: "auto", responseOverrides: site.responseOverrides, globalHeaders: headers,
+  mimeTypes: { ".woff2": "font/woff2" } }, null, 2)}\n`);
+// Crawlers may fetch the pages, so they see the noindex header; there is no sitemap while the pages aren't indexed.
+writeFileSync(join(OUT, "robots.txt"), "User-agent: *\nAllow: /\n");
+
+// Nothing of the personal site or of staging: no /rvp/ path, and every page names this host as its own.
+const bad = [];
+(function walk(dir) {
+  for (const name of readdirSync(dir, { withFileTypes: true })) {
+    const p = join(dir, name.name);
+    if (name.isDirectory()) { if (p !== join(OUT, "_next")) walk(p); continue; }
+    if (!name.name.endsWith(".html") || name.name === "404.html") continue;
+    const html = readFileSync(p, "utf8");
+    if (/href="\/(es\/)?rvp\//.test(html)) bad.push(`${p}: a link to /rvp/`);
+    if (!html.includes('rel="canonical" href="https://rvp.squared.pro/')) bad.push(`${p}: the canonical address isn't on rvp.squared.pro`);
+  }
+})(OUT);
+for (const d of ["rvp", "es/rvp", "blog", "recipes", "should", "img"]) if (existsSync(join(OUT, d))) bad.push(`out/${d} is in the RVP site`);
+if (bad.length) { console.error(`rvp-site:\n${bad.join("\n")}`); process.exit(1); }
+console.log("rvp-site: out/ holds only the RVP System pages");

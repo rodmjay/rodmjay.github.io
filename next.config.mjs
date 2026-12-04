@@ -21,7 +21,9 @@ export default {
   // (src/account/gate.ts), so off, none of it is compiled into the site.
   // RVP System's news pages (src/rvp/news) are page.news.tsx and layout.news.tsx the same way: only where RVP_NEWS_ON=1
   // (staging and checks). They profile named people from the news, so production waits for the reviews and Rod's yes.
-  pageExtensions: [...(process.env.RVP_ON === "1" ? ["rvp.tsx"] : []), ...(process.env.RVP_NEWS_ON === "1" ? ["news.tsx"] : []), ...(ACCOUNTS ? ["acct.tsx"] : []), "tsx", "ts", "jsx", "js"],
+  // The RVP site build (RVP_SITE=1, docs/adr/0005) compiles only the .site.tsx routes: the news pages at the root of
+  // rvp.squared.pro and nothing of the personal site. Two entries on purpose: Next's app loader mishandles a list of one.
+  pageExtensions: process.env.RVP_SITE === "1" ? ["site.tsx", "site.ts"] : [...(process.env.RVP_ON === "1" ? ["rvp.tsx"] : []), ...(process.env.RVP_NEWS_ON === "1" ? ["news.tsx"] : []), ...(ACCOUNTS ? ["acct.tsx"] : []), "tsx", "ts", "jsx", "js"],
   // The account pieces the always-built pages use (header link, save card) come through src/account/gate.ts; off, its
   // ./account-slots import becomes ./account-slots.off (nulls), so no account module reaches any chunk.
   webpack(config, { webpack }) {
