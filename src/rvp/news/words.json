@@ -1,5 +1,5 @@
 {
-  "note": "Ours to edit: a headline per story (written by us, never the outlet's), display names, and the Spanish (es-419) for everything in db.json. Keys are db.json ids or its exact English phrases. The build fails on anything missing (src/rvp/news/data.ts). Spanish value and target phrases carry their article (\"el empleo\"), since they follow a verb or \"por encima de\". \"articles\" holds the Spanish article of a name that needs one after \"a\" or \"de\" (\"a la Legislatura\").",
+  "note": "Ours to edit: a headline per story (written by us, never the outlet's), display names, and the Spanish (es-419) for everything in db.json. Keys are db.json ids or its exact English phrases. The build fails on anything missing (src/rvp/news/data.ts). Spanish value and target phrases carry their article (\"el empleo\"), since they follow a verb or \"por encima de\". \"articles\" holds the article a name needs inside a sentence (\"a member of the Democratic Party\", \"a la Legislatura\"); \"plural\" lists the names that take a plural verb.",
   "headlines": {
     "28070ff7": {
       "en": "Newsom signs an energy package that speeds Kern County oil permits",
@@ -97,14 +97,40 @@
     }
   },
   "articles": {
-    "4d5328d3": "el",
-    "6a135fbf": "el",
-    "d28af33f": "la",
-    "29317924": "la",
-    "5fb4441c": "la",
-    "8cba4300": "los",
-    "22f65ea1": "los"
+    "4d5328d3": {
+      "en": "the",
+      "es": "el"
+    },
+    "6a135fbf": {
+      "en": "the",
+      "es": "el"
+    },
+    "d28af33f": {
+      "en": "the",
+      "es": "la"
+    },
+    "29317924": {
+      "en": "the",
+      "es": "la"
+    },
+    "5fb4441c": {
+      "en": "the",
+      "es": "la"
+    },
+    "21dff825": {
+      "en": "the"
+    },
+    "8cba4300": {
+      "es": "los"
+    },
+    "22f65ea1": {
+      "es": "los"
+    }
   },
+  "plural": [
+    "8cba4300",
+    "22f65ea1"
+  ],
   "ownWords": {
     "689b9e3a": "7ef83d41",
     "68147edb": "7ef83d41",

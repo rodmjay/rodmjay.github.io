@@ -30,18 +30,18 @@ function Tie({ l }: { l: Line }) {
 }
 // A name wraps across tspans; the zero-size space between them keeps it one name ("Catherine Blakespear") for assistive tech.
 function Box({ n }: { n: Node }) {
-  const cx = n.x + n.w / 2, icon = KIND_ICON[n.kind];
+  const cx = n.x + n.w / 2, icon = KIND_ICON[n.kind], top = n.y + (n.h - (icon ? 20 : 0) - n.lines.length * 18) / 2;
   return (
     <>
       <rect x={n.x} y={n.y} width={n.w} height={n.h} rx="12" />
-      {icon && <svg x={cx - 8} y={n.y + 8} width="16" height="16" viewBox="0 0 24 24">{icon}</svg>}
-      <text x={cx} y={n.y + (icon ? 41 : 21)}>{n.lines.map((line, i) => <tspan key={i} x={cx} dy={i ? 18 : 0}>{line}{i < n.lines.length - 1 && <tspan className="rvpn-sp"> </tspan>}</tspan>)}</text>
+      {icon && <svg x={cx - 8} y={top} width="16" height="16" viewBox="0 0 24 24">{icon}</svg>}
+      <text x={cx} y={top + (icon ? 33 : 13)}>{n.lines.map((line, i) => <tspan key={i} x={cx} dy={i ? 18 : 0}>{line}{i < n.lines.length - 1 && <tspan className="rvpn-sp"> </tspan>}</tspan>)}</text>
     </>
   );
 }
 
-/** One drawing with its key. `here` is the system whose page this is: its node is drawn but is not a link. */
-export function Web({ lang, d, label, here, className }: { lang: Lang; d: Drawing; label: string; here?: string; className: string }) {
+/** One drawing with its key. `here` is the system whose page this is: its node is drawn but is not a link. `more` replaces the "{n} more in the list" caption where the page shows no list. */
+export function Web({ lang, d, label, here, more, className }: { lang: Lang; d: Drawing; label: string; here?: string; more?: (n: number) => ReactNode; className: string }) {
   const w = words(lang), kinds = KINDS.filter((k) => d.nodes.some((n) => n.kind === k)), types = TYPES.filter((t) => d.lines.some((l) => l.type === t));
   return (
     <div className={`rvpn-web ${className}`}>
@@ -58,7 +58,7 @@ export function Web({ lang, d, label, here, className }: { lang: Lang; d: Drawin
         {types.map((t) => <li key={t}><svg viewBox="0 0 40 12" width="40" height="12" aria-hidden="true"><Tie l={{ x1: 1, y1: 6, x2: 39, y2: 6, type: t } as Line} /></svg>{w.key[t]}</li>)}
         {kinds.map((k) => <li key={k}><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" className="rvpn-kind">{KIND_ICON[k]}</svg>{w.kind[k]}</li>)}
       </ul>
-      {d.left > 0 && <p className="ds-body-small ds-variant">{w.moreInList.replace("{n}", String(d.left))}</p>}
+      {d.left > 0 && <p className="ds-body-small ds-variant">{more ? more(d.left) : w.moreInList.replace("{n}", String(d.left))}</p>}
     </div>
   );
 }

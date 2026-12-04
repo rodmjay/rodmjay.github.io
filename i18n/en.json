@@ -815,11 +815,20 @@
       "member": "{a} is a member of {b}.",
       "part_of": "{a} is part of {b}."
     },
+    "linkPlural": {
+      "allied": "{a} backed {b}.",
+      "opposed": "{a} opposed {b}.",
+      "criticizes": "{a} criticized {b}.",
+      "funds": "{a} funded {b}.",
+      "member": "{a} are members of {b}.",
+      "part_of": "{a} are part of {b}."
+    },
     "connections": "Connections",
     "connectionsSub": "Who it is connected to",
     "connectionsLede": "Who backs, opposes, criticizes or funds whom, and who belongs to what. Tap a name to open its page.",
     "around": "Around {name}. Tap a name to move through the web.",
     "moreInList": "{n} more in the list",
+    "moreOnPage": "{n} more on {name}'s page",
     "sameStories": "In the same stories",
     "same1": "In the same story",
     "sameN": "In {n} of the same stories",

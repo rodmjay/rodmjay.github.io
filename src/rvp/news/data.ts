@@ -10,7 +10,7 @@ import wordsJson from "./words.json" with { type: "json" };
 export type Lang = "en" | "es";
 export type Text = { en: string; es: string };
 export type Role = "principal" | "stakeholder" | "commentator" | "context";
-export type System = { id: string; slug: string; name: Text; kind: string; qid: string | null; hasPage: boolean; article: string | null };
+export type System = { id: string; slug: string; name: Text; kind: string; qid: string | null; hasPage: boolean; article: { en?: string; es?: string }; plural: boolean };
 export type Story = { id: string; url: string; date: string | null; title: Text; outlet: System; author: System | null; roles: { system: System; role: Role }[]; claims: Claim[] };
 export type Claim = { id: string; system: System; about: System | null; cat: string; link: string | null; attr: string; text: Text; quote: string | null; speaker: System | null; story: Story; on: string | null };
 export type Pair = { system: System; winner: Text; loser: Text; kind: "stated" | "revealed"; event: Text | null; on: string | null; claim: Claim };
@@ -20,7 +20,7 @@ export type Link = { from: System; to: System; type: string; on: string | null; 
 export type Tie = { from: System; to: System; type: string; story: Story };
 export type Gap = { held: number; reversed: number; untested: number; enough: boolean };
 
-type Words = { headlines: Record<string, Text>; names: Record<string, Text>; articles: Record<string, string>; ownWords: Record<string, string>; claims: Record<string, string>; phrases: Record<string, string> };
+type Words = { headlines: Record<string, Text>; names: Record<string, Text>; articles: Record<string, { en?: string; es?: string }>; plural: string[]; ownWords: Record<string, string>; claims: Record<string, string>; phrases: Record<string, string> };
 const db = dbJson, words = wordsJson as unknown as Words;
 const bad: string[] = [];
 const slugify = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/&/g, " ").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -34,11 +34,11 @@ const es = (en: string | null): Text | null => {
 const byId = new Map<string, System>();
 for (const s of db.systems) {
   const name = words.names[s.id] ?? { en: s.name, es: s.name };
-  byId.set(s.id, { id: s.id, slug: slugify(name.en), name, kind: s.kind, qid: s.qid, hasPage: false, article: words.articles[s.id] ?? null });
+  byId.set(s.id, { id: s.id, slug: slugify(name.en), name, kind: s.kind, qid: s.qid, hasPage: false, article: words.articles[s.id] ?? {}, plural: words.plural.includes(s.id) });
 }
 const sys = (id: string | null, where: string): System => {
   const s = id ? byId.get(id) : undefined;
-  if (!s) { bad.push(`${where}: unknown system ${id}`); return { id: String(id), slug: "", name: { en: "", es: "" }, kind: "", qid: null, hasPage: false, article: null }; }
+  if (!s) { bad.push(`${where}: unknown system ${id}`); return { id: String(id), slug: "", name: { en: "", es: "" }, kind: "", qid: null, hasPage: false, article: {}, plural: false }; }
   return s;
 };
 

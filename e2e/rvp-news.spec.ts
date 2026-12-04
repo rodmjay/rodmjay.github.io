@@ -78,7 +78,7 @@ test("rvp news: the web walks from node to node without a reload", async ({ page
   // Its own small web: the page's system in the middle (not a link to itself), its ties around it, and the same ties in words.
   const web = page.locator("#connections").locator("xpath=ancestor::section").locator(".rvpn-web.mid");
   await expect(web.getByRole("img", { name: "Democratic Party, Party" })).toBeVisible();
-  await expect(page.locator("main")).toContainText("Kamala Harris is a member of Democratic Party.");
+  await expect(page.locator("main")).toContainText("Kamala Harris is a member of the Democratic Party.");
   await web.getByRole("link", { name: "Catherine Blakespear, Person" }).click();
   await expect(page.locator("h1")).toHaveText("Catherine Blakespear");
   await expect(page.getByRole("list", { name: "In the same stories" }).locator("li").first()).toBeVisible();
@@ -87,6 +87,15 @@ test("rvp news: the web walks from node to node without a reload", async ({ page
   await page.goto("/es/rvp/");
   await expect(page.locator(".rvpn-web.whole a.rvpn-node").first()).toHaveAttribute("aria-label", "Gavin Newsom, Persona");
   await expect(page.locator("main")).toContainText("Center for Biological Diversity criticó a la Legislatura del Estado de California.");
+  await expect(page.locator("main")).toContainText("Sindicatos de empleados públicos de California se opusieron a Gavin Newsom.");
+  // The phone web leaves two of the hub's ten ties out; the home has no list, so the caption leads to the hub's page.
+  await page.setViewportSize({ width: 375, height: 812 });
+  const more = page.locator(".rvpn-web.phone .rvpn-more");
+  await expect(more).toHaveText("2 más en la página de Gavin Newsom");
+  expect((await more.boundingBox())!.height).toBeGreaterThanOrEqual(48);
+  await more.click();
+  await expect(page.locator("h1")).toHaveText("Gavin Newsom");
+  await expect(page.locator(".rvpn-web.phone")).toContainText("2 más en la lista");
 });
 
 test("rvp news: every name fits its node, renders at 12px or more, and nothing scrolls sideways", async ({ page }) => {
@@ -109,6 +118,7 @@ test("rvp news: every name fits its node, renders at 12px or more, and nothing s
         if (document.documentElement.scrollWidth > window.innerWidth) out.push("sideways scroll");
         const visible = [...document.querySelectorAll(".rvpn-web")].filter((w) => getComputedStyle(w).display !== "none").length;
         if (visible !== 1) out.push(`${visible} drawings showing`);
+        for (const node of svg.querySelectorAll("a.rvpn-node")) if (node.getBoundingClientRect().height < 48) out.push(`"${node.getAttribute("aria-label")}" is under 48px tall`);
         return out;
       }, kind);
       expect(report, `${path} at ${width}`).toEqual([]);

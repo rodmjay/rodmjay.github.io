@@ -83,6 +83,7 @@ a.rvpn-node:focus-visible rect { stroke: var(--md-sys-color-primary); stroke-wid
 .rvpn-key { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin: var(--space-4) 0 0; padding: 0; list-style: none; color: var(--md-sys-color-on-surface-variant); }
 .rvpn-key li { display: inline-flex; align-items: center; gap: var(--space-2); }
 .rvpn-web > p { margin-top: var(--space-2); }
+.rvpn-more { display: inline-flex; align-items: center; min-height: 48px; }
 .rvpn-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .rvpn-foot { max-width: 60rem; margin: var(--space-16) auto 0; padding: var(--space-8) var(--gutter); border-top: 1px solid var(--md-sys-color-outline-variant); }
 .rvpn-foot p { margin: 0 0 var(--space-2); }

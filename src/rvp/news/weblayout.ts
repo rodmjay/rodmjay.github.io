@@ -9,6 +9,8 @@ export type Node = { s: System; x: number; y: number; w: number; h: number; line
 export type Line = { x1: number; y1: number; x2: number; y2: number; type: string; from: System; to: System };
 export type Drawing = { w: number; h: number; nodes: Node[]; lines: Line[]; left: number };
 
+// A node is at least 56 tall, so it is still a 48px target where the phone drawing renders at 0.875 (a 320px screen).
+const MIN_H = 56;
 const PAD = 8, ICON = 16, LINE = 18, GAP = 28, INSET = 12, MEMBER = ["member", "part_of"];
 // Inter 500 at 14px as the browser measures it (12/3), rounded up; the browser test checks every name against its node.
 const charWidth = (c: string) => (" iljIíÍ".includes(c) ? 3.6 : ".,':;|!".includes(c) ? 4.4 : "ftr()1".includes(c) ? 5.3 : c === "-" ? 6 : c === "s" ? 7 : "bdgpq".includes(c) ? 8.7 : "mMW".includes(c) ? 12.1
@@ -24,7 +26,7 @@ function node(s: System, lang: Lang, max: number, mid = false): Node {
     else lines.push(word);
   }
   const kind = groupOf(s);
-  return { s, x: 0, y: 0, w: Math.ceil(Math.max(64, ...lines.map((l) => textWidth(l) + 2 * PAD))), h: 16 + (kind === "other" ? 0 : ICON + 4) + lines.length * LINE, lines, kind, mid };
+  return { s, x: 0, y: 0, w: Math.ceil(Math.max(64, ...lines.map((l) => textWidth(l) + 2 * PAD))), h: Math.max(MIN_H, 16 + (kind === "other" ? 0 : ICON + 4) + lines.length * LINE), lines, kind, mid };
 }
 
 const other = (t: Tie, s: System) => (t.from === s ? t.to : t.from);

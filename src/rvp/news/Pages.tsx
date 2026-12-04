@@ -23,10 +23,12 @@ const SHOWN = <svg viewBox="0 0 24 24" aria-hidden="true" className="ds-icon"><p
 /** A link's text with the external-link icon: the last word and the icon stay on one line. */
 const Out = ({ text }: { text: string }) => { const i = text.lastIndexOf(" "); return <>{text.slice(0, i + 1)}<span className="rvpn-nw">{text.slice(i + 1)}{EXT}</span></>; };
 const Name = ({ lang, s }: { lang: Lang; s: System }) => <Link href={systemUrl(lang, s)}>{s.name[lang]}</Link>;
-// Spanish: a name that needs its article after "a" or "de" carries it ("criticó a la Legislatura", "integrante del Partido").
-const the = (lang: Lang, s: System) => (lang === "es" && s.article ? `${s.article} ` : "");
+// Inside a sentence a name carries the article it needs ("a member of the Democratic Party", "criticó a la Legislatura").
+const the = (lang: Lang, s: System) => (s.article[lang] ? `${s.article[lang]} ` : "");
+// The sentence for a relation; a plural name takes the plural verb ("Sindicatos … se opusieron a …").
+const relation = (lang: Lang, type: string, from: System) => { const w = words(lang), k = type as keyof typeof w.link; return (from.plural ? w.linkPlural[k] : w.link[k]) ?? "{a} · {b}"; };
 /** A drawn tie as one plain sentence: "NRDC opposed Gavin Newsom." */
-const sentence = (lang: Lang, t: Tie) => join(lang, fill(words(lang).link[t.type as keyof ReturnType<typeof words>["link"]] ?? "{a} · {b}", { a: t.from.name[lang], b: the(lang, t.to) + t.to.name[lang] }));
+const sentence = (lang: Lang, t: Tie) => join(lang, fill(relation(lang, t.type, t.from), { a: t.from.name[lang], b: the(lang, t.to) + t.to.name[lang] }));
 /** The source: the outlet's name, linking to the article in the same tab. */
 const Source = ({ lang, story }: { lang: Lang; story: Story }) => <a className="rvpn-src" href={story.url}><Out text={story.outlet.name[lang]} /></a>;
 const Under = ({ lang, on, story, lead }: { lang: Lang; on: string | null; story: Story; lead?: string | null }) => (
@@ -85,14 +87,16 @@ export function NewsHome({ lang }: { lang: Lang }) {
 /** The web on the news home: the whole web from 840px; below that the most connected system's small web, which walks page to page. */
 function HomeWeb({ lang }: { lang: Lang }) {
   const w = words(lang), h = hub(), label = `${w.connections}: ${h.name[lang]}`;
+  // The home has no visible list, so "more" leads to the hub's own page, where the list is.
+  const more = (n: number) => <Link href={systemUrl(lang, h)} className="rvpn-more">{fill(w.moreOnPage, { n, name: h.name[lang] })}</Link>;
   return (
     <section className="ds-stack rvpn-home-web" aria-labelledby="connections">
       <h2 className="ds-feed-title" id="connections">{w.connections}</h2>
       <p className="ds-body-medium ds-variant rvpn-from-840">{w.connectionsLede}</p>
       <p className="ds-body-medium ds-variant rvpn-to-840">{fill(w.around, { name: h.name[lang] })}</p>
       <div className="ds-card outlined rvpn-webcard">
-        <Web lang={lang} d={star(h, lang, false)!} label={label} className="phone" />
-        <Web lang={lang} d={star(h, lang, true)!} label={label} className="mid" />
+        <Web lang={lang} d={star(h, lang, false)!} label={label} more={more} className="phone" />
+        <Web lang={lang} d={star(h, lang, true)!} label={label} more={more} className="mid" />
         <Web lang={lang} d={whole(lang)} label={w.connections} className="whole" />
       </div>
       {/* No visible list here (it would push the news down); every drawn tie in words for screen readers. */}
@@ -227,7 +231,7 @@ export function SystemPage({ lang, slug }: { lang: Lang; slug: string }) {
         <Section id="backed" title={w.backed}>
           <ul className="ds-card outlined ds-list" role="list">
             {p.links.map((l, i) => {
-              const [before, mid, after] = (w.link[l.type as keyof typeof w.link] ?? "{a} · {b}").split(/\{a\}|\{b\}/);
+              const [before, mid, after] = relation(lang, l.type, l.from).split(/\{a\}|\{b\}/);
               return (
                 <li key={i} className="ds-list-item"><span className="text">
                   <span className="headline">{l.claim.text[lang]}</span>
