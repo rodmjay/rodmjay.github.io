@@ -24,6 +24,11 @@ function Tie({ l }: { l: Line }) {
   const len = Math.hypot(l.x2 - l.x1, l.y2 - l.y1) || 1, ux = (l.x2 - l.x1) / len, uy = (l.y2 - l.y1) / len;
   // Member of / part of: two thin strokes 3px apart, no arrow.
   if (l.type === "member") return <>{[-1.5, 1.5].map((o) => <line key={o} className="rvpn-tie member" x1={l.x1 - uy * o} y1={l.y1 + ux * o} x2={l.x2 - uy * o} y2={l.y2 + ux * o} />)}</>;
+  // A bent line (the whole web): level out of each node, one curve between, level into the arrowhead.
+  if (l.via) {
+    const dir = Math.sign(l.x2 - l.via.s2) || 1, end = l.x2 - dir * 9;
+    return <><path className={`rvpn-tie ${l.type}`} d={`M${l.x1} ${l.y1}H${l.via.s1}C${l.via.c} ${l.y1} ${l.via.c} ${l.y2} ${l.via.s2} ${l.y2}H${end}`} /><path className="rvpn-arrow" d={`M${l.x2} ${l.y2}L${end} ${l.y2 + 4.5}L${end} ${l.y2 - 4.5}Z`} /></>;
+  }
   // The arrowhead sits at the system acted on; the line stops at its base.
   const bx = l.x2 - ux * 9, by = l.y2 - uy * 9;
   return <><line className={`rvpn-tie ${l.type}`} x1={l.x1} y1={l.y1} x2={bx} y2={by} /><path className="rvpn-arrow" d={`M${l.x2} ${l.y2}L${bx - uy * 4.5} ${by + ux * 4.5}L${bx + uy * 4.5} ${by - ux * 4.5}Z`} /></>;

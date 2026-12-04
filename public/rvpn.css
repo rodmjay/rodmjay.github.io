@@ -78,7 +78,7 @@ a.rvpn-node { outline: none; }
 a.rvpn-node:hover rect { fill: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, var(--md-sys-color-surface-container-high)); }
 a.rvpn-node:focus-visible rect { stroke: var(--md-sys-color-primary); stroke-width: 2; }
 /* Told apart by pattern, not color: backed solid, opposed dashed, criticized dotted, funded dash-dot, member a double line. */
-.rvpn-tie { stroke: var(--md-sys-color-on-surface-variant); stroke-width: 2; }
+.rvpn-tie { stroke: var(--md-sys-color-on-surface-variant); stroke-width: 2; fill: none; }
 .rvpn-tie.opposed { stroke-dasharray: 8 5; }
 .rvpn-tie.criticizes { stroke-dasharray: 2 5; stroke-linecap: round; }
 .rvpn-tie.funds { stroke-dasharray: 12 4 2 4; }
@@ -91,3 +91,8 @@ a.rvpn-node:focus-visible rect { stroke: var(--md-sys-color-primary); stroke-wid
 .rvpn-foot { max-width: 60rem; margin: var(--space-16) auto 0; padding: var(--space-8) var(--gutter); border-top: 1px solid var(--md-sys-color-outline-variant); }
 .rvpn-foot p { margin: 0 0 var(--space-2); }
 .rvpn-foot a { display: inline-flex; align-items: center; min-height: 48px; color: var(--md-sys-color-primary); }
+/* Who belongs where (the systems index) and the link to it under the home web. */
+.rvpn-belong { display: grid; gap: var(--space-4); align-items: start; }
+@media (min-width: 840px) { .rvpn-belong { grid-template-columns: 1fr 1fr; } }
+.rvpn-belong h3 a, .rvpn-see { display: inline-flex; align-items: center; min-height: 48px; }
+.rvpn-belong :is(dd, p) a { white-space: nowrap; }

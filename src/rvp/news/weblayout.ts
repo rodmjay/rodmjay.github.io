@@ -6,7 +6,15 @@
 import { SYSTEMS, TIES, degree, groupOf, type Lang, type System, type Tie } from "./data.ts";
 
 export type Node = { s: System; x: number; y: number; w: number; h: number; lines: string[]; kind: string; mid: boolean };
-export type Line = { x1: number; y1: number; x2: number; y2: number; type: string; from: System; to: System };
+/** A line from (x1, y1) to (x2, y2). With `via` it runs level to x = s1, bends in one smooth curve whose two control points sit at x = c, and runs level again from x = s2. */
+export type Line = { x1: number; y1: number; x2: number; y2: number; type: string; from: System; to: System; via?: { s1: number; c: number; s2: number } };
+/** The points a line passes through, close enough together to test it as short straight pieces. */
+export const trace = (l: Pick<Line, "x1" | "y1" | "x2" | "y2" | "via">): [number, number][] => {
+  if (!l.via) return [[l.x1, l.y1], [l.x2, l.y2]];
+  const { s1, c, s2 } = l.via, pts: [number, number][] = [[l.x1, l.y1]];
+  for (let i = 0; i <= 24; i++) { const t = i / 24, u = 1 - t; pts.push([u * u * u * s1 + 3 * u * t * c + t * t * t * s2, l.y1 + (l.y2 - l.y1) * (3 * t * t - 2 * t * t * t)]); }
+  return [...pts, [l.x2, l.y2]];
+};
 export type Drawing = { w: number; h: number; nodes: Node[]; lines: Line[]; left: number };
 
 // A node is at least 56 tall, so it is still a 48px target where the phone drawing renders at 0.875 (a 320px screen).
@@ -63,7 +71,7 @@ function lines(nodes: Node[], hub?: Node): Line[] {
   return out;
 }
 
-const hits = (l: Line, n: Node, m = 6) => {
+const hits = (l: { x1: number; y1: number; x2: number; y2: number }, n: Node, m = 6) => {
   // Liang-Barsky: does the segment pass through the node's box (grown by m)?
   let t0 = 0, t1 = 1;
   const dx = l.x2 - l.x1, dy = l.y2 - l.y1;
@@ -83,8 +91,10 @@ export function check(d: Drawing): string[] {
     for (const b of d.nodes.slice(i + 1)) if (a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h) bad.push(`${a.s.slug} covers ${b.s.slug}`);
   });
   for (const l of d.lines) {
-    if (Math.hypot(l.x2 - l.x1, l.y2 - l.y1) < 24) bad.push(`the line ${l.from.slug} to ${l.to.slug} shows under 24px`);
-    for (const n of d.nodes) if (n.s !== l.from && n.s !== l.to && hits(l, n)) bad.push(`the line ${l.from.slug} to ${l.to.slug} runs under ${n.s.slug}`);
+    const pts = trace(l), pieces = pts.slice(1).map(([x2, y2], i) => ({ x1: pts[i][0], y1: pts[i][1], x2, y2 }));
+    if (pieces.reduce((n, p) => n + Math.hypot(p.x2 - p.x1, p.y2 - p.y1), 0) < 24) bad.push(`the line ${l.from.slug} to ${l.to.slug} shows under 24px`);
+    if (pts.some(([x, y]) => x < 0 || y < 0 || x > d.w || y > d.h)) bad.push(`the line ${l.from.slug} to ${l.to.slug} leaves the drawing`);
+    for (const n of d.nodes) if (n.s !== l.from && n.s !== l.to && pieces.some((p) => hits(p, n))) bad.push(`the line ${l.from.slug} to ${l.to.slug} runs under ${n.s.slug}`);
   }
   return bad;
 }
@@ -130,82 +140,123 @@ export function star(s: System, lang: Lang, wide: boolean): Drawing | null {
   return held({ w: W, h, nodes, lines: lines(nodes, mid), left: all.length - shown.length }, `${s.slug} (${lang}, ${wide ? "wide" : "phone"})`);
 }
 
-const COLS = 5, CELL = 176, ROWS = 7, WHOLE = COLS * CELL;
-const crosses = (a: Line, b: Line) => {
-  const d = (p: number, q: number, r: number, s: number, t: number, u: number) => (r - p) * (u - q) - (s - q) * (t - p);
-  return d(a.x1, a.y1, a.x2, a.y2, b.x1, b.y1) * d(a.x1, a.y1, a.x2, a.y2, b.x2, b.y2) < 0 && d(b.x1, b.y1, b.x2, b.y2, a.x1, a.y1) * d(b.x1, b.y1, b.x2, b.y2, a.x2, a.y2) < 0;
-};
+// 904 wide at most: at 840px the card leaves 776px, and names must still render at 12px (14px x 776 / 904).
+const COL = 172, EDGE = 22, WHOLE = 5 * COL + 2 * EDGE, CAP = 1000;
+/** The ties the whole web draws (Designer 12/4): recorded relations only. Memberships are read on the index, "Who belongs where". */
+export const claimTies = () => TIES.filter((t) => !MEMBER.includes(t.type));
 const wholes = new Map<Lang, Drawing>();
 /**
- * The whole web (news home from 840px): every system with a drawn tie on a 5-column grid, the most connected one in
- * the middle. Places are chosen by trying each move and swap and keeping any that shortens the lines, with a
- * line under a node or two lines crossing counted as far worse than any length. That can settle on a poor arrangement,
- * so it runs from a fixed series of shuffled starts and keeps the best: the same data always gives the same drawing.
+ * The whole web (news home from 840px), built so it holds: the system with the most recorded relations is one tall
+ * node in the middle column; the systems tied to it stack in the column on each side, A to Z down the left and then the
+ * right, each with a straight line across to the middle; a system one step further out sits in the outside column by
+ * the ones it is tied to and is joined by a curve through the gap between the columns (or down the outside edge when
+ * both are in one column); a group with no tie to the middle gets a row underneath. Systems that reach each other
+ * without the middle stay on one side. Past CAP tall, middle-only neighbors are left out from the end of A to Z.
  */
 export function whole(lang: Lang): Drawing {
   const cached = wholes.get(lang);
   if (cached) return cached;
-  const systems = SYSTEMS.filter((s) => degree(s) > 0).sort((a, b) => degree(b) - degree(a) || a.name.en.localeCompare(b.name.en));
-  const nodes = systems.map((s, i) => node(s, lang, CELL - 26, i === 0));
-  const mid = Math.floor(ROWS / 2), home = mid * COLS + Math.floor(COLS / 2);
-  const slot = new Map<Node, number>();
-  // A row is as tall as its tallest node; an empty row takes no room.
-  const place = () => {
-    const tall = Array<number>(ROWS).fill(0);
-    for (const [n, k] of slot) tall[Math.floor(k / COLS)] = Math.max(tall[Math.floor(k / COLS)], n.h + GAP);
-    for (const [n, k] of slot) { const r = Math.floor(k / COLS); n.x = (k % COLS) * CELL + (CELL - n.w) / 2; n.y = 2 + tall.slice(0, r).reduce((a, b) => a + b, 0) + (tall[r] - GAP - n.h) / 2; }
-  };
-  // For the search one line per connected pair is enough (lines() repeats this per tie for the final drawing).
-  const byS = new Map(nodes.map((n) => [n.s, n]));
-  const pairs = [...new Set(TIES.filter((t) => byS.has(t.from) && byS.has(t.to)).map((t) => [t.from.id, t.to.id].sort().join()))].map((k) => k.split(",").map((id) => nodes.find((n) => n.s.id === id)!));
-  const cost = () => {
-    place();
-    const ls = pairs.map(([a, b]) => ({ ...segment(a, b, { x: (a.x + a.w / 2 + b.x + b.w / 2) / 2, y: (a.y + a.h / 2 + b.y + b.h / 2) / 2 }), type: "", from: a.s, to: b.s }));
-    let c = 0;
-    for (const l of ls) { c += Math.hypot(l.x2 - l.x1, l.y2 - l.y1) ** 2 / 1e4; for (const n of nodes) if (n.s !== l.from && n.s !== l.to && hits(l, n)) c += 1e4; }
-    ls.forEach((a, i) => { for (const b of ls.slice(i + 1)) if (crosses(a, b)) c += 100; });
-    // A slight pull toward the middle row keeps the drawing wide and short (a group with no tie to the middle has no other pull).
-    for (const k of slot.values()) c += 0.3 * (Math.floor(k / COLS) - mid) ** 2;
-    return c;
-  };
-  // Start: each system in the free place nearest the neighbor it hangs from, walking out from the middle; a group with no tie to the middle starts from the bottom left.
-  const free = (near: number) => [...Array(ROWS * COLS).keys()].filter((k) => ![...slot.values()].includes(k))
-    .sort((a, b) => Math.hypot((a % COLS) - (near % COLS), Math.floor(a / COLS) - Math.floor(near / COLS)) - Math.hypot((b % COLS) - (near % COLS), Math.floor(b / COLS) - Math.floor(near / COLS)) || a - b)[0];
-  const at = new Map(nodes.map((n) => [n.s, n]));
-  for (const root of nodes) {
-    if (slot.has(root)) continue;
-    slot.set(root, root.mid ? home : free((ROWS - 1) * COLS));
-    for (const queue = [root]; queue.length;) { const n = queue.shift()!; for (const o of neighbors(n.s, lang)) { const m = at.get(o)!; if (!slot.has(m)) { slot.set(m, free(slot.get(n)!)); queue.push(m); } } }
+  const ties = claimTies(), adj = new Map<System, Set<System>>();
+  for (const t of ties) for (const [a, b] of [[t.from, t.to], [t.to, t.from]]) (adj.get(a) ?? adj.set(a, new Set()).get(a)!).add(b);
+  const az = (a: System, b: System) => a.name[lang].localeCompare(b.name[lang], lang);
+  const all = [...adj.keys()].sort(az), near = (s: System) => [...adj.get(s)!].sort(az);
+  const midS = [...all].sort((a, b) => adj.get(b)!.size - adj.get(a)!.size || a.name.en.localeCompare(b.name.en))[0];
+  // The groups left once the middle is taken out, each walked outward from the systems tied to the middle.
+  const seen = new Set<System>([midS]), groups: System[][] = [];
+  for (const s of [...near(midS), ...all]) {
+    if (seen.has(s)) continue;
+    const g: System[] = [], first = near(midS).filter((n) => !seen.has(n) && reach(n, s));
+    for (const q = first.length ? first : [s]; q.length;) { const n = q.shift()!; if (seen.has(n)) continue; seen.add(n); g.push(n); q.push(...near(n).filter((o) => !seen.has(o))); }
+    groups.push(g);
   }
-  const settle = () => {
-    let best = cost();
-    for (let better = true; better;) {
-      better = false;
-      for (const n of nodes.slice(1)) for (let k = 0; k < ROWS * COLS; k++) {
-        const was = slot.get(n)!;
-        if (k === was) continue;
-        let there: Node | undefined;
-        for (const [m, at] of slot) if (at === k) { there = m; break; }
-        if (there?.mid) continue;
-        slot.set(n, k); if (there) slot.set(there, was);
-        const c = cost();
-        if (c < best - 1e-9) { best = c; better = true; } else { slot.set(n, was); if (there) slot.set(there, k); }
+  function reach(from: System, to: System) { const got = new Set([midS, from]); for (const q = [from]; q.length;) { const n = q.shift()!; if (n === to) return true; for (const o of adj.get(n)!) if (!got.has(o)) { got.add(o); q.push(o); } } return false; }
+  const isNear = (s: System) => adj.get(midS)!.has(s);
+
+  const build = (out: Set<System>): Drawing => {
+    const mid = node(midS, lang, COL - 34, true), place = new Map<System, { n: Node; col: number }>([[midS, { n: mid, col: 2 }]]);
+    const put = (s: System, col: number) => { const n = node(s, lang, COL - 34); n.x = EDGE + col * COL + (COL - n.w) / 2; place.set(s, { n, col }); return n; };
+    const tied = groups.map((g) => g.filter((s) => !out.has(s))).filter((g) => g.some(isNear)).sort((a, b) => az(a.find(isNear)!, b.find(isNear)!));
+    const total = tied.reduce((n, g) => n + g.filter(isNear).length, 0);
+    let count = 0, bottom = 0;
+    const sides: System[][][] = [[], []];
+    for (const g of tied) { sides[count * 2 >= total ? 1 : 0].push(g); count += g.filter(isNear).length; }
+    sides.forEach((side, k) => {
+      const rows: Node[][] = [], rowOf = new Map<System, number>(), far: (Node | undefined)[] = [];
+      for (const g of side) for (const s of g.filter(isNear).sort(az)) { rowOf.set(s, rows.length); rows.push([put(s, k ? 3 : 1)]); }
+      // One step further out: the free place in the outside column nearest the rows of the systems it is tied to.
+      for (const g of side) for (const s of g.filter((x) => !isNear(x))) {
+        const mates = near(s).filter((o) => rowOf.has(o)).map((o) => rowOf.get(o)!), want = Math.round(mates.reduce((a, b) => a + b, 0) / (mates.length || 1));
+        let r = want;
+        for (let d = 0; far[r]; d++) { r = want + d; if (!far[r]) break; r = want - d; if (r >= 0 && !far[r]) break; r = want + d + 1; }
+        far[r] = put(s, k ? 4 : 0); rowOf.set(s, r);
+        (rows[r] ??= []).push(far[r]!);
       }
+      let y = 2;
+      for (let r = 0; r < rows.length; r++) { const row = rows[r] ?? []; const h = Math.max(MIN_H, ...row.map((n) => n.h)); for (const n of row) n.y = y + (h - n.h) / 2; y += h + GAP; }
+      bottom = Math.max(bottom, y - GAP);
+    });
+    mid.x = EDGE + 2 * COL + (COL - mid.w) / 2; mid.y = 2; mid.h = Math.max(mid.h, bottom - 2);
+    // A group with no tie to the middle: its own row underneath, side by side from the second column.
+    let y = mid.y + mid.h + GAP;
+    for (const g of groups.filter((x) => !x.some(isNear)).sort((a, b) => az(a[0], b[0]))) {
+      const row = g.map((s, i) => put(s, (g.length > 4 ? 0 : 1) + i)), h = Math.max(...row.map((n) => n.h));
+      for (const n of row) n.y = y + (h - n.h) / 2;
+      y += h + GAP;
     }
-    return best;
+    const nodes = [mid, ...[...place.values()].map((p) => p.n).filter((n) => n !== mid)];
+    // An outside column nobody stands in takes no room: the drawing narrows and stays centered in its card.
+    const cols = [...place.values()].map((p) => p.col), first = Math.min(...cols), width = WHOLE - (first + 4 - Math.max(...cols)) * COL;
+    for (const n of nodes) n.x -= first * COL;
+    const shift = first * COL;
+    const d: Drawing = { w: width, h: Math.ceil(Math.max(...nodes.map((n) => n.y + n.h)) + 2), nodes, lines: [], left: out.size };
+
+    // Lines. Where several leave one side of a node they spread 12px apart, in the order of where they go.
+    const drawn = ties.filter((t) => place.has(t.from) && place.has(t.to)), cy = (n: Node) => n.y + n.h / 2;
+    const ports = new Map<string, System[]>();
+    const sideOf = (a: System, b: System) => { const A = place.get(a)!, B = place.get(b)!; return A.col === B.col ? (A.col < 2 ? "l" : "r") : A.col < B.col ? "r" : "l"; };
+    for (const t of drawn) for (const [a, b] of [[t.from, t.to], [t.to, t.from]]) { const k = `${a.id}${sideOf(a, b)}`; if (!(ports.get(k) ?? ports.set(k, []).get(k)!).includes(b)) ports.get(k)!.push(b); }
+    for (const list of ports.values()) list.sort((a, b) => cy(place.get(a)!.n) - cy(place.get(b)!.n));
+    const port = (a: System, b: System) => { const n = place.get(a)!.n, list = ports.get(`${a.id}${sideOf(a, b)}`)!; return cy(n) + clamp((list.indexOf(b) - (list.length - 1) / 2) * 12, 10 - n.h / 2, n.h / 2 - 10); };
+    const lanes = new Map<number, number>(), arcs = new Map<number, number>();
+    for (const t of drawn) {
+      const A = place.get(t.from)!, B = place.get(t.to)!, a = A.n, b = B.n;
+      const twin = drawn.filter((x) => (x.from === t.from && x.to === t.to) || (x.from === t.to && x.to === t.from)), off = (twin.indexOf(t) - (twin.length - 1) / 2) * 8;
+      const edge = (n: Node, s: string) => (s === "r" ? n.x + n.w : n.x);
+      let l: Line;
+      if (a === mid || b === mid) {
+        // Straight across to the tall middle node, at the other system's height.
+        const o = a === mid ? b : a, y = cy(o) + off, ox = edge(o, o.x < mid.x ? "r" : "l"), mx = edge(mid, o.x < mid.x ? "l" : "r");
+        l = { x1: a === mid ? mx : ox, y1: y, x2: a === mid ? ox : mx, y2: y, type: t.type, from: t.from, to: t.to };
+      } else if (A.col !== B.col) {
+        // Across the gap between two columns: level out of each node, one S-curve in the gap. Each curve keeps its own lane.
+        const lo = Math.min(A.col, B.col), gx = EDGE - shift + (lo + 1) * COL + (Math.abs(A.col - B.col) > 1 ? COL * (Math.abs(A.col - B.col) - 1) / 2 : 0), k = lanes.get(lo) ?? 0;
+        lanes.set(lo, k + 1);
+        const lane = gx + ((k % 3) - 1) * 4, dir = A.col < B.col ? 1 : -1;
+        l = { x1: edge(a, sideOf(t.from, t.to)), y1: port(t.from, t.to) + off, x2: edge(b, sideOf(t.to, t.from)), y2: port(t.to, t.from) + off, type: t.type, from: t.from, to: t.to, via: { s1: lane - dir * 8, c: lane, s2: lane + dir * 8 } };
+      } else {
+        const between = nodes.filter((n) => n !== a && n !== b && place.get(n.s)!.col === A.col && n.y > Math.min(a.y, b.y) && n.y < Math.max(a.y, b.y));
+        if (!between.length && A.col !== 2) {
+          // One above the other with nothing between: straight down.
+          const x = Math.max(a.x, b.x) + Math.min(a.x + a.w - Math.max(a.x, b.x), b.x + b.w - Math.max(a.x, b.x)) / 2 + off, down = b.y > a.y;
+          l = { x1: x, y1: down ? a.y + a.h : a.y, x2: x, y2: down ? b.y : b.y + b.h, type: t.type, from: t.from, to: t.to };
+        } else {
+          // Same column, others between: out to the far side of the column, down the outside, and back in.
+          const s = sideOf(t.from, t.to), k = arcs.get(A.col) ?? 0, sign = s === "l" ? -1 : 1;
+          arcs.set(A.col, k + 1);
+          const tight = A.col === 1 || A.col === 3, far = sign * Math.max(...[a, b, ...between].map((n) => sign * edge(n, s))) + sign * ((tight ? 8 : 10) + 8 * k);
+          l = { x1: edge(a, s), y1: port(t.from, t.to) + off, x2: edge(b, s), y2: port(t.to, t.from) + off, type: t.type, from: t.from, to: t.to, via: { s1: far, c: far + sign * (tight ? 18 : 26), s2: far } };
+        }
+      }
+      d.lines.push(l);
+    }
+    return d;
   };
-  const start = new Map(slot);
-  let seed = 7, best = settle(), kept = new Map(slot);
-  const next = (n: number) => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed % n; };
-  for (let tries = 0; tries < 5; tries++) {
-    for (const [n, k] of start) slot.set(n, k);
-    for (let i = 0; i < 6; i++) { const a = nodes[1 + next(nodes.length - 1)], b = nodes[1 + next(nodes.length - 1)], ka = slot.get(a)!; slot.set(a, slot.get(b)!); slot.set(b, ka); }
-    const c = settle();
-    if (c < best) { best = c; kept = new Map(slot); }
-  }
-  for (const [n, k] of kept) slot.set(n, k);
-  place();
-  const d = held({ w: WHOLE, h: Math.ceil(Math.max(...nodes.map((n) => n.y + n.h)) + 2), nodes, lines: lines(nodes), left: 0 }, `the whole web (${lang})`);
+
+  // The size cap: leave out the middle's neighbors that have no other tie, from the end of A to Z, until it fits.
+  const out = new Set<System>();
+  let d = build(out);
+  for (const only = near(midS).filter((s) => adj.get(s)!.size === 1); d.h > CAP && only.length;) { out.add(only.pop()!); d = build(out); }
+  held(d, `the whole web (${lang})`);
   wholes.set(lang, d);
   return d;
 }
