@@ -128,7 +128,9 @@ export function star(s: System, lang: Lang, wide: boolean): Drawing | null {
   const put = (row: Node[], i: number, max: number, x: (w: number) => number) => { if (shown[i]) { const n = node(shown[i], lang, max); n.x = x(n.w); row.push(n); } };
   if (wide) {
     put(row0, 0, 136, () => 2); put(row0, 1, 136, (w) => W - 2 - w);
-    [up1, down1].forEach((row, r) => { put(row, 2 + 2 * r, 136, () => 2); put(row, 3 + 2 * r, 136, (w) => W - 2 - w); });
+    // With a system in the outer place of the row of four beyond it, a name in the pair wraps sooner (110): the outer
+    // system's line runs past the pair's inside corner and a 136px node there sits under it.
+    [up1, down1].forEach((row, r) => { const max = shown[10 + 2 * r] ? 110 : 136; put(row, 2 + 2 * r, max, () => 2); put(row, 3 + 2 * r, max, (w) => W - 2 - w); });
     // Rows of four: the two inner places first, then the two outer ones.
     [up2, down2].forEach((row, r) => [1, 2].forEach((slot, k) => put(row, 6 + 2 * r + k, 126, (w) => 75 + 150 * slot - w / 2)));
     [up2, down2].forEach((row, r) => [0, 3].forEach((slot, k) => put(row, 10 + 2 * r + k, 126, (w) => 75 + 150 * slot - w / 2)));
@@ -148,6 +150,15 @@ export function star(s: System, lang: Lang, wide: boolean): Drawing | null {
 
 // 904 wide at most: at 840px the card leaves 776px, and names must still render at 12px (14px x 776 / 904).
 const COL = 172, EDGE = 22, WHOLE = 5 * COL + 2 * EDGE, CAP = 1000;
+/** Pairs of level line ends that point at each other across one gap, less than 16px apart in height: from untied nodes only. */
+export function facing(d: Drawing) {
+  const ends = d.lines.flatMap((l) => { const v = l.via; return v && "s1" in v ? [
+    { l, x: l.x1, y: l.y1, to: l.y2, right: v.s1 > l.x1, set: (y: number) => { l.y1 = y; } },
+    { l, x: l.x2, y: l.y2, to: l.y1, right: v.s2 > l.x2, set: (y: number) => { l.y2 = y; } }] : []; });
+  const pair = (l: Line) => [l.from.id, l.to.id].sort().join();
+  return ends.flatMap((a) => ends.filter((b) => a.right && !b.right && pair(a.l) !== pair(b.l) && b.x > a.x && b.x - a.x < COL && Math.abs(a.y - b.y) < 15.9).map((b) => [a, b] as const));
+}
+
 /** The ties the whole web draws (Designer 12/4): recorded relations only. Memberships are read on the index, "Who belongs where". */
 export const claimTies = () => TIES.filter((t) => !MEMBER.includes(t.type));
 const wholes = new Map<Lang, Drawing>();
@@ -195,8 +206,22 @@ export function whole(lang: Lang): Drawing {
         let r = want;
         for (let d = 0; far[r]; d++) { r = want + d; if (!far[r]) break; r = want - d; if (r >= 0 && !far[r]) break; r = want + d + 1; }
         far[r] = put(s, k ? 4 : 0); rowOf.set(s, r);
-        (rows[r] ??= []).push(far[r]!);
       }
+      // Systems in the outside column that are tied to each other move next to each other where they can: two places
+      // swap while that shortens the column's own lines. A line that still passes another system needs a lane down the
+      // outside edge, and the edge has room for two.
+      const own = ties.filter((t) => far.some((n) => n?.s === t.from) && far.some((n) => n?.s === t.to));
+      const span = () => own.reduce((n, t) => n + Math.abs(rowOf.get(t.from)! - rowOf.get(t.to)!), 0);
+      for (let better = true; better;) {
+        better = false;
+        for (let r = 0; r + 1 < far.length; r++) {
+          const swap = () => { [far[r], far[r + 1]] = [far[r + 1], far[r]]; for (const i of [r, r + 1]) if (far[i]) rowOf.set(far[i]!.s, i); };
+          const before = span();
+          swap();
+          if (span() < before) better = true; else swap();
+        }
+      }
+      far.forEach((n, r) => { if (n) (rows[r] ??= []).push(n); });
       let y = 2;
       for (let r = 0; r < rows.length; r++) { const row = rows[r] ?? []; const h = Math.max(MIN_H, ...row.map((n) => n.h)); for (const n of row) n.y = y + (h - n.h) / 2; y += h + GAP; }
       bottom = Math.max(bottom, y - GAP);
@@ -262,6 +287,9 @@ export function whole(lang: Lang): Drawing {
       }
       d.lines.push(l);
     }
+    // Two untied neighbors whose lines leave toward each other at one height read as one line: the two ends go 16px apart,
+    // the one whose line heads lower below (Designer 12/5).
+    for (const [l, r] of facing(d)) { const m = (l.y + r.y) / 2, s = l.to <= r.to ? -8 : 8; l.set(m + s); r.set(m - s); }
     return d;
   };
 
