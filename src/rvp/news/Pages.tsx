@@ -239,7 +239,7 @@ function SystemPage({ lang, s }: { lang: Lang; s: System }) {
             {p.timeline.map((e, i) => (
               <li key={i}>
                 <p className="ds-caption"><When lang={lang} on={e.on} /></p>
-                <p className="ds-body-large">{join(lang, fill(w.action[e.type as keyof typeof w.action] ?? "{what}", { what: e.target ? the(lang, e.target) + e.target.name[lang] : e.what?.[lang] ?? "" }))}</p>
+                <p className="ds-body-large">{join(lang, fill(w.action[(e.type === "votes" && e.what?.en.startsWith("against ") ? "votedAgainst" : e.type) as keyof typeof w.action] ?? "{what}", { what: e.target ? the(lang, e.target) + e.target.name[lang] : e.what?.[lang] ?? "" }))}</p>
                 <p className="ds-body-medium ds-variant"><Source lang={lang} story={e.claim.story} /></p>
               </li>
             ))}

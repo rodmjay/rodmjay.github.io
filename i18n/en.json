@@ -865,7 +865,8 @@
       "funds": "Funded {what}",
       "votes": "Voted on {what}",
       "endorses": "Endorsed {what}",
-      "publishes": "Published {what}"
+      "publishes": "Published: {what}",
+      "votedAgainst": "Voted {what}"
     },
     "ownWords": "In their own words",
     "stories": "Stories and sources",

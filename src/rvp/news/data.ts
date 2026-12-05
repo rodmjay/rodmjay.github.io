@@ -130,9 +130,9 @@ export function load({ db, words }: Feed, strict = false): string[] {
 
   STORIES = [...storyById.values()].sort((a, b) => (a.date && b.date ? b.date.localeCompare(a.date) : a.date ? -1 : b.date ? 1 : 0));
 
-  // A system gets a page when something is recorded about it (a claim, a part in a story, a link, an action) or it
+  // A system gets a page when something is recorded about it (a claim of its own, a part in a story, a link, an action) or it
   // published or wrote a story (design/specs/rvp-news.md). The untouched ones (the 50 states) have none.
-  for (const c of claimById.values()) { c.system.hasPage = true; if (c.about) c.about.hasPage = true; }
+  for (const c of claimById.values()) c.system.hasPage = true; // being only a claim's object gives no page: no page lists those claims
   for (const s of STORIES) { s.outlet.hasPage = true; if (s.author) s.author.hasPage = true; for (const r of s.roles) r.system.hasPage = true; }
   for (const l of LINKS) { l.from.hasPage = true; l.to.hasPage = true; }
   for (const e of EVENTS) e.actor.hasPage = true;

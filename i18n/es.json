@@ -865,7 +865,8 @@
       "funds": "Financió {what}",
       "votes": "Votó sobre {what}",
       "endorses": "Respaldó a {what}",
-      "publishes": "Publicó {what}"
+      "publishes": "Publicó: {what}",
+      "votedAgainst": "Votó {what}"
     },
     "ownWords": "En sus propias palabras",
     "stories": "Noticias y fuentes",
