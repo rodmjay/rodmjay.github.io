@@ -63,12 +63,13 @@ npm run test:e2e     # Playwright: axe (WCAG 2.1 AA) at 1280 and 375 in EN and E
   people from the news, so production waits for Compliance, Security and Rod's yes, then the repo variable
   `RVP_NEWS_LIVE=1`. Where they're built, `scripts/postbuild.mjs` turns the `/rvp/` and `/es/rvp/` redirects into the
   news home; every other old `/rvp/…` address still goes to the personality test.
-- Data: `src/rvp/news/db.json` is a hand export of the classifier database (query: rpv/export/site-snapshot.sql in the
-  personal workspace), English as stored. `words.json` holds our own headline for each story, display names and all the
-  Spanish. A story is a reference (headline, outlet, date, link), never the article's text; a quote is shown only as
-  the speaker's own words, in its original language. The build fails on a missing translation or a dangling id
-  (`npm run test:rvp-news`).
-- The web of systems ("Connections" on the news home and on each system page): build-time inline SVG, no script
+- Data: read live, in the browser (docs/adr/0006). `src/rvp/news/feed.ts` GETs the `rvp-feed` function
+  (`src/lib/rvp-feed.mjs`) and `data.ts` `load()` reads its answer; only what the database marks published is in it, so
+  a database change shows within about a minute with no build. A story is a reference (headline, outlet, date, link),
+  never the article's text; a quote is shown only as the speaker's own words, in its original language. A record the
+  browser can't resolve is left out. Tests use `tests/fixtures/rvp-feed.json` (`npm run test:rvp-news`); `npm run
+  check:rvp-feed` reads the live feed strictly. One built page serves every system: `/systems/?s=<name>`.
+- The web of systems ("Connections" on each system page): inline SVG drawn from the feed
   (`src/rvp/news/weblayout.ts` places the nodes, `Web.tsx` draws them). A line is a recorded relation (backed, opposed,
   criticized, funded) or a membership with a source; appearing in the same story is listed in words only. Every node
   is a Next `<Link>`, so a click walks the web page to page. The layout checks itself (no node over another, no line
