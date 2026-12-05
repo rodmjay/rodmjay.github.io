@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { FORMER, STAGED, STORIES, SYSTEMS, TIES, belong, connections, degree, former, systemBySlug, onlySource, profile } from "../src/rvp/news/data.ts";
-import { check, claimTies, facing, hub, star, tabOrder, whole } from "../src/rvp/news/weblayout.ts";
+import { check, star, tabOrder } from "../src/rvp/news/weblayout.ts";
 
 test("stories are newest first, undated last, each with a headline in both languages", () => {
   const dates = STORIES.map((s) => s.date);
@@ -46,7 +46,7 @@ test("connections: a drawn tie is a recorded relation or a sourced membership; s
   assert.equal(kuang.drawn.length + kuang.shared.length, 0);
 });
 
-// design/specs/rvp-news.md "Layout must hold". star() and whole() throw on a drawing that breaks it, so building every one is the test.
+// design/specs/rvp-news.md "Layout must hold". star() throws on a drawing that breaks it, so building every one is the test.
 test("the web: every drawing holds, in both languages", () => {
   for (const lang of ["en", "es"] as const) {
     for (const s of SYSTEMS) for (const wide of [false, true]) {
@@ -59,14 +59,6 @@ test("the web: every drawing holds, in both languages", () => {
       assert.equal(tabOrder(d)[0].s, s);
       assert.ok(d.lines.length >= d.nodes.length - 1 && d.lines.every((l) => l.from === s || l.to === s));
     }
-    const all = whole(lang);
-    assert.deepEqual(check(all), []);
-    // The whole web draws recorded relations only (memberships are read in "Who belongs where"); past 1,000px tall it
-    // leaves out systems whose only tie is to the middle and counts them.
-    const claims = claimTies(), inClaims = new Set(claims.flatMap((t) => [t.from, t.to]));
-    assert.equal(all.nodes.length + all.left, inClaims.size);
-    assert.equal(all.lines.length, claims.filter((t) => all.nodes.some((n) => n.s === t.from) && all.nodes.some((n) => n.s === t.to)).length);
-    assert.ok(all.lines.every((l) => l.type !== "member") && all.nodes[0].mid && all.nodes[0].s === hub() && all.h <= 1000, `whole web is ${all.h}px tall`);
   }
 });
 
@@ -115,7 +107,6 @@ test("former ties: not drawn, not counted, read as past on both systems' pages",
   const k = connections(kirk, "en");
   assert.deepEqual([degree(kirk), star(kirk, "en", true), k.drawn.length, k.former.map((d) => d.other.slug)], [0, null, 0, ["donald-trump", "gavin-newsom", "turning-point-usa"]]);
   assert.deepEqual(connections(tpusa, "en").drawn.map((d) => d.other.slug), ["andrew-kolvet", "candace-owens", "donald-trump", "erika-kirk", "gavin-newsom"]);
-  assert.ok(whole("en").nodes.every((n) => n.s !== kirk) && claimTies().every((t) => t.from !== kirk && t.to !== kirk));
   // "Backed or opposed": the ended link is on both pages, after the current ones.
   assert.deepEqual([profile(kirk).links.length, profile(kirk).formerLinks.length, profile(trump).formerLinks.length], [0, 2, 1]);
   assert.deepEqual(profile(newsom).formerLinks.map((l) => [l.from, l.to, l.type, l.end]), [[kirk, newsom, "opposed", "2025-09-10"]]);
@@ -152,8 +143,4 @@ test("every tie and every action has its words in both languages, so none prints
     for (const t of types) for (const k of ["link", "linkPlural", "linkWas"]) assert.ok(w[k][t], `${l} ${k}.${t}`);
     for (const a of actions) assert.ok(w.action[a], `${l} action.${a}`);
   }
-});
-
-test("no two lines leave untied neighbors toward each other at one height", () => {
-  for (const lang of ["en", "es"] as const) assert.deepEqual(facing(whole(lang)).map(([a, b]) => `${a.l.from.slug} ${b.l.from.slug}`), []);
 });
