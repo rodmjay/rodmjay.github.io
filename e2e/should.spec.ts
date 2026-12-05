@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { existsSync, readFileSync } from "node:fs";
+import { RVP_FEED } from "../src/lib/rvp-feed.mjs";
 
 // The Should page at /should/ (Product Manager's static site, copied by scripts/should.mjs) under its own CSP: inline
 // scripts allowed by hash only, and the demo's deep links served by the SPA shell. Locally this needs a build with
@@ -91,7 +92,11 @@ test.describe("the Should page", () => {
 
 test("csp: the rest of the site keeps its policy", async ({ request }) => {
   const OUT = JSON.parse(readFileSync(existsSync("out/staticwebapp.config.json") ? "out/staticwebapp.config.json" : "public/staticwebapp.config.json", "utf8"));
-  expect(OUT.globalHeaders).toEqual(SITE.globalHeaders);
+  // Where RVP System's news pages are built (staging and checks), the policy also names their feed, and only that
+  // (scripts/postbuild.mjs, docs/adr/0006).
+  const newsBuilt = existsSync("out/rvp/systems/index.html");
+  const csp = newsBuilt ? SITE_CSP.replace("connect-src 'self'", `connect-src 'self' ${RVP_FEED}`) : SITE_CSP;
+  expect(OUT.globalHeaders).toEqual({ ...SITE.globalHeaders, "Content-Security-Policy": csp });
   expect(OUT.responseOverrides).toEqual(SITE.responseOverrides);
   // The copied sites' own routes (scripts/sites.mjs) come after the site's.
   const copied = /^\/(should|altura|agentic-squared|agency-squared|moodboard)(\/|$)/;
@@ -99,9 +104,9 @@ test("csp: the rest of the site keeps its policy", async ({ request }) => {
   const account = /^\/(es\/)?(signin|dashboard)\/\*$/, accounts = existsSync("out/signin/index.html") || !existsSync("out/staticwebapp.config.json");
   // Where RVP System's news pages are built, their home replaces the /rvp/ and /es/rvp/ redirects and their paths are
   // named ahead of the wildcard (scripts/postbuild.mjs; e2e/rvp-news.spec.ts checks they serve and the rest still redirect).
-  const news = /^\/(es\/)?rvp\/(index\.txt|systems\/\*)?$/, newsBuilt = existsSync("out/rvp/systems/index.html");
+  const news = /^\/(es\/)?rvp\/(index\.txt|systems\/\*)?$/;
   const rest = (r: { route: string }) => !(newsBuilt && news.test(r.route));
   expect(OUT.routes.filter((r: { route: string }) => !copied.test(r.route) && rest(r))).toEqual(SITE.routes.filter((r: { route: string }) => (accounts || !account.test(r.route)) && rest(r)));
   for (const path of ["/", "/blog/", "/recipes/", "/no-such-page/", "/shouldnt/"])
-    expect((await request.get(path)).headers()["content-security-policy"], path).toBe(SITE_CSP);
+    expect((await request.get(path)).headers()["content-security-policy"], path).toBe(csp);
 });
