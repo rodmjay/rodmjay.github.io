@@ -147,7 +147,9 @@ export function profile(s: System) {
   };
 }
 
-export const BASE: Record<Lang, string> = { en: "/rvp/", es: "/es/rvp/" };
+/** The RVP System site build (rvp.squared.pro, docs/adr/0005): the news pages alone, at the root of their own host. */
+export const RVP_SITE = process.env.RVP_SITE === "1";
+export const BASE: Record<Lang, string> = RVP_SITE ? { en: "/", es: "/es/" } : { en: "/rvp/", es: "/es/rvp/" };
 export const newsUrl = (lang: Lang, page = "") => `${BASE[lang]}${page ? `${page}/` : ""}`;
 export const systemUrl = (lang: Lang, s: System) => newsUrl(lang, `systems/${s.slug}`);
 /** Built only where RVP_NEWS_ON=1 (staging and pull-request checks). Production waits for the reviews and Rod's yes. */

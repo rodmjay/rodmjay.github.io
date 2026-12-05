@@ -7,7 +7,10 @@ import { HTML_LANG, SITE, asset, dict } from "@/lib/site.mjs";
 import { LANG_SRC } from "@/lib/langscript.mjs";
 import { BASE as TEST } from "@/rvp/data";
 import { Header } from "./Header";
-import type { Lang } from "./data";
+import { BASE, RVP_SITE, type Lang } from "./data";
+
+// On its own host the pages name that host; the test and the privacy page stay on rodmjay.com.
+const ORIGIN = RVP_SITE ? "https://rvp.squared.pro" : SITE, HOME = RVP_SITE ? SITE : "";
 
 const FONTS = ["/ds/fonts/inter/inter-latin-wght-normal.woff2", "/ds/fonts/space-grotesk/space-grotesk-latin-wght-normal.woff2"];
 export const words = (lang: Lang) => dict(lang).rvpNews;
@@ -16,12 +19,12 @@ export const words = (lang: Lang) => dict(lang).rvpNews;
 export function newsMeta(m: { lang: Lang; title: string; description: string; path: string; alt: string }): Metadata {
   const name = words(m.lang).name, title = `${m.title} · ${name}`, other = m.lang === "en" ? "es" : "en";
   return {
-    metadataBase: new URL(SITE),
+    metadataBase: new URL(ORIGIN),
     title: { absolute: title },
     description: m.description,
     robots: { index: false },
-    alternates: { canonical: `${SITE}${m.path}`, languages: { [HTML_LANG[m.lang]]: `${SITE}${m.path}`, [HTML_LANG[other]]: `${SITE}${m.alt}`, "x-default": `${SITE}${m.lang === "en" ? m.path : m.alt}` } },
-    openGraph: { siteName: name, title, description: m.description, type: "website", url: `${SITE}${m.path}`, locale: m.lang === "en" ? "en_US" : "es_419" },
+    alternates: { canonical: `${ORIGIN}${m.path}`, languages: { [HTML_LANG[m.lang]]: `${ORIGIN}${m.path}`, [HTML_LANG[other]]: `${ORIGIN}${m.alt}`, "x-default": `${ORIGIN}${m.lang === "en" ? m.path : m.alt}` } },
+    openGraph: { siteName: name, title, description: m.description, type: "website", url: `${ORIGIN}${m.path}`, locale: m.lang === "en" ? "en_US" : "es_419" },
   };
 }
 
@@ -39,12 +42,12 @@ export function NewsLayout({ lang, children }: { lang: Lang; children: ReactNode
       </head>
       <body className="ds rvpn">
         <a className="rvpn-skip" href="#main">{d.nav.skip}</a>
-        <Header lang={lang} test={process.env.RVP_ON === "1" ? TEST[lang] : null}
+        <Header lang={lang} base={BASE} test={RVP_SITE || process.env.RVP_ON === "1" ? `${HOME}${TEST[lang]}` : null}
           w={{ name: w.name, home: w.home, label: w.label, news: w.news, systems: w.systems, test: w.test, language: d.nav.language }} />
         {children}
         <footer className="rvpn-foot">
           <p className="ds-title-small">{w.name}</p>
-          <p className="ds-body-medium"><a href={lang === "en" ? "/privacy/" : "/privacy/es/"}>{w.privacy}</a></p>
+          <p className="ds-body-medium"><a href={`${HOME}${lang === "en" ? "/privacy/" : "/privacy/es/"}`}>{w.privacy}</a></p>
         </footer>
       </body>
     </html>

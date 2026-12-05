@@ -48,8 +48,10 @@ if (process.env.RVP_ON !== "1") for (const d of ["personality-test", "es/persona
 // RVP System's news pages (RVP_NEWS_ON; src/rvp/news) live at /rvp/ and /es/rvp/, where the test's old address still
 // 301s to /personality-test/. Where they're built, the two home redirects go and the news pages are named ahead of the
 // /rvp/* wildcard (the first matching route wins), so they are served; every other old /rvp/… path keeps its redirect.
-if (process.env.RVP_NEWS_ON !== "1") rmSync(join(OUT, "rvpn.css"), { force: true });
-if (process.env.RVP_NEWS_ON === "1") {
+// The RVP site build (RVP_SITE=1) has its own config and file list, written by scripts/rvp-site.mjs before this runs.
+const RVP_SITE = process.env.RVP_SITE === "1";
+if (process.env.RVP_NEWS_ON !== "1" && !RVP_SITE) rmSync(join(OUT, "rvpn.css"), { force: true });
+if (process.env.RVP_NEWS_ON === "1" && !RVP_SITE) {
   const file = join(OUT, "staticwebapp.config.json"), cfg = JSON.parse(readFileSync(file, "utf8"));
   const serve = (route) => ({ route, headers: { "X-Robots-Tag": "noindex" } });
   for (const base of ["/rvp/", "/es/rvp/"]) {
@@ -61,7 +63,7 @@ if (process.env.RVP_NEWS_ON === "1") {
 }
 // Accounts the same way (ACCOUNTS_ON, ADR 0004): off, no /signin/ or /dashboard/ page and none of their header rules.
 const ACCOUNT_PAGES = ["signin", "es/signin", "dashboard", "es/dashboard"];
-if (process.env.ACCOUNTS_ON !== "1") {
+if (process.env.ACCOUNTS_ON !== "1" && !RVP_SITE) {
   for (const d of ACCOUNT_PAGES) rmSync(join(OUT, d), { recursive: true, force: true });
   rmSync(join(OUT, "account.css"), { force: true });
   const file = join(OUT, "staticwebapp.config.json"), cfg = JSON.parse(readFileSync(file, "utf8"));
@@ -69,7 +71,8 @@ if (process.env.ACCOUNTS_ON !== "1") {
   writeFileSync(file, `${JSON.stringify(cfg, null, 2)}\n`);
 }
 walk(OUT);
-for (const f of ["404.html", "index.html", "es/index.html", "blog/feed.xml", "es/blog/feed.xml", "sitemap.xml", "robots.txt", "staticwebapp.config.json"])
+for (const f of RVP_SITE ? ["404.html", "index.html", "es/index.html", "systems/index.html", "es/systems/index.html", "robots.txt", "staticwebapp.config.json"]
+  : ["404.html", "index.html", "es/index.html", "blog/feed.xml", "es/blog/feed.xml", "sitemap.xml", "robots.txt", "staticwebapp.config.json"])
   if (!existsSync(join(OUT, f))) bad.push(`out/${f} is missing`);
 
 // ---- Inline scripts → files (CSP) ----
