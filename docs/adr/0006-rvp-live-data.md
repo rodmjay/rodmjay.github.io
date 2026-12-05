@@ -30,7 +30,9 @@ classifier. A new batch needed an export, a pull request into `next`, a staging 
 5. **Freshness.** A feed is reused while moving between pages and asked again once it is a minute old; the function's
    answer is cached for a minute. A database change is on the site within about a minute, with no deploy.
 6. **Each host's policy names the feed and nothing else.** On rvp.squared.pro `connect-src` is `'self'` plus the feed's
-   exact address (`scripts/rvp-site.mjs`). On rodmjay.com only the news routes get it (`scripts/postbuild.mjs`).
+   exact address (`scripts/rvp-site.mjs`). On rodmjay.com the site's policy gains the same one address, and only in
+   builds that include the news pages (staging and checks; `scripts/postbuild.mjs`). A copy per news route was tried
+   first and took the host's config file past its 20 KB limit (2026-12-05).
    Every page stays `noindex`.
 
 New states (Designer): while the feed is on its way, the page's frame and "Loading…"; if it can't be reached, one

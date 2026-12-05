@@ -54,11 +54,13 @@ const RVP_SITE = process.env.RVP_SITE === "1";
 if (process.env.RVP_NEWS_ON !== "1" && !RVP_SITE) rmSync(join(OUT, "rvpn.css"), { force: true });
 if (process.env.RVP_NEWS_ON === "1" && !RVP_SITE) {
   const file = join(OUT, "staticwebapp.config.json"), cfg = JSON.parse(readFileSync(file, "utf8"));
-  // The news pages read their data in the browser from one address (docs/adr/0006). Only their own routes may call it:
-  // the rest of the site keeps its policy.
-  const csp = cfg.globalHeaders["Content-Security-Policy"].replace("connect-src 'self'", `connect-src 'self' ${RVP_FEED}`);
+  // The news pages read their data in the browser from one address (docs/adr/0006). The site's policy names it once
+  // (63 bytes): a copy on each news route took this file past Static Web Apps' 20 KB limit (12/5). News is built on
+  // staging and in checks only (RVP_NEWS_ON), so production's policy doesn't change.
+  const key = "Content-Security-Policy", csp = cfg.globalHeaders[key].replace("connect-src 'self'", `connect-src 'self' ${RVP_FEED}`);
   if (!csp.includes(RVP_FEED)) bad.push("staticwebapp.config.json: the CSP has no connect-src 'self' to add the RVP feed to");
-  const serve = (route) => ({ route, headers: { "X-Robots-Tag": "noindex", "Content-Security-Policy": csp } });
+  cfg.globalHeaders[key] = csp;
+  const serve = (route) => ({ route, headers: { "X-Robots-Tag": "noindex" } });
   for (const base of ["/rvp/", "/es/rvp/"]) {
     const home = cfg.routes.findIndex((r) => r.route === base && r.redirect);
     if (home < 0 || !cfg.routes.some((r) => r.route === `${base}*`)) bad.push(`staticwebapp.config.json: the ${base} redirects aren't where the news pages expect them`);
