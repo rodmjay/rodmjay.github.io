@@ -9,7 +9,7 @@ test("rvp news: home to a system and back without a reload; the header never re-
   await page.goto("/rvp/");
   await expect(page.locator("h1")).toHaveText("News");
   // db.next.json (staging and checks, RVP_NEWS_STAGED) holds the next batch; db.json is what is public.
-  await expect(page.locator(".rvpn-story")).toHaveCount(existsSync("out/rvp/systems/robert-rivas/index.html") ? 29 : 14);
+  await expect(page.locator(".rvpn-story")).toHaveCount(existsSync("out/rvp/systems/robert-rivas/index.html") ? 43 : 14);
   await page.evaluate(() => { (window as unknown as { __same: boolean }).__same = true; (document.querySelector(".rvpn-bar") as HTMLElement).dataset.kept = "1"; });
   await page.locator(".rvpn-links a", { hasText: "Systems" }).click();
   await expect(page).toHaveURL(/\/rvp\/systems\/$/);
@@ -97,7 +97,7 @@ test("rvp news: the web walks from node to node without a reload", async ({ page
   await expect(page.locator("main")).toContainText("Center for Biological Diversity criticó a la Legislatura del Estado de California.");
   await expect(page.locator("main")).toContainText("Sindicatos de empleados públicos de California se opusieron a Gavin Newsom.");
   // The phone web shows eight of the hub's ties; the home has no list, so the caption leads to the hub's page.
-  const left = existsSync("out/rvp/systems/robert-rivas/index.html") ? 14 : 2;
+  const left = existsSync("out/rvp/systems/robert-rivas/index.html") ? 15 : 2;
   await page.setViewportSize({ width: 375, height: 812 });
   const more = page.locator(".rvpn-web.phone .rvpn-more");
   await expect(more).toHaveText(`${left} más en la página de Gavin Newsom`);
@@ -159,5 +159,26 @@ test("rvp news: in the belong cards no link passes its card, and a party label i
       return bad;
     });
     expect(out, `${path} at ${width}`).toEqual([]);
+  }
+});
+
+// Former ties (design/specs/rvp-news.md "Former ties"; the 12/5 batch has the first): a past sentence on both systems'
+// pages, no node or line for it, and a last "Former members" row on the body's card.
+test("rvp news: a former tie reads in the past on both pages and is not drawn", async ({ page }) => {
+  test.skip(!existsSync("out/rvp/systems/charlie-kirk/index.html"), "the published snapshot has no ended tie");
+  await page.goto("/rvp/systems/charlie-kirk/");
+  await expect(page.locator(".rvpn-web")).toHaveCount(0); // only ended ties: the list, no drawing
+  await expect(page.locator("main")).toContainText("Charlie Kirk was a member of Turning Point USA until September 10, 2025.");
+  await expect(page.locator("main")).toContainText("Charlie Kirk backed Donald Trump until September 10, 2025.");
+  await page.goto("/es/rvp/systems/turning-point-usa/");
+  await expect(page.locator("main")).toContainText("Charlie Kirk fue integrante de Turning Point USA hasta el 10 de septiembre de 2025.");
+  await expect(page.locator(".rvpn-web a.rvpn-node").first()).toBeAttached();
+  await expect(page.locator('.rvpn-web [aria-label^="Charlie Kirk"]')).toHaveCount(0);
+  for (const [path, label, line] of [["/rvp/systems/", "Former members", "Tucker Carlson, until April 24, 2023"], ["/es/rvp/systems/", "Exintegrantes", "Tucker Carlson, hasta el 24 de abril de 2023"]]) {
+    await page.goto(path);
+    const row = page.locator(".rvpn-belong > .ds-card", { hasText: "Fox News" }).locator("dl > div").last();
+    await expect(row.locator("dt")).toHaveText(label);
+    expect((await row.locator("dt").boundingBox())!.height).toBeGreaterThanOrEqual(48);
+    await expect(row.locator("dd")).toHaveText([line]);
   }
 });

@@ -823,6 +823,14 @@
       "member": "{a} are members of {b}.",
       "part_of": "{a} are part of {b}."
     },
+    "linkWas": {
+      "allied": "{a} backed {b} until {date}.",
+      "opposed": "{a} opposed {b} until {date}.",
+      "criticizes": "{a} criticized {b} until {date}.",
+      "funds": "{a} funded {b} until {date}.",
+      "member": "{a} was a member of {b} until {date}.",
+      "part_of": "{a} was part of {b} until {date}."
+    },
     "connections": "Connections",
     "connectionsSub": "Who it is connected to",
     "connectionsLede": "Who backs, opposes, criticizes or funds whom, and who belongs to what. Tap a name to open its page.",
@@ -831,7 +839,10 @@
     "belongTitle": "Who belongs where",
     "belongLede": "Parties and bodies, and who this site records in them.",
     "partOf": "Part of {name}.",
+    "wasPartOf": "Was part of {name} until {date}.",
     "noParty": "No party recorded here",
+    "formerMembers": "Former members",
+    "until": ", until {date}",
     "around": "Around {name}. Tap a name to move through the web.",
     "moreInList": "{n} more in the list",
     "moreOnPage": "{n} more on {name}'s page",
@@ -852,6 +863,7 @@
       "authors": "Authored {what}",
       "criticizes": "Criticized {what}",
       "announces": "Announced {what}",
+      "appoints": "Appointed {what}",
       "funds": "Funded {what}",
       "votes": "Voted on {what}"
     },

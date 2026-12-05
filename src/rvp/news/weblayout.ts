@@ -128,7 +128,9 @@ export function star(s: System, lang: Lang, wide: boolean): Drawing | null {
   const put = (row: Node[], i: number, max: number, x: (w: number) => number) => { if (shown[i]) { const n = node(shown[i], lang, max); n.x = x(n.w); row.push(n); } };
   if (wide) {
     put(row0, 0, 136, () => 2); put(row0, 1, 136, (w) => W - 2 - w);
-    [up1, down1].forEach((row, r) => { put(row, 2 + 2 * r, 136, () => 2); put(row, 3 + 2 * r, 136, (w) => W - 2 - w); });
+    // With a system in the outer place of the row of four beyond it, a name in the pair wraps sooner (110): the outer
+    // system's line runs past the pair's inside corner and a 136px node there sits under it.
+    [up1, down1].forEach((row, r) => { const max = shown[10 + 2 * r] ? 110 : 136; put(row, 2 + 2 * r, max, () => 2); put(row, 3 + 2 * r, max, (w) => W - 2 - w); });
     // Rows of four: the two inner places first, then the two outer ones.
     [up2, down2].forEach((row, r) => [1, 2].forEach((slot, k) => put(row, 6 + 2 * r + k, 126, (w) => 75 + 150 * slot - w / 2)));
     [up2, down2].forEach((row, r) => [0, 3].forEach((slot, k) => put(row, 10 + 2 * r + k, 126, (w) => 75 + 150 * slot - w / 2)));
@@ -195,8 +197,22 @@ export function whole(lang: Lang): Drawing {
         let r = want;
         for (let d = 0; far[r]; d++) { r = want + d; if (!far[r]) break; r = want - d; if (r >= 0 && !far[r]) break; r = want + d + 1; }
         far[r] = put(s, k ? 4 : 0); rowOf.set(s, r);
-        (rows[r] ??= []).push(far[r]!);
       }
+      // Systems in the outside column that are tied to each other move next to each other where they can: two places
+      // swap while that shortens the column's own lines. A line that still passes another system needs a lane down the
+      // outside edge, and the edge has room for two.
+      const own = ties.filter((t) => far.some((n) => n?.s === t.from) && far.some((n) => n?.s === t.to));
+      const span = () => own.reduce((n, t) => n + Math.abs(rowOf.get(t.from)! - rowOf.get(t.to)!), 0);
+      for (let better = true; better;) {
+        better = false;
+        for (let r = 0; r + 1 < far.length; r++) {
+          const swap = () => { [far[r], far[r + 1]] = [far[r + 1], far[r]]; for (const i of [r, r + 1]) if (far[i]) rowOf.set(far[i]!.s, i); };
+          const before = span();
+          swap();
+          if (span() < before) better = true; else swap();
+        }
+      }
+      far.forEach((n, r) => { if (n) (rows[r] ??= []).push(n); });
       let y = 2;
       for (let r = 0; r < rows.length; r++) { const row = rows[r] ?? []; const h = Math.max(MIN_H, ...row.map((n) => n.h)); for (const n of row) n.y = y + (h - n.h) / 2; y += h + GAP; }
       bottom = Math.max(bottom, y - GAP);
