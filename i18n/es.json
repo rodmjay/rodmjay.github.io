@@ -823,6 +823,14 @@
       "member": "{a} son integrantes de {b}.",
       "part_of": "{a} son parte de {b}."
     },
+    "linkWas": {
+      "allied": "{a} apoyó a {b} hasta el {date}.",
+      "opposed": "{a} se opuso a {b} hasta el {date}.",
+      "criticizes": "{a} criticó a {b} hasta el {date}.",
+      "funds": "{a} financió a {b} hasta el {date}.",
+      "member": "{a} fue integrante de {b} hasta el {date}.",
+      "part_of": "{a} fue parte de {b} hasta el {date}."
+    },
     "connections": "Conexiones",
     "connectionsSub": "Con quién está relacionado",
     "connectionsLede": "Quién apoya, se opone, critica o financia a quién, y quién pertenece a qué. Toque un nombre para abrir su página.",
@@ -831,7 +839,10 @@
     "belongTitle": "Quién pertenece a qué",
     "belongLede": "Partidos y órganos, y a quién registra este sitio en ellos.",
     "partOf": "Es parte de {name}.",
+    "wasPartOf": "Fue parte de {name} hasta el {date}.",
     "noParty": "Sin partido registrado aquí",
+    "formerMembers": "Exintegrantes",
+    "until": ", hasta el {date}",
     "around": "En torno a {name}. Toque un nombre para recorrer la red.",
     "moreInList": "{n} más en la lista",
     "moreOnPage": "{n} más en la página de {name}",

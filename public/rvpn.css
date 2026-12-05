@@ -68,6 +68,9 @@
   /* The whole web's card is wider than the 720px story column and centered over it. */
   .rvpn-home-web .rvpn-webcard { --web: min(60rem, 100vw - 2 * var(--gutter)); width: var(--web); margin-inline: calc((100% - var(--web)) / 2); }
 }
+/* The whole web is 904px wide when all five columns are used (weblayout.ts): its card keeps the 8px padding until 856px,
+   so the drawing gets 776px at 840 and its names stay at 12px and its nodes 48px tall. */
+@media (min-width: 840px) and (max-width: 855.98px) { .rvpn-home-web .rvpn-webcard { padding: var(--space-2); } }
 .rvpn-node rect { fill: var(--md-sys-color-surface-container-high); stroke: var(--md-sys-color-outline); stroke-width: 1; }
 .rvpn-node text { fill: var(--md-sys-color-on-surface); font: 500 14px/18px var(--md-ref-typeface-plain); text-anchor: middle; }
 .rvpn-sp { font-size: 0; }
