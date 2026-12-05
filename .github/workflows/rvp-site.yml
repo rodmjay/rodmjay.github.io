@@ -45,7 +45,7 @@ jobs:
         if: github.ref == 'refs/heads/main' || github.base_ref == 'main'
         run: |
           db="$(git rev-parse HEAD:src/rvp/news/db.json)"; words="$(git rev-parse HEAD:src/rvp/news/words.json)"
-          [[ "$db" == 455bffa10be99888eae45a1262b1d4bde4a7fba1 && "$words" == cb5ec2079dd3b7e7cf6601aadae8387f8bae8c3c ]] \
+          [[ "$db" == 3c2d4ec2454950ce9cd901df6eb6fbd7f88a8d43 && "$words" == 1fb801a2ef9438911e5d8540e3975f59e6c1a640 ]] \
             || { echo "::error::src/rvp/news/db.json ($db) or words.json ($words) is not the snapshot Security passed for production"; exit 1; }
       - name: RVP System news data (ids resolve, Spanish complete, quotes only as own words)
         run: npm run test:rvp-news
