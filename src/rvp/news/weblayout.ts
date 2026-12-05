@@ -150,6 +150,15 @@ export function star(s: System, lang: Lang, wide: boolean): Drawing | null {
 
 // 904 wide at most: at 840px the card leaves 776px, and names must still render at 12px (14px x 776 / 904).
 const COL = 172, EDGE = 22, WHOLE = 5 * COL + 2 * EDGE, CAP = 1000;
+/** Pairs of level line ends that point at each other across one gap, less than 16px apart in height: from untied nodes only. */
+export function facing(d: Drawing) {
+  const ends = d.lines.flatMap((l) => { const v = l.via; return v && "s1" in v ? [
+    { l, x: l.x1, y: l.y1, to: l.y2, right: v.s1 > l.x1, set: (y: number) => { l.y1 = y; } },
+    { l, x: l.x2, y: l.y2, to: l.y1, right: v.s2 > l.x2, set: (y: number) => { l.y2 = y; } }] : []; });
+  const pair = (l: Line) => [l.from.id, l.to.id].sort().join();
+  return ends.flatMap((a) => ends.filter((b) => a.right && !b.right && pair(a.l) !== pair(b.l) && b.x > a.x && b.x - a.x < COL && Math.abs(a.y - b.y) < 15.9).map((b) => [a, b] as const));
+}
+
 /** The ties the whole web draws (Designer 12/4): recorded relations only. Memberships are read on the index, "Who belongs where". */
 export const claimTies = () => TIES.filter((t) => !MEMBER.includes(t.type));
 const wholes = new Map<Lang, Drawing>();
@@ -278,6 +287,9 @@ export function whole(lang: Lang): Drawing {
       }
       d.lines.push(l);
     }
+    // Two untied neighbors whose lines leave toward each other at one height read as one line: the two ends go 16px apart,
+    // the one whose line heads lower below (Designer 12/5).
+    for (const [l, r] of facing(d)) { const m = (l.y + r.y) / 2, s = l.to <= r.to ? -8 : 8; l.set(m + s); r.set(m - s); }
     return d;
   };
 

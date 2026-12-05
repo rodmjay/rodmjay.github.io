@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { FORMER, STAGED, STORIES, SYSTEMS, TIES, belong, connections, degree, former, systemBySlug, onlySource, profile } from "../src/rvp/news/data.ts";
-import { check, claimTies, hub, star, tabOrder, whole } from "../src/rvp/news/weblayout.ts";
+import { check, claimTies, facing, hub, star, tabOrder, whole } from "../src/rvp/news/weblayout.ts";
 
 test("stories are newest first, undated last, each with a headline in both languages", () => {
   const dates = STORIES.map((s) => s.date);
@@ -152,4 +152,8 @@ test("every tie and every action has its words in both languages, so none prints
     for (const t of types) for (const k of ["link", "linkPlural", "linkWas"]) assert.ok(w[k][t], `${l} ${k}.${t}`);
     for (const a of actions) assert.ok(w.action[a], `${l} action.${a}`);
   }
+});
+
+test("no two lines leave untied neighbors toward each other at one height", () => {
+  for (const lang of ["en", "es"] as const) assert.deepEqual(facing(whole(lang)).map(([a, b]) => `${a.l.from.slug} ${b.l.from.slug}`), []);
 });
