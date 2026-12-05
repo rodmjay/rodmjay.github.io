@@ -4,7 +4,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { STORIES, SYSTEMS, TIES, connections, groupOf, newsUrl, profile, systemBySlug, systemUrl, type Claim, type Lang, type Pair, type Story, type System, type Tie } from "./data";
+import { STORIES, SYSTEMS, TIES, belong, connections, groupOf, newsUrl, profile, systemBySlug, systemUrl, type Claim, type Lang, type Pair, type Story, type System, type Tie } from "./data";
 import { newsMeta, words } from "./Layout";
 import { Web } from "./Web";
 import { hub, star, whole } from "./weblayout";
@@ -92,13 +92,14 @@ function HomeWeb({ lang }: { lang: Lang }) {
   return (
     <section className="ds-stack rvpn-home-web" aria-labelledby="connections">
       <h2 className="ds-feed-title" id="connections">{w.connections}</h2>
-      <p className="ds-body-medium ds-variant rvpn-from-840">{w.connectionsLede}</p>
+      <p className="ds-body-medium ds-variant rvpn-from-840">{w.wholeLede}</p>
       <p className="ds-body-medium ds-variant rvpn-to-840">{fill(w.around, { name: h.name[lang] })}</p>
       <div className="ds-card outlined rvpn-webcard">
         <Web lang={lang} d={star(h, lang, false)!} label={label} more={more} className="phone" />
         <Web lang={lang} d={star(h, lang, true)!} label={label} more={more} className="mid" />
-        <Web lang={lang} d={whole(lang)} label={w.connections} className="whole" />
+        <Web lang={lang} d={whole(lang)} label={w.connections} more={more} className="whole" />
       </div>
+      <p><Link href={`${newsUrl(lang, "systems")}#belong`} className="rvpn-see">{w.seeBelong}</Link></p>
       {/* No visible list here (it would push the news down); every drawn tie in words for screen readers. */}
       <ul className="rvpn-hidden">{TIES.map((t, i) => <li key={i}>{sentence(lang, t)}</li>)}</ul>
     </section>
@@ -131,11 +132,38 @@ function Connections({ lang, s }: { lang: Lang; s: System }) {
   );
 }
 
+/** Who belongs where: a card per body with its members by party, then per party for members in no body here. No counts, colors or icons. */
+function Belong({ lang }: { lang: Lang }) {
+  const w = words(lang), groups = belong(lang);
+  const names = (list: System[]) => list.map((s, i) => <span key={s.id}>{i > 0 && ", "}<Name lang={lang} s={s} /></span>);
+  if (!groups.length) return null;
+  return (
+    <section className="ds-stack" aria-labelledby="belong">
+      <h2 className="ds-feed-title" id="belong">{w.belongTitle}</h2>
+      <p className="ds-body-medium ds-variant">{w.belongLede}</p>
+      <div className="rvpn-belong">
+        {groups.map((g) => (
+          <div key={g.group.id} className="ds-card outlined ds-stack">
+            <h3 className="ds-title-medium"><Link href={systemUrl(lang, g.group)}>{g.group.name[lang]}</Link></h3>
+            {g.partOf && <p className="ds-caption">{fill(w.partOf, { name: the(lang, g.partOf) + g.partOf.name[lang] })}</p>}
+            {g.group.kind === "party" ? <p className="rvpn-rel">{names(g.rows[0].members)}</p> : (
+              <dl className="rvpn-roles">
+                {g.rows.map((r) => <div key={r.party?.id ?? "none"}><dt className="ds-label-large">{r.party ? <Name lang={lang} s={r.party} /> : w.noParty}</dt><dd>{names(r.members)}</dd></div>)}
+              </dl>
+            )}
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 export function SystemsIndex({ lang }: { lang: Lang }) {
   const w = words(lang);
   return (
     <main id="main" className="ds-container ds-stack rvpn-page">
       <h1 className="ds-headline-large">{w.systems}</h1>
+      <Belong lang={lang} />
       {GROUPS.map((g) => ({ g, list: SYSTEMS.filter((s) => groupOf(s) === g).sort((a, b) => a.name[lang].localeCompare(b.name[lang], lang)) })).filter((x) => x.list.length).map(({ g, list }) => (
         <section key={g} className="ds-stack" aria-labelledby={`g-${g}`}>
           <h2 className="ds-feed-title" id={`g-${g}`}>{w.group[g]}</h2>

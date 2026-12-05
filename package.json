@@ -10,7 +10,7 @@
     "test:urls": "node tests/old-urls.mjs",
     "test:rvp": "node --test tests/rvp.test.ts",
     "build:rvp-site": "RVP_SITE=1 next build && RVP_SITE=1 node scripts/rvp-site.mjs && RVP_SITE=1 node scripts/postbuild.mjs",
-    "test:rvp-news": "node --test tests/rvp-news.test.ts",
+    "test:rvp-news": "RVP_NEWS_STAGED= node --test tests/rvp-news.test.ts && RVP_NEWS_STAGED=1 node --test tests/rvp-news.test.ts",
     "test:e2e": "playwright test",
     "test:skew": "node --test tests/skew.test.mjs",
     "test:consent": "node tests/consent-hashes.mjs",

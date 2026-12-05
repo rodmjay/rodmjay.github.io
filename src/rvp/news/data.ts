@@ -5,6 +5,8 @@
 // shortcut: a committed snapshot, re-exported by hand; move to a build-time feed (an Edge Function over curated views,
 // through DBA and Security) once the classifier ingests on its own.
 import dbJson from "./db.json" with { type: "json" };
+import nextJson from "./db.next.json" with { type: "json" };
+import wordsNextJson from "./words.next.json" with { type: "json" };
 import wordsJson from "./words.json" with { type: "json" };
 
 export type Lang = "en" | "es";
@@ -21,7 +23,10 @@ export type Tie = { from: System; to: System; type: string; story: Story };
 export type Gap = { held: number; reversed: number; untested: number; enough: boolean };
 
 type Words = { headlines: Record<string, Text>; names: Record<string, Text>; articles: Record<string, { en?: string; es?: string }>; plural: string[]; ownWords: Record<string, string>; claims: Record<string, string>; phrases: Record<string, string> };
-const db = dbJson, words = wordsJson as unknown as Words;
+// db.json and words.json are what is public (Security pins both for production). db.next.json and words.next.json are the next batch, read only where RVP_NEWS_STAGED=1 (staging and checks):
+// it becomes public by being copied over db.json and words.json, on its own yes and a new pin (docs: design/specs/rvp-news.md, DECISIONS 12/4).
+export const STAGED = process.env.RVP_NEWS_STAGED === "1";
+const db = (STAGED ? nextJson : dbJson) as typeof nextJson, words = (STAGED ? wordsNextJson : wordsJson) as unknown as Words;
 const bad: string[] = [];
 const slugify = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/&/g, " ").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const es = (en: string | null): Text | null => {
@@ -126,6 +131,19 @@ export function connections(s: System, lang: Lang) {
   const count = new Map<System, number>();
   for (const t of STORIES) if (t.roles.some((r) => r.system === s)) for (const o of new Set(t.roles.map((r) => r.system))) if (o !== s && !drawn.some((d) => d.other === o)) count.set(o, (count.get(o) ?? 0) + 1);
   return { drawn, shared: [...count].map(([o, n]) => ({ other: o, n })).sort((a, b) => b.n - a.n || az(a.other, b.other)) };
+}
+/** "Who belongs where" (design/specs/rvp-news.md): each body with its members by party, then each party's members who are in no body here. */
+export function belong(lang: Lang) {
+  const az = (a: System, b: System) => a.name[lang].localeCompare(b.name[lang], lang);
+  const members = (p: System) => MEMBERS.filter((m) => m.parent === p && m.kind === "member").map((m) => m.member).sort(az);
+  const partOf = (s: System) => MEMBERS.find((m) => m.member === s && m.kind === "part_of")?.parent ?? null;
+  const parents = [...new Set(MEMBERS.filter((m) => m.kind === "member").map((m) => m.parent))].sort(az);
+  const parties = parents.filter((p) => p.kind === "party"), bodies = parents.filter((p) => p.kind !== "party"), inBody = new Set(bodies.flatMap(members));
+  return [
+    ...bodies.map((b) => ({ group: b, partOf: partOf(b), rows: [...parties.map((p) => ({ party: p as System | null, members: members(b).filter((s) => members(p).includes(s)) })),
+      { party: null, members: members(b).filter((s) => !parties.some((p) => members(p).includes(s))) }].filter((r) => r.members.length) })),
+    ...parties.map((p) => ({ group: p, partOf: partOf(p), rows: [{ party: p as System | null, members: members(p).filter((s) => !inBody.has(s)) }].filter((r) => r.members.length) })),
+  ].filter((g) => g.rows.length);
 }
 export const systemBySlug = (slug: string) => SYSTEMS.find((s) => s.slug === slug) ?? null;
 const byDate = <T extends { on: string | null }>(xs: T[]) => [...xs].sort((a, b) => (a.on && b.on ? a.on.localeCompare(b.on) : a.on ? -1 : b.on ? 1 : 0));

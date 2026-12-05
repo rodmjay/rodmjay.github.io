@@ -8,7 +8,8 @@ test.skip(!existsSync("out/rvp/systems/index.html"), "the RVP System news pages 
 test("rvp news: home to a system and back without a reload; the header never re-mounts", async ({ page }) => {
   await page.goto("/rvp/");
   await expect(page.locator("h1")).toHaveText("News");
-  await expect(page.locator(".rvpn-story")).toHaveCount(14);
+  // db.next.json (staging and checks, RVP_NEWS_STAGED) holds the next batch; db.json is what is public.
+  await expect(page.locator(".rvpn-story")).toHaveCount(existsSync("out/rvp/systems/robert-rivas/index.html") ? 29 : 14);
   await page.evaluate(() => { (window as unknown as { __same: boolean }).__same = true; (document.querySelector(".rvpn-bar") as HTMLElement).dataset.kept = "1"; });
   await page.locator(".rvpn-links a", { hasText: "Systems" }).click();
   await expect(page).toHaveURL(/\/rvp\/systems\/$/);
@@ -73,12 +74,19 @@ test("rvp news: the web walks from node to node without a reload", async ({ page
   await expect(wholeWeb).toBeVisible();
   await expect(page.locator(".rvpn-web.phone, .rvpn-web.mid")).toHaveCount(2);
   for (const w of await page.locator(".rvpn-web.phone, .rvpn-web.mid").all()) await expect(w).toBeHidden();
-  await wholeWeb.getByRole("link", { name: "Democratic Party, Party" }).click();
-  await expect(page.locator("h1")).toHaveText("Democratic Party");
+  // The whole web draws recorded relations only; who belongs to what is read on the index (Designer 12/4).
+  await expect(wholeWeb.getByRole("link", { name: "Democratic Party, Party" })).toHaveCount(0);
+  await page.locator(".rvpn-see").click();
+  await expect(page).toHaveURL(/\/rvp\/systems\/#belong$/);
+  await expect(page.locator("#belong")).toHaveText("Who belongs where");
+  await expect(page.locator(".rvpn-belong")).toContainText("Democratic Party");
+  await page.goBack();
+  await wholeWeb.getByRole("link", { name: "California State Legislature, Organization" }).click();
+  await expect(page.locator("h1")).toHaveText("California State Legislature");
   // Its own small web: the page's system in the middle (not a link to itself), its ties around it, and the same ties in words.
   const web = page.locator("#connections").locator("xpath=ancestor::section").locator(".rvpn-web.mid");
-  await expect(web.getByRole("img", { name: "Democratic Party, Party" })).toBeVisible();
-  await expect(page.locator("main")).toContainText("Kamala Harris is a member of the Democratic Party.");
+  await expect(web.getByRole("img", { name: "California State Legislature, Organization" })).toBeVisible();
+  await expect(page.locator("main")).toContainText("Catherine Blakespear is a member of the California State Legislature.");
   await web.getByRole("link", { name: "Catherine Blakespear, Person" }).click();
   await expect(page.locator("h1")).toHaveText("Catherine Blakespear");
   await expect(page.getByRole("list", { name: "In the same stories" }).locator("li").first()).toBeVisible();
@@ -88,14 +96,15 @@ test("rvp news: the web walks from node to node without a reload", async ({ page
   await expect(page.locator(".rvpn-web.whole a.rvpn-node").first()).toHaveAttribute("aria-label", "Gavin Newsom, Persona");
   await expect(page.locator("main")).toContainText("Center for Biological Diversity criticó a la Legislatura del Estado de California.");
   await expect(page.locator("main")).toContainText("Sindicatos de empleados públicos de California se opusieron a Gavin Newsom.");
-  // The phone web leaves two of the hub's ten ties out; the home has no list, so the caption leads to the hub's page.
+  // The phone web shows eight of the hub's ties; the home has no list, so the caption leads to the hub's page.
+  const left = existsSync("out/rvp/systems/robert-rivas/index.html") ? 14 : 2;
   await page.setViewportSize({ width: 375, height: 812 });
   const more = page.locator(".rvpn-web.phone .rvpn-more");
-  await expect(more).toHaveText("2 más en la página de Gavin Newsom");
+  await expect(more).toHaveText(`${left} más en la página de Gavin Newsom`);
   expect((await more.boundingBox())!.height).toBeGreaterThanOrEqual(48);
   await more.click();
   await expect(page.locator("h1")).toHaveText("Gavin Newsom");
-  await expect(page.locator(".rvpn-web.phone")).toContainText("2 más en la lista");
+  await expect(page.locator(".rvpn-web.phone")).toContainText(`${left} más en la lista`);
 });
 
 test("rvp news: every name fits its node, renders at 12px or more, and nothing scrolls sideways", async ({ page }) => {
@@ -131,5 +140,24 @@ test("rvp news: the test's other old addresses still redirect", async ({ request
     const r = await request.get(from, { maxRedirects: 0 });
     expect(r.status()).toBe(301);
     expect(r.headers().location).toBe(to);
+  }
+});
+
+// Who belongs where (Designer 12/4): in a card the party label sits above its members, and no name runs past the card.
+test("rvp news: in the belong cards no link passes its card, and a party label is a 48px link", async ({ page }) => {
+  for (const width of [375, 840, 1280]) for (const path of ["/rvp/systems/", "/es/rvp/systems/"]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    const out = await page.evaluate(() => {
+      const bad: string[] = [];
+      for (const card of document.querySelectorAll<HTMLElement>(".rvpn-belong > .ds-card")) {
+        const box = card.getBoundingClientRect(), cs = getComputedStyle(card), left = box.left + parseFloat(cs.paddingLeft), right = box.right - parseFloat(cs.paddingRight);
+        for (const a of card.querySelectorAll("a")) for (const r of a.getClientRects()) if (r.left < left - 0.5 || r.right > right + 0.5) bad.push(`"${a.textContent}" passes its card`);
+        for (const a of card.querySelectorAll("dt a, h3 a")) if (a.getBoundingClientRect().height < 48) bad.push(`"${a.textContent}" is under 48px tall`);
+      }
+      return bad;
+    });
+    expect(out, `${path} at ${width}`).toEqual([]);
   }
 });
