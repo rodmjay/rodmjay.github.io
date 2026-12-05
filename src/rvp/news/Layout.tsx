@@ -7,13 +7,16 @@ import { HTML_LANG, SITE, asset, dict } from "@/lib/site.mjs";
 import { LANG_SRC } from "@/lib/langscript.mjs";
 import { BASE as TEST } from "@/rvp/data";
 import { Header } from "./Header";
-import { BASE, RVP_SITE, type Lang } from "./data";
+import { BASE, RVP_SITE, newsUrl, type Lang } from "./data";
+import type { NewsWords } from "./words";
 
 // On its own host the pages name that host; the test and the privacy page stay on rodmjay.com.
 const ORIGIN = RVP_SITE ? "https://rvp.squared.pro" : SITE, HOME = RVP_SITE ? SITE : "";
 
 const FONTS = ["/ds/fonts/inter/inter-latin-wght-normal.woff2", "/ds/fonts/space-grotesk/space-grotesk-latin-wght-normal.woff2"];
 export const words = (lang: Lang) => dict(lang).rvpNews;
+/** What the browser pages are handed (words.ts). */
+export const newsWords = (lang: Lang): NewsWords => ({ ...dict(lang).rvpNews, notFound: dict(lang).notFound });
 
 /** A page's <head>: "{Page} · RVP System". Every page is noindex until the reviews pass and Rod says yes. */
 export function newsMeta(m: { lang: Lang; title: string; description: string; path: string; alt: string }): Metadata {
@@ -53,3 +56,7 @@ export function NewsLayout({ lang, children }: { lang: Lang; children: ReactNode
     </html>
   );
 }
+
+// A system has no built page of its own (one page serves them all), so its tab title is set in the browser (Pages.tsx).
+export const homeMeta = (lang: Lang) => newsMeta({ lang, title: words(lang).news, description: words(lang).newsLede, path: newsUrl(lang), alt: newsUrl(lang === "en" ? "es" : "en") });
+export const indexMeta = (lang: Lang) => newsMeta({ lang, title: words(lang).systems, description: words(lang).systemsDescription, path: newsUrl(lang, "systems"), alt: newsUrl(lang === "en" ? "es" : "en", "systems") });

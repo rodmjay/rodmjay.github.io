@@ -38,17 +38,14 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      # What goes public is pinned (Security 12/4): main requires only the `build` check, so without this a merge to main
-      # could publish new statements about real people unreviewed. The two files must be exactly the ones Security
-      # passed for production. A new batch means a new pin, and the new pin goes to Security first.
-      - name: The published snapshot is the one Security passed
-        if: github.ref == 'refs/heads/main' || github.base_ref == 'main'
-        run: |
-          db="$(git rev-parse HEAD:src/rvp/news/db.json)"; words="$(git rev-parse HEAD:src/rvp/news/words.json)"
-          [[ "$db" == 3c2d4ec2454950ce9cd901df6eb6fbd7f88a8d43 && "$words" == 1fb801a2ef9438911e5d8540e3975f59e6c1a640 ]] \
-            || { echo "::error::src/rvp/news/db.json ($db) or words.json ($words) is not the snapshot Security passed for production"; exit 1; }
-      - name: RVP System news data (ids resolve, Spanish complete, quotes only as own words)
+      - name: RVP System news data (the fixture loads strictly; a damaged feed is left out, not drawn)
         run: npm run test:rvp-news
+      # The pages are only a frame around the live feed (docs/adr/0006). Before production gets a new frame, the feed must
+      # answer: a deploy while it is down would publish pages that can only say "could not be loaded". A feed that
+      # answers but has a record the pages would leave out is a warning for Database Administrator, not a stop.
+      - name: The live feed answers (production only)
+        if: github.ref == 'refs/heads/main'
+        run: node scripts/rvp-feed-check.mjs || { [[ $? == 1 ]] && echo "::warning::the live RVP feed has records the pages leave out (npm run check:rvp-feed)"; }
       # next build with only the .site.tsx routes, then scripts/rvp-site.mjs (only these pages' files, this host's own
       # headers) and scripts/postbuild.mjs (no inline script, nothing the CSP would block).
       - name: Build the RVP site

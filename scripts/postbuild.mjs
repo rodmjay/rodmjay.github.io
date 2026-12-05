@@ -12,6 +12,7 @@
 //   javascript: URL; and on a CSP that allows inline or eval scripts.
 // All of this covers the Next output only: out/should/ (scripts/should.mjs, after this) is Product Manager's page,
 // copied as is under its own route and CSP, so every step here skips it.
+import { RVP_FEED } from "../src/lib/rvp-feed.mjs";
 import { readdirSync, readFileSync, rmSync, existsSync, statSync, writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
@@ -53,7 +54,11 @@ const RVP_SITE = process.env.RVP_SITE === "1";
 if (process.env.RVP_NEWS_ON !== "1" && !RVP_SITE) rmSync(join(OUT, "rvpn.css"), { force: true });
 if (process.env.RVP_NEWS_ON === "1" && !RVP_SITE) {
   const file = join(OUT, "staticwebapp.config.json"), cfg = JSON.parse(readFileSync(file, "utf8"));
-  const serve = (route) => ({ route, headers: { "X-Robots-Tag": "noindex" } });
+  // The news pages read their data in the browser from one address (docs/adr/0006). Only their own routes may call it:
+  // the rest of the site keeps its policy.
+  const csp = cfg.globalHeaders["Content-Security-Policy"].replace("connect-src 'self'", `connect-src 'self' ${RVP_FEED}`);
+  if (!csp.includes(RVP_FEED)) bad.push("staticwebapp.config.json: the CSP has no connect-src 'self' to add the RVP feed to");
+  const serve = (route) => ({ route, headers: { "X-Robots-Tag": "noindex", "Content-Security-Policy": csp } });
   for (const base of ["/rvp/", "/es/rvp/"]) {
     const home = cfg.routes.findIndex((r) => r.route === base && r.redirect);
     if (home < 0 || !cfg.routes.some((r) => r.route === `${base}*`)) bad.push(`staticwebapp.config.json: the ${base} redirects aren't where the news pages expect them`);

@@ -5,7 +5,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { systemUrl, type Lang } from "./data";
-import { words } from "./Layout";
+import { words } from "./words";
 import { tabOrder, type Drawing, type Line, type Node } from "./weblayout";
 
 // 24px icons, one per kind of system; "other" has none.

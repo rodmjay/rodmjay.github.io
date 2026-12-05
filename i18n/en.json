@@ -863,7 +863,10 @@
       "announces": "Announced {what}",
       "appoints": "Appointed {what}",
       "funds": "Funded {what}",
-      "votes": "Voted on {what}"
+      "votes": "Voted on {what}",
+      "endorses": "Endorsed {what}",
+      "publishes": "Published: {what}",
+      "votedAgainst": "Voted {what}"
     },
     "ownWords": "In their own words",
     "stories": "Stories and sources",
@@ -872,6 +875,9 @@
       "columnist": "a columnist's view",
       "other": "another party's description"
     },
-    "systemDescription": "What the news records about {name}: what it has, what it picks when it must choose, and how it acts."
+    "systemDescription": "What the news records about {name}: what it has, what it picks when it must choose, and how it acts.",
+    "loading": "Loading…",
+    "loadError": "The news could not be loaded.",
+    "retry": "Try again"
   }
 }

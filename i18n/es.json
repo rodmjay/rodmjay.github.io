@@ -863,7 +863,10 @@
       "announces": "Anunció {what}",
       "appoints": "Nombró a {what}",
       "funds": "Financió {what}",
-      "votes": "Votó sobre {what}"
+      "votes": "Votó sobre {what}",
+      "endorses": "Respaldó a {what}",
+      "publishes": "Publicó: {what}",
+      "votedAgainst": "Votó {what}"
     },
     "ownWords": "En sus propias palabras",
     "stories": "Noticias y fuentes",
@@ -872,6 +875,9 @@
       "columnist": "la opinión de un columnista",
       "other": "una descripción de terceros"
     },
-    "systemDescription": "Lo que las noticias registran sobre {name}: con qué cuenta, qué elige cuando tiene que escoger y cómo actúa."
+    "systemDescription": "Lo que las noticias registran sobre {name}: con qué cuenta, qué elige cuando tiene que escoger y cómo actúa.",
+    "loading": "Cargando…",
+    "loadError": "No se pudieron cargar las noticias.",
+    "retry": "Intentar de nuevo"
   }
 }
