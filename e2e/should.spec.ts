@@ -97,7 +97,11 @@ test("csp: the rest of the site keeps its policy", async ({ request }) => {
   const copied = /^\/(should|altura|agentic-squared|agency-squared|moodboard)(\/|$)/;
   // The account pages' no-store rules leave out/ with the pages where accounts are off (scripts/postbuild.mjs).
   const account = /^\/(es\/)?(signin|dashboard)\/\*$/, accounts = existsSync("out/signin/index.html") || !existsSync("out/staticwebapp.config.json");
-  expect(OUT.routes.filter((r: { route: string }) => !copied.test(r.route))).toEqual(SITE.routes.filter((r: { route: string }) => accounts || !account.test(r.route)));
+  // Where RVP System's news pages are built, their home replaces the /rvp/ and /es/rvp/ redirects and their paths are
+  // named ahead of the wildcard (scripts/postbuild.mjs; e2e/rvp-news.spec.ts checks they serve and the rest still redirect).
+  const news = /^\/(es\/)?rvp\/(index\.txt|systems\/\*)?$/, newsBuilt = existsSync("out/rvp/systems/index.html");
+  const rest = (r: { route: string }) => !(newsBuilt && news.test(r.route));
+  expect(OUT.routes.filter((r: { route: string }) => !copied.test(r.route) && rest(r))).toEqual(SITE.routes.filter((r: { route: string }) => (accounts || !account.test(r.route)) && rest(r)));
   for (const path of ["/", "/blog/", "/recipes/", "/no-such-page/", "/shouldnt/"])
     expect((await request.get(path)).headers()["content-security-policy"], path).toBe(SITE_CSP);
 });

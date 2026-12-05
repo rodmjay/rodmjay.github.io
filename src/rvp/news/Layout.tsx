@@ -1,0 +1,55 @@
+// RVP System's own shell (design/specs/rvp-news.md; Rod 11/27: a product gets its own chrome): a root layout of its own
+// per language (app/(rvpn), app/(rvpn-es)), so the personal site's header, nav and footer never render here. Shared
+// with the site: the design system (brand `rod` for now), the fonts and the head script. Built only where RVP_NEWS_ON=1.
+import type { ReactNode } from "react";
+import type { Metadata } from "next";
+import { HTML_LANG, SITE, asset, dict } from "@/lib/site.mjs";
+import { LANG_SRC } from "@/lib/langscript.mjs";
+import { BASE as TEST } from "@/rvp/data";
+import { Header } from "./Header";
+import { BASE, RVP_SITE, type Lang } from "./data";
+
+// On its own host the pages name that host; the test and the privacy page stay on rodmjay.com.
+const ORIGIN = RVP_SITE ? "https://rvp.squared.pro" : SITE, HOME = RVP_SITE ? SITE : "";
+
+const FONTS = ["/ds/fonts/inter/inter-latin-wght-normal.woff2", "/ds/fonts/space-grotesk/space-grotesk-latin-wght-normal.woff2"];
+export const words = (lang: Lang) => dict(lang).rvpNews;
+
+/** A page's <head>: "{Page} · RVP System". Every page is noindex until the reviews pass and Rod says yes. */
+export function newsMeta(m: { lang: Lang; title: string; description: string; path: string; alt: string }): Metadata {
+  const name = words(m.lang).name, title = `${m.title} · ${name}`, other = m.lang === "en" ? "es" : "en";
+  return {
+    metadataBase: new URL(ORIGIN),
+    title: { absolute: title },
+    description: m.description,
+    robots: { index: false },
+    alternates: { canonical: `${ORIGIN}${m.path}`, languages: { [HTML_LANG[m.lang]]: `${ORIGIN}${m.path}`, [HTML_LANG[other]]: `${ORIGIN}${m.alt}`, "x-default": `${ORIGIN}${m.lang === "en" ? m.path : m.alt}` } },
+    openGraph: { siteName: name, title, description: m.description, type: "website", url: `${ORIGIN}${m.path}`, locale: m.lang === "en" ? "en_US" : "es_419" },
+  };
+}
+
+export function NewsLayout({ lang, children }: { lang: Lang; children: ReactNode }) {
+  const d = dict(lang), w = words(lang);
+  return (
+    <html lang={HTML_LANG[lang]} translate="no" className="notranslate" data-brand="rod">
+      <head>
+        <script src={LANG_SRC} />
+        <meta name="google" content="notranslate" />
+        {FONTS.map((f) => <link key={f} rel="preload" href={f} as="font" type="font/woff2" crossOrigin="anonymous" />)}
+        <link rel="stylesheet" href="/ds/fonts.css" />
+        <link rel="stylesheet" href={asset("ds/design-system.css")} />
+        <link rel="stylesheet" href={asset("rvpn.css")} />
+      </head>
+      <body className="ds rvpn">
+        <a className="rvpn-skip" href="#main">{d.nav.skip}</a>
+        <Header lang={lang} base={BASE} test={RVP_SITE || process.env.RVP_ON === "1" ? `${HOME}${TEST[lang]}` : null}
+          w={{ name: w.name, home: w.home, label: w.label, news: w.news, systems: w.systems, test: w.test, language: d.nav.language }} />
+        {children}
+        <footer className="rvpn-foot">
+          <p className="ds-title-small">{w.name}</p>
+          <p className="ds-body-medium"><a href={`${HOME}${lang === "en" ? "/privacy/" : "/privacy/es/"}`}>{w.privacy}</a></p>
+        </footer>
+      </body>
+    </html>
+  );
+}

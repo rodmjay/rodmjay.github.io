@@ -12,6 +12,8 @@ const PAGES = {
 // Discover SLC is built only where DISCOVER_ON=1 (staging, checks, and production once DISCOVER_LIVE=1): test it where it
 // exists, so a build with it off doesn't test the 404 page under its URL.
 if (existsSync("out/slc/index.html")) { PAGES.en.push("/slc/", "/slc/?when=weekend", "/slc/events/"); PAGES.es.push("/es/slc/", "/es/slc/events/"); }
+// RVP System's news pages the same way (RVP_NEWS_ON): the home, the index, the full profile and a thin one.
+if (existsSync("out/rvp/systems/index.html")) for (const [l, b] of [["en", "/rvp/"], ["es", "/es/rvp/"]] as const) PAGES[l].push(b, `${b}systems/`, `${b}systems/gavin-newsom/`, `${b}systems/valero-energy/`, `${b}systems/democratic-party/`);
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 
 for (const lang of ["en", "es"] as const) {

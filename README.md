@@ -54,6 +54,27 @@ npm run test:e2e     # Playwright: axe (WCAG 2.1 AA) at 1280 and 375 in EN and E
   same rules and rendering. Unset, the markdown above is the source. Publishing in the CMS runs this workflow on main.
   `tests/cms-parity.mjs` proves both sources give the same site (see the ADR). Sveltia retired 11/24.
 
+## RVP System news (staging only)
+
+- `/rvp/` (news home), `/rvp/systems/` and `/rvp/systems/<slug>/`, and the same under `/es/rvp/`: the stories the RPV
+  classifier has read and a page for each system in them (a person, organization, party or place). Its own shell
+  (`src/rvp/news/Layout.tsx`, `public/rvpn.css`); Designer's spec is design/specs/rvp-news.md in the personal workspace.
+- Built only where `RVP_NEWS_ON=1` (the `.news.tsx` files; staging and pull-request checks). The pages profile named
+  people from the news, so production waits for Compliance, Security and Rod's yes, then the repo variable
+  `RVP_NEWS_LIVE=1`. Where they're built, `scripts/postbuild.mjs` turns the `/rvp/` and `/es/rvp/` redirects into the
+  news home; every other old `/rvp/…` address still goes to the personality test.
+- Data: `src/rvp/news/db.json` is a hand export of the classifier database (query: rpv/export/site-snapshot.sql in the
+  personal workspace), English as stored. `words.json` holds our own headline for each story, display names and all the
+  Spanish. A story is a reference (headline, outlet, date, link), never the article's text; a quote is shown only as
+  the speaker's own words, in its original language. The build fails on a missing translation or a dangling id
+  (`npm run test:rvp-news`).
+- The web of systems ("Connections" on the news home and on each system page): build-time inline SVG, no script
+  (`src/rvp/news/weblayout.ts` places the nodes, `Web.tsx` draws them). A line is a recorded relation (backed, opposed,
+  criticized, funded) or a membership with a source; appearing in the same story is listed in words only. Every node
+  is a Next `<Link>`, so a click walks the web page to page. The layout checks itself (no node over another, no line
+  under a node, no line shorter than 24px) and fails the build if a drawing breaks that; take that to Designer.
+- Never on these pages: scores, confidence numbers, the word "hypocrisy", photos or logos.
+
 ## Recipes
 
 - Read at build time only from the `public-recipes` Edge Function (`RECIPES_API`, GET, `?lang=en|es`). Until it returns

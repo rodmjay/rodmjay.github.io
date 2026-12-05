@@ -1,0 +1,103 @@
+/* RVP System's own stylesheet (design/specs/rvp-news.md). Linked only by its own root layout (src/rvp/news/Layout.tsx);
+   the personal site's site.css never loads here. Layout only: every color, size and font is a design-system token. */
+[data-brand="rod"] body.rvpn { --gutter: 16px; margin: 0; background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); }
+@media (min-width: 600px) { [data-brand="rod"] body.rvpn { --gutter: 24px; } }
+.rvpn-skip { position: absolute; left: -9999px; }
+.rvpn-skip:focus { left: var(--space-4); top: var(--space-4); z-index: 10; }
+
+/* Header: wordmark, the three links, the language menu. Below 600px the links take a second row; no Menu button. */
+.rvpn-bar { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-6); min-height: 64px; padding: 0 var(--gutter);
+  border-bottom: 1px solid var(--md-sys-color-outline-variant); background: var(--md-sys-color-surface); }
+.rvpn-lang { order: 2; }
+.rvpn-brand { display: inline-flex; align-items: center; min-height: 48px; margin-right: auto; text-decoration: none; color: var(--md-sys-color-on-surface);
+  font: 700 var(--md-sys-typescale-title-large-size)/1 var(--md-ref-typeface-brand, var(--md-ref-typeface-plain)); }
+.rvpn-links { display: flex; flex-wrap: wrap; order: 3; flex-basis: 100%; margin-inline: calc(-1 * var(--space-3)); }
+.rvpn-links a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 var(--space-3); text-decoration: none; white-space: nowrap;
+  color: var(--md-sys-color-on-surface-variant); font-weight: 500; border-bottom: 3px solid transparent; }
+.rvpn-links a:hover { color: var(--md-sys-color-on-surface); }
+.rvpn-links a[aria-current="page"] { color: var(--md-sys-color-on-surface); border-bottom-color: var(--md-sys-color-primary); }
+@media (min-width: 600px) { .rvpn-links { order: 1; flex-basis: auto; margin-inline: 0; gap: var(--space-2); } }
+
+/* One column: 720px, system pages 960px. */
+.rvpn-page { --container: 45rem; padding-block: var(--space-8) 0; }
+.rvpn-page.wide { --container: 60rem; }
+.rvpn-page > section { margin-top: var(--space-6); }
+.rvpn-page :is(h1, h2, h3, p, dl, dd, figure, blockquote) { margin: 0; }
+.rvpn-page a { color: var(--md-sys-color-primary); text-underline-offset: 3px; }
+/* A filled button in the page (the 404) keeps its own label color, not the link color. */
+.rvpn-page a.ds-btn:not(.tonal) { color: var(--md-sys-color-on-primary); }
+.rvpn-page a.ds-btn { min-height: 48px; }
+.rvpn-page .ds-list-item.interactive { color: inherit; }
+.rvpn-sub { margin-top: var(--space-1); }
+.rvpn-ext { width: 1em; height: 1em; margin-left: 0.25em; vertical-align: -0.125em; fill: currentColor; }
+/* Targets (Designer 12/3): a link on its own line is 48px tall. A link inside a line of text is exempt from 48: it gets
+   only as much padding as fits between the lines, so its target never covers the visible text of the link above or
+   below it. Lines that hold several name links are spaced 2rem apart to make that room. */
+.rvpn-back { display: inline-flex; align-items: center; min-height: 48px; }
+.rvpn-page .headline a { padding-block: 0.75rem; }
+/* .ds-list-item .supporting sets its own line-height, so the relation line needs the longer selector to win. */
+.rvpn-page .ds-list-item .rvpn-rel, .rvpn-roles dd { line-height: 2rem; }
+.rvpn-rel a, .rvpn-roles a { padding-block: 0.4375rem; }
+.rvpn-src { padding-block: 0.5rem; }
+.rvpn-nw { white-space: nowrap; }
+.rvpn-story { padding: var(--space-4); }
+.rvpn-story h2 a { color: inherit; }
+.rvpn-roles { display: grid; gap: var(--space-1); }
+.rvpn-roles dt { color: var(--md-sys-color-on-surface-variant); }
+@media (min-width: 600px) { .rvpn-roles > div { display: grid; grid-template-columns: 10rem 1fr; align-items: baseline; gap: var(--space-4); } }
+.rvpn-plain { margin: 0; padding-left: 1.25rem; display: grid; gap: var(--space-2); }
+.rvpn-sides { display: grid; gap: var(--space-4); align-items: start; }
+.rvpn-sides > .ds-card { padding: 0; }
+@media (min-width: 840px) { .rvpn-sides { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); } }
+.rvpn-side { display: flex; align-items: center; gap: var(--space-2); margin: 0; padding: var(--space-4) var(--space-4) 0; }
+.rvpn-side .ds-icon { fill: currentColor; }
+.rvpn-timeline { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); }
+.rvpn-quote { margin: 0; display: grid; gap: var(--space-1); padding-left: var(--space-4); border-left: 3px solid var(--md-sys-color-outline-variant); }
+
+/* The web of systems (design/specs/rvp-news.md "Connections, the web"; src/rvp/news/Web.tsx). The drawings are laid out
+   at build time; here are only their tokens. A phone drawing and wider ones are swapped, never one drawing shrunk, so
+   a name never renders under 12px: a drawing is shown at most at its own size. */
+.rvpn-webcard { padding: var(--space-2); }
+@media (min-width: 840px) { .rvpn-webcard { padding: var(--space-4); } }
+.rvpn-web svg { display: block; max-width: 100%; height: auto; margin-inline: auto; }
+.rvpn-web:is(.mid, .whole), .rvpn-from-840 { display: none; }
+@media (min-width: 600px) { .rvpn-web.phone { display: none; } .rvpn-web.mid { display: block; } }
+@media (min-width: 840px) {
+  .rvpn-home-web :is(.rvpn-web.mid, .rvpn-to-840) { display: none; }
+  .rvpn-web.whole, .rvpn-from-840 { display: block; }
+  /* The whole web's card is wider than the 720px story column and centered over it. */
+  .rvpn-home-web .rvpn-webcard { --web: min(60rem, 100vw - 2 * var(--gutter)); width: var(--web); margin-inline: calc((100% - var(--web)) / 2); }
+}
+.rvpn-node rect { fill: var(--md-sys-color-surface-container-high); stroke: var(--md-sys-color-outline); stroke-width: 1; }
+.rvpn-node text { fill: var(--md-sys-color-on-surface); font: 500 14px/18px var(--md-ref-typeface-plain); text-anchor: middle; }
+.rvpn-sp { font-size: 0; }
+.rvpn-node svg, .rvpn-arrow, .rvpn-kind { fill: var(--md-sys-color-on-surface-variant); }
+.rvpn-node.mid rect { fill: var(--md-sys-color-primary-container); }
+.rvpn-node.mid :is(text, svg) { fill: var(--md-sys-color-on-primary-container); }
+a.rvpn-node { outline: none; }
+a.rvpn-node:hover rect { fill: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, var(--md-sys-color-surface-container-high)); }
+a.rvpn-node:focus-visible rect { stroke: var(--md-sys-color-primary); stroke-width: 2; }
+/* Told apart by pattern, not color: backed solid, opposed dashed, criticized dotted, funded dash-dot, member a double line. */
+.rvpn-tie { stroke: var(--md-sys-color-on-surface-variant); stroke-width: 2; fill: none; }
+.rvpn-tie.opposed { stroke-dasharray: 8 5; }
+.rvpn-tie.criticizes { stroke-dasharray: 2 5; stroke-linecap: round; }
+.rvpn-tie.funds { stroke-dasharray: 12 4 2 4; }
+.rvpn-tie.member { stroke-width: 1; }
+.rvpn-key { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin: var(--space-4) 0 0; padding: 0; list-style: none; color: var(--md-sys-color-on-surface-variant); }
+.rvpn-key li { display: inline-flex; align-items: center; gap: var(--space-2); }
+.rvpn-web > p { margin-top: var(--space-2); }
+.rvpn-more { display: inline-flex; align-items: center; min-height: 48px; }
+.rvpn-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.rvpn-foot { max-width: 60rem; margin: var(--space-16) auto 0; padding: var(--space-8) var(--gutter); border-top: 1px solid var(--md-sys-color-outline-variant); }
+.rvpn-foot p { margin: 0 0 var(--space-2); }
+.rvpn-foot a { display: inline-flex; align-items: center; min-height: 48px; color: var(--md-sys-color-primary); }
+/* Who belongs where (the systems index) and the link to it under the home web. */
+.rvpn-belong { display: grid; gap: var(--space-4); align-items: start; }
+@media (min-width: 840px) { .rvpn-belong { grid-template-columns: 1fr 1fr; } }
+.rvpn-belong h3 a, .rvpn-see { display: inline-flex; align-items: center; min-height: 48px; }
+.rvpn-belong :is(dd, p) a { white-space: nowrap; }
+/* In a card the party label sits above its members at every width, and as a row of its own it is a 48px link (Designer 12/4). */
+.rvpn-belong .rvpn-roles > div { display: block; }
+.rvpn-belong dt { display: flex; align-items: center; min-height: 48px; }
+.rvpn-belong dt a { display: inline-flex; align-items: center; min-height: 48px; padding-block: 0; }
+.rvpn-belong p.rvpn-rel { line-height: 2rem; }
