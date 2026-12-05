@@ -863,6 +863,7 @@
       "authors": "Authored {what}",
       "criticizes": "Criticized {what}",
       "announces": "Announced {what}",
+      "appoints": "Appointed {what}",
       "funds": "Funded {what}",
       "votes": "Voted on {what}"
     },

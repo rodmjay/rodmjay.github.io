@@ -863,6 +863,7 @@
       "authors": "Presentó {what}",
       "criticizes": "Criticó a {what}",
       "announces": "Anunció {what}",
+      "appoints": "Nombró a {what}",
       "funds": "Financió {what}",
       "votes": "Votó sobre {what}"
     },

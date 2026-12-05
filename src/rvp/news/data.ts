@@ -126,7 +126,10 @@ export const onlySource = (s: System) => ![...claimById.values()].some((c) => c.
 export const groupOf = (s: System) => (onlySource(s) ? "source" : s.kind === "state" || s.kind === "country" ? "place" : ["person", "party", "organization", "group"].includes(s.kind) ? s.kind : "other");
 
 // Backed, opposed, criticized, funded: the links, plus an action aimed at another system that no link already records.
-const RELATIONS: Link[] = [...LINKS, ...EVENTS.filter((e) => e.target && !LINKS.some((l) => l.from === e.actor && l.to === e.target && l.claim === e.claim))
+// Only the actions the web has a line pattern and a sentence for (design/specs/rvp-news.md): any other action aimed at a
+// system (an appointment) reads in the actor's timeline and is not a tie until the Designer gives it a pattern.
+const TIE_ACTIONS = ["criticizes", "funds"];
+const RELATIONS: Link[] = [...LINKS, ...EVENTS.filter((e) => e.target && TIE_ACTIONS.includes(e.type) && !LINKS.some((l) => l.from === e.actor && l.to === e.target && l.claim === e.claim))
   .map((e) => ({ from: e.actor, to: e.target as System, type: e.type, on: e.on as string | null, claim: e.claim, end: null }))];
 const RECORDED: Tie[] = [...RELATIONS.map((l) => ({ from: l.from, to: l.to, type: l.type, story: l.claim.story, end: l.end })), ...MEMBERS.map((m) => ({ from: m.member, to: m.parent, type: m.kind, story: m.story, end: m.end }))];
 const once = (ties: Tie[]) => ties.filter((t, i, all) => all.findIndex((x) => x.from === t.from && x.to === t.to && x.type === t.type) === i);

@@ -143,3 +143,13 @@ test("former ties: a tie that ends after the build day is still current; one tha
     assert.deepEqual(then.FORMER.filter((x) => x.from === then.systemBySlug("tucker-carlson")).map((x) => x.end), ["2023-04-24"], day);
   }
 });
+
+test("every tie and every action has its words in both languages, so none prints as a bare pair of names", async () => {
+  const dict = async (l: string) => (await import(`../i18n/${l}.json`, { with: { type: "json" } })).default.rvpNews;
+  const types = new Set([...TIES, ...FORMER].map((x) => x.type)), actions = new Set(SYSTEMS.flatMap((s) => profile(s).timeline.map((e) => e.type)));
+  for (const l of ["en", "es"]) {
+    const w = await dict(l);
+    for (const t of types) for (const k of ["link", "linkPlural", "linkWas"]) assert.ok(w[k][t], `${l} ${k}.${t}`);
+    for (const a of actions) assert.ok(w.action[a], `${l} action.${a}`);
+  }
+});
