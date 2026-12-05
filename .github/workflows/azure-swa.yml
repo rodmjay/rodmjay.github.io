@@ -52,9 +52,6 @@ env:
   # RVP System's news pages (src/rvp/news; /rvp/ and /es/rvp/): staging and pull-request checks only. They profile named
   # people from the news, so production needs Compliance, Security, Rod's yes and the repo variable RVP_NEWS_LIVE=1.
   RVP_NEWS_ON: ${{ (vars.RVP_NEWS_LIVE == '1' || github.ref != 'refs/heads/main') && '1' || '' }}
-  # The next batch of RVP news data (src/rvp/news/db.next.json) is read on staging and in checks only. main always
-  # builds db.json, so merging a batch to main publishes nothing until it is copied over db.json on its own yes.
-  RVP_NEWS_STAGED: ${{ github.ref != 'refs/heads/main' && '1' || '' }}
   # Accounts on the personality test (ADR 0004, src/account: /signin/, /dashboard/, the save card, the header's Sign in):
   # staging and pull-request checks; production only once the reviews pass, Rod says yes and ACCOUNTS_LIVE=1 is set.
   # The browser code reads NEXT_PUBLIC_ACCOUNTS_ON (inlined at build); off, none of it ships.

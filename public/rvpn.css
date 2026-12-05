@@ -26,7 +26,7 @@
 .rvpn-page a { color: var(--md-sys-color-primary); text-underline-offset: 3px; }
 /* A filled button in the page (the 404) keeps its own label color, not the link color. */
 .rvpn-page a.ds-btn:not(.tonal) { color: var(--md-sys-color-on-primary); }
-.rvpn-page a.ds-btn { min-height: 48px; }
+.rvpn-page .ds-btn { min-height: 48px; }
 .rvpn-page .ds-list-item.interactive { color: inherit; }
 .rvpn-sub { margin-top: var(--space-1); }
 .rvpn-ext { width: 1em; height: 1em; margin-left: 0.25em; vertical-align: -0.125em; fill: currentColor; }

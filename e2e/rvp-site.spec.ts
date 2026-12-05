@@ -1,15 +1,18 @@
 import { existsSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { fixture, go, serveFeed } from "./rvp-feed";
 
 // The RVP site build (npm run build:rvp-site; docs/adr/0005): the news pages alone at the root of rvp.squared.pro.
 // Skipped against the personal site's build, whose own specs are skipped here in turn by what they look for.
 test.skip(!existsSync("out/systems/index.html") || existsSync("out/blog"), "not the RVP site build (RVP_SITE off)");
+test.beforeEach(({ page }) => serveFeed(page));
 
 test("rvp site: the news is the home, pages name this host, and nothing points back into the personal site's paths", async ({ page }) => {
-  const res = await page.goto("/");
+  const res = await go(page, "/");
   expect(res?.headers()["x-robots-tag"]).toBe("noindex");
-  expect(res?.headers()["content-security-policy"]).toMatch(/script-src 'self';.*connect-src 'self';/);
+  // The one other address these pages may call is the feed they read their data from.
+  expect(res?.headers()["content-security-policy"]).toMatch(/script-src 'self';.*connect-src 'self' https:\/\/[a-z0-9]+\.supabase\.co\/functions\/v1\/rvp-feed;/);
   await expect(page.locator("h1")).toHaveText("News");
   await expect(page.locator(".rvpn-story")).toHaveCount(43);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://rvp.squared.pro/");
@@ -18,7 +21,7 @@ test("rvp site: the news is the home, pages name this host, and nothing points b
   await page.locator(".rvpn-links a", { hasText: "Systems" }).click();
   await expect(page).toHaveURL(/\/systems\/$/);
   await page.locator(".ds-list-item", { hasText: "Gavin Newsom" }).click();
-  await expect(page).toHaveURL(/\/systems\/gavin-newsom\/$/);
+  await expect(page).toHaveURL(/\/systems\/\?s=gavin-newsom$/);
   await expect(page.locator("h1")).toHaveText("Gavin Newsom");
   expect(await page.evaluate(() => (window as unknown as { __same?: boolean }).__same === true)).toBe(true);
   // The test and the privacy page live on rodmjay.com; every other link stays on this host and off /rvp/.
@@ -29,12 +32,12 @@ test("rvp site: the news is the home, pages name this host, and nothing points b
 });
 
 test("rvp site: Spanish keeps the same page, and a missing page is a 404 in the product's look", async ({ page }) => {
-  await page.goto("/systems/gavin-newsom/");
+  await go(page, "/systems/?s=gavin-newsom");
   await page.locator(".rvpn-bar select").selectOption("es");
-  await expect(page).toHaveURL(/\/es\/systems\/gavin-newsom\/$/);
+  await expect(page).toHaveURL(/\/es\/systems\/\?s=gavin-newsom$/);
   await expect(page.locator("html")).toHaveAttribute("lang", "es-419");
   await expect(page.locator(".rvpn-foot a")).toHaveAttribute("href", "https://rodmjay.com/privacy/es/");
-  const res = await page.goto("/rvp/");
+  const res = await go(page, "/rvp/");
   expect(res?.status()).toBe(404);
   await expect(page.locator("h1").first()).toHaveText("Page not found");
   await expect(page.locator('a[href="/"]')).toBeVisible();
@@ -44,9 +47,52 @@ test("rvp site: Spanish keeps the same page, and a missing page is a 404 in the 
 });
 
 test("rvp site: no accessibility violations on the home, the index, a profile and Spanish", async ({ page }) => {
-  for (const path of ["/", "/systems/", "/systems/gavin-newsom/", "/es/"]) {
-    await page.goto(path);
+  for (const path of ["/", "/systems/", "/systems/?s=gavin-newsom", "/es/"]) {
+    await go(page, path);
     const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
     expect(violations.map((v) => `${path} ${v.id}: ${v.nodes.length}`)).toEqual([]);
   }
+});
+
+// docs/adr/0006: the pages are only a frame; what they show is the feed. So a system added to the database has its page
+// with no new build, an address from before forwards to it, and a feed that can't be reached says so and can be retried.
+test("rvp site: a system that is only in the feed has its page; an old address forwards; a failed feed can be retried", async ({ page }) => {
+  const feed = fixture(), source = feed.db.sources[0];
+  feed.db.systems.push({ id: "new00001", name: "Jane Example", kind: "person", qid: null });
+  source.roles.push({ s: "new00001", r: "context" });
+  await page.unrouteAll();
+  await serveFeed(page, feed);
+  await go(page, "/systems/?s=jane-example");
+  await expect(page.locator("h1")).toHaveText("Jane Example");
+  await expect(page).toHaveTitle("Jane Example · RVP System");
+  await page.locator(".rvpn-back").click();
+  await expect(page.locator(".ds-list-item", { hasText: "Jane Example" })).toBeVisible();
+  await expect(page).toHaveTitle("Systems · RVP System");
+  // A name that isn't in the feed: the 404's words, in the page's frame.
+  await go(page, "/es/systems/?s=nadie");
+  await expect(page.locator("h1")).toHaveText("Página no encontrada");
+  // Before 12/5 each system had its own built page at /systems/<name>/.
+  // It forwards in the same language and keeps its #anchor.
+  await page.goto("/es/systems/tucker-carlson/#stories");
+  await expect(page).toHaveURL(/\/es\/systems\/\?s=tucker-carlson#stories$/);
+  await expect(page.locator("h1")).toHaveText("Tucker Carlson");
+  // Moving from one system to another starts at the top.
+  await page.locator("#connections").scrollIntoViewIfNeeded();
+  await page.locator("main").getByRole("link", { name: "Fox News" }).first().click();
+  await expect(page.locator("h1")).toHaveText("Fox News");
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  // The feed is down, then back.
+  await page.unrouteAll();
+  await serveFeed(page, 503);
+  await go(page, "/es/");
+  // The fixed text stays (design/specs/rvp-news.md "Live data states"); the sentence is announced.
+  await expect(page.locator("h1")).toHaveText("Noticias");
+  await expect(page.locator(".rvpn-see").first()).toBeVisible();
+  await expect(page.locator("main [role=alert]")).toHaveText("No se pudieron cargar las noticias.");
+  const retry = page.getByRole("button", { name: "Intentar de nuevo" });
+  expect((await retry.boundingBox())!.height).toBeGreaterThanOrEqual(48);
+  await page.unrouteAll();
+  await serveFeed(page);
+  await retry.click();
+  await expect(page.locator(".rvpn-story")).toHaveCount(43);
 });

@@ -863,7 +863,9 @@
       "announces": "Announced {what}",
       "appoints": "Appointed {what}",
       "funds": "Funded {what}",
-      "votes": "Voted on {what}"
+      "votes": "Voted on {what}",
+      "endorses": "Endorsed {what}",
+      "publishes": "Published {what}"
     },
     "ownWords": "In their own words",
     "stories": "Stories and sources",

@@ -50,14 +50,15 @@ const ROLES = ["principal", "stakeholder", "commentator", "context"] as const;
 /** Up to two things a story showed: what its principal did or said first, then the rest, as recorded. */
 const showed = (t: Story) => { const lead = t.roles.find((r) => r.role === "principal")?.system; return [...t.claims.filter((c) => c.system === lead), ...t.claims.filter((c) => c.system !== lead)].slice(0, 2); };
 
-function NewsHome({ lang }: { lang: Lang }) {
+/** The news home. Its fixed text is the same while the feed is on its way (`children` then stand where the stories go). */
+function NewsHome({ lang, busy, children }: { lang: Lang; busy?: boolean; children?: ReactNode }) {
   const w = words(lang);
   return (
-    <main id="main" className="ds-container ds-stack rvpn-page">
+    <main id="main" className="ds-container ds-stack rvpn-page" aria-busy={busy || undefined}>
       <h1 className="ds-headline-large">{w.news}</h1>
       <p className="ds-body-large ds-variant">{w.newsLede}</p>
       <HomeConnections lang={lang} />
-      {STORIES.map((t) => (
+      {children ?? STORIES.map((t) => (
         <article key={t.id} className="ds-card outlined ds-stack rvpn-story">
           <p className="ds-caption">{t.outlet.name[lang]} · <When lang={lang} on={t.date} /></p>
           <h2 className="ds-title-large"><a href={t.url}><Out text={t.title[lang]} /></a></h2>
@@ -293,34 +294,42 @@ function SystemPage({ lang, s }: { lang: Lang; s: System }) {
 }
 
 const TITLE = { home: "news", systems: "systems" } as const;
-/** While the feed is on its way: the frame the built page also carries, so nothing jumps when the data arrives. */
-function Wait({ lang, page }: { lang: Lang; page: "home" | "systems" }) {
+type Where = { lang: Lang; page: "home" | "systems" };
+/**
+ * A page before its data (design/specs/rvp-news.md "Live data states"): the header, the back link and all fixed text stay,
+ * so nothing jumps when the data arrives. `slug` is the system the address names, null for the index, and undefined in
+ * the built page, which can't know.
+ */
+function Frame({ lang, page, slug, busy, children }: Where & { slug?: string | null; busy?: boolean; children: ReactNode }) {
   const w = words(lang);
+  if (page === "home") return <NewsHome lang={lang} busy={busy}>{children}</NewsHome>;
   return (
-    <main id="main" className="ds-container ds-stack rvpn-page" aria-busy="true">
-      {page === "home" && <h1 className="ds-headline-large">{w.news}</h1>}
-      <p className="ds-body-medium ds-variant" role="status">{w.loading}</p>
+    <main id="main" className={`ds-container ds-stack rvpn-page${slug ? " wide" : ""}`} aria-busy={busy || undefined}>
+      {slug === null && <h1 className="ds-headline-large">{w.systems}</h1>}
+      {slug && <p><Link href={newsUrl(lang, "systems")} className="rvpn-back">{w.systems}</Link></p>}
+      {children}
     </main>
   );
 }
-function Live({ lang, page }: { lang: Lang; page: "home" | "systems" }) {
+const Wait = (p: Where & { slug?: string | null }) => <Frame {...p} busy><p className="ds-body-medium ds-variant" role="status">{words(p.lang).loading}</p></Frame>;
+function Live({ lang, page }: Where) {
   const w = words(lang), asked = useSearchParams().get("s"), slug = page === "systems" ? asked : null;
   const { state, retry } = useFeed(`${usePathname()}?${slug}`);
   const s = slug !== null && state === "ready" ? systemBySlug(slug) : null, missing = slug !== null && state === "ready" && !s;
-  // One built page serves every system, so its tab title is set here.
+  // One built page serves every system, so its tab title is set here: "Systems" until the name arrives.
   const title = `${s ? s.name[lang] : missing ? w.notFound.title : w[TITLE[page]]} · ${w.name}`;
   useEffect(() => { if (state === "ready") document.title = title; }, [state, title]);
-  if (state === "loading") return <Wait lang={lang} page={page} />;
+  if (state === "loading") return <Wait lang={lang} page={page} slug={slug} />;
   if (state === "error") return (
-    <main id="main" className="ds-container ds-stack rvpn-page">
-      <h1 className="ds-headline-large">{w[TITLE[page]]}</h1>
+    <Frame lang={lang} page={page} slug={slug}>
       <p className="ds-body-large" role="alert">{w.loadError}</p>
       <p><button type="button" className="ds-btn tonal" onClick={retry}>{w.retry}</button></p>
-    </main>
+    </Frame>
   );
   if (page === "home") return <NewsHome lang={lang} />;
   if (slug === null) return <SystemsIndex lang={lang} />;
   if (s) return <SystemPage lang={lang} s={s} />;
+  // A name the data doesn't have: "Page not found", and only once the data has loaded.
   return (
     <main id="main" className="ds-container ds-stack rvpn-page">
       <h1 className="ds-headline-medium">{w.notFound.title}</h1>

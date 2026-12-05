@@ -30,7 +30,7 @@ domains are used, and it serves the whole personal site, so the new host can't b
 
 ## Consequences
 
-- Two builds read one snapshot (src/rvp/news/db.json on `main`). What merges to `main` is what goes public: a batch
+- Superseded by 0006 (12/5, the pages read a live feed): two builds read one snapshot (src/rvp/news/db.json on `main`). What merges to `main` is what goes public: a batch
   that must stay on staging keeps its snapshot out of `main` until its own yes.
 - shortcut: a static second build of one repo. When RVP System moves to the shared SaaS kit with accounts (DECISIONS
   12/2), it becomes its own app at the same address and this build goes away; the URLs here are the ones to keep.
