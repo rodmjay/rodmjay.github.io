@@ -1,6 +1,8 @@
 // rodmjay.com: a static export (docs/adr/0002). `out/` is the whole site, served by Azure Static
 // Web Apps Free. No server: no API routes, no rewrites, no image optimizer.
 // Accounts are on only where both the build flag and the browser flag say so (the workflow sets them together).
+import { RVP_FEED } from "./src/lib/rvp-feed.mjs";
+
 const ACCOUNTS = process.env.ACCOUNTS_ON === "1" && process.env.NEXT_PUBLIC_ACCOUNTS_ON === "1";
 /** @type {import('next').NextConfig} */
 export default {
@@ -9,6 +11,8 @@ export default {
   images: { unoptimized: true },
   poweredByHeader: false,
   reactStrictMode: true,
+  // RVP System's pages run in the browser (docs/adr/0006): they need the feed's address and which host they are built for.
+  env: { NEXT_PUBLIC_RVP_FEED: RVP_FEED, RVP_SITE: process.env.RVP_SITE ?? "" },
   // One 404 for both languages, outside the two root layouts (app/global-not-found.tsx).
   experimental: { globalNotFound: true },
   // SITE_BUILD_ID pins Next's build id (it's random otherwise), so two builds of the same content are byte-identical:

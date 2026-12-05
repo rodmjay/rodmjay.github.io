@@ -1,11 +1,13 @@
+"use client";
 // RVP System's three pages (design/specs/rvp-news.md): the news home, the systems index and one page per system.
-// Server components, static. A section with nothing recorded is left out: no placeholders. Off these pages on purpose:
+// Rendered in the browser from the live feed (feed.ts, docs/adr/0006): the built page is only the frame. A section with nothing recorded is left out: no placeholders. Off these pages on purpose:
 // photos, article text, scores and confidence numbers, and any chart but the web of systems (Web.tsx).
-import type { ReactNode } from "react";
+import { Suspense, useEffect, type ReactNode } from "react";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { STORIES, SYSTEMS, belong, connections, former, groupOf, newsUrl, profile, systemBySlug, systemUrl, type Claim, type Lang, type Pair, type Story, type System, type Tie } from "./data";
-import { newsMeta, words } from "./Layout";
+import { useFeed } from "./feed";
+import { setWords, words, type NewsWords } from "./words";
 import { Web } from "./Web";
 import { star } from "./weblayout";
 
@@ -45,17 +47,10 @@ function weak(lang: Lang, c: Claim) {
 const GROUPS = ["person", "party", "organization", "group", "place", "other", "source"] as const;
 const ROLES = ["principal", "stakeholder", "commentator", "context"] as const;
 
-export const homeMeta = (lang: Lang) => newsMeta({ lang, title: words(lang).news, description: words(lang).newsLede, path: newsUrl(lang), alt: newsUrl(other(lang)) });
-export const indexMeta = (lang: Lang) => newsMeta({ lang, title: words(lang).systems, description: words(lang).systemsDescription, path: newsUrl(lang, "systems"), alt: newsUrl(other(lang), "systems") });
-export const systemMeta = (lang: Lang, slug: string) => {
-  const s = systemBySlug(slug);
-  return s ? newsMeta({ lang, title: s.name[lang], description: fill(words(lang).systemDescription, { name: s.name[lang] }), path: systemUrl(lang, s), alt: systemUrl(other(lang), s) }) : {};
-};
-
 /** Up to two things a story showed: what its principal did or said first, then the rest, as recorded. */
 const showed = (t: Story) => { const lead = t.roles.find((r) => r.role === "principal")?.system; return [...t.claims.filter((c) => c.system === lead), ...t.claims.filter((c) => c.system !== lead)].slice(0, 2); };
 
-export function NewsHome({ lang }: { lang: Lang }) {
+function NewsHome({ lang }: { lang: Lang }) {
   const w = words(lang);
   return (
     <main id="main" className="ds-container ds-stack rvpn-page">
@@ -154,7 +149,7 @@ function Belong({ lang }: { lang: Lang }) {
   );
 }
 
-export function SystemsIndex({ lang }: { lang: Lang }) {
+function SystemsIndex({ lang }: { lang: Lang }) {
   const w = words(lang);
   return (
     <main id="main" className="ds-container ds-stack rvpn-page">
@@ -200,13 +195,12 @@ function Pairs({ lang, id, title, icon, pairs }: { lang: Lang; id: string; title
   );
 }
 
-export function SystemPage({ lang, slug }: { lang: Lang; slug: string }) {
-  const s = systemBySlug(slug);
-  if (!s) notFound();
+function SystemPage({ lang, s }: { lang: Lang; s: System }) {
   const w = words(lang), p = profile(s);
   // shortcut: only "not enough evidence" is built; once a stated choice is tested, the Held / Reversed / Untested rows
-  // (design/specs/rvp-news.md) have to be built before that data ships.
-  if (p.gap && (p.gap.enough || p.gap.held + p.gap.reversed > 0)) throw new Error(`RVP news: ${s.slug} has a tested value pair; the status rows aren't built yet`);
+  // (design/specs/rvp-news.md) have to be built. Until then a system with a tested pair shows no comparison line at all,
+  // and Database Administrator's publish check keeps such a pair out of the feed.
+  const tested = Boolean(p.gap && (p.gap.enough || p.gap.held + p.gap.reversed > 0));
   const kind = s.kind === "state" || s.kind === "country" ? "place" : s.kind in w.kind ? (s.kind as keyof typeof w.kind) : "other";
   return (
     <main id="main" className="ds-container ds-stack rvpn-page wide">
@@ -230,7 +224,7 @@ export function SystemPage({ lang, slug }: { lang: Lang; slug: string }) {
             {p.said.length > 0 && <Pairs lang={lang} id="said" title={w.said} icon={SAID} pairs={p.said} />}
             {p.shown.length > 0 && <Pairs lang={lang} id="shown" title={w.shown} icon={SHOWN} pairs={p.shown} />}
           </div>
-          <div className="ds-banner"><h3 className="ds-title-small">{w.compared}</h3><p>{w.notEnough} {w.untested}</p></div>
+          {!tested && <div className="ds-banner"><h3 className="ds-title-small">{w.compared}</h3><p>{w.notEnough} {w.untested}</p></div>}
         </Section>
       )}
       {p.processes.length > 0 && (
@@ -298,4 +292,46 @@ export function SystemPage({ lang, slug }: { lang: Lang; slug: string }) {
   );
 }
 
-export const systemParams = () => SYSTEMS.map((s) => ({ slug: s.slug }));
+const TITLE = { home: "news", systems: "systems" } as const;
+/** While the feed is on its way: the frame the built page also carries, so nothing jumps when the data arrives. */
+function Wait({ lang, page }: { lang: Lang; page: "home" | "systems" }) {
+  const w = words(lang);
+  return (
+    <main id="main" className="ds-container ds-stack rvpn-page" aria-busy="true">
+      {page === "home" && <h1 className="ds-headline-large">{w.news}</h1>}
+      <p className="ds-body-medium ds-variant" role="status">{w.loading}</p>
+    </main>
+  );
+}
+function Live({ lang, page }: { lang: Lang; page: "home" | "systems" }) {
+  const w = words(lang), asked = useSearchParams().get("s"), slug = page === "systems" ? asked : null;
+  const { state, retry } = useFeed(`${usePathname()}?${slug}`);
+  const s = slug !== null && state === "ready" ? systemBySlug(slug) : null, missing = slug !== null && state === "ready" && !s;
+  // One built page serves every system, so its tab title is set here.
+  const title = `${s ? s.name[lang] : missing ? w.notFound.title : w[TITLE[page]]} · ${w.name}`;
+  useEffect(() => { if (state === "ready") document.title = title; }, [state, title]);
+  if (state === "loading") return <Wait lang={lang} page={page} />;
+  if (state === "error") return (
+    <main id="main" className="ds-container ds-stack rvpn-page">
+      <h1 className="ds-headline-large">{w[TITLE[page]]}</h1>
+      <p className="ds-body-large" role="alert">{w.loadError}</p>
+      <p><button type="button" className="ds-btn tonal" onClick={retry}>{w.retry}</button></p>
+    </main>
+  );
+  if (page === "home") return <NewsHome lang={lang} />;
+  if (slug === null) return <SystemsIndex lang={lang} />;
+  if (s) return <SystemPage lang={lang} s={s} />;
+  return (
+    <main id="main" className="ds-container ds-stack rvpn-page">
+      <h1 className="ds-headline-medium">{w.notFound.title}</h1>
+      <p className="ds-body-large">{w.notFound.body}</p>
+      <p><Link className="ds-btn" href={newsUrl(lang)}>{w.notFound.cta}</Link></p>
+    </main>
+  );
+}
+/** What a route renders: the news home, or the systems page (the index, or the one system its address names with ?s=). */
+export function News({ lang, page, w }: { lang: Lang; page: "home" | "systems"; w: NewsWords }) {
+  setWords(lang, w);
+  // useSearchParams needs the boundary in a static export; its fallback is what the built page shows.
+  return <Suspense fallback={<Wait lang={lang} page={page} />}><Live lang={lang} page={page} /></Suspense>;
+}

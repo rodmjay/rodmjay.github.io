@@ -1,9 +1,14 @@
-// The RVP System news data (src/rvp/news): `node --test tests/rvp-news.test.ts`. Loading the module runs its checks
-// (every id resolves, every phrase has its Spanish); these pin what the pages rely on.
+// The RVP System news data (src/rvp/news): `node --test tests/rvp-news.test.ts`. The pages read a live feed
+// (docs/adr/0006); here load() reads tests/fixtures/rvp-feed.json, a feed as of 2026-12-05, strictly (every id resolves,
+// every phrase has its Spanish), and these pin what the pages rely on.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { FORMER, STAGED, STORIES, SYSTEMS, TIES, belong, connections, degree, former, systemBySlug, onlySource, profile } from "../src/rvp/news/data.ts";
+import { readFileSync } from "node:fs";
+import { FORMER, STORIES, SYSTEMS, TIES, belong, connections, degree, former, systemBySlug, load, onlySource, profile, type Feed } from "../src/rvp/news/data.ts";
 import { check, star, tabOrder } from "../src/rvp/news/weblayout.ts";
+
+const feed: Feed = JSON.parse(readFileSync(new URL("./fixtures/rvp-feed.json", import.meta.url), "utf8"));
+load(feed, true);
 
 test("stories are newest first, undated last, each with a headline in both languages", () => {
   const dates = STORIES.map((s) => s.date);
@@ -75,7 +80,7 @@ test("who belongs where: bodies with members by party, then each party's members
   for (const g of groups) assert.ok((g.rows.length > 0 || g.former.length > 0) && g.rows.every((r) => r.members.length > 0), g.group.slug);
   // Every membership is readable in some card: under its body, or under its party when the member is in no body.
   for (const t of member) assert.ok(groups.some((g) => (g.group === t.to || g.rows.some((r) => r.party === t.to)) && g.rows.some((r) => r.members.includes(t.from))), `${t.from.slug} in ${t.to.slug}`);
-  if (STAGED) {
+  {
     const senate = groups.find((g) => g.group.slug === "california-state-senate")!;
     assert.equal(senate.partOf?.slug, "california-state-legislature");
     assert.deepEqual(senate.rows.map((r) => [r.party?.slug, r.members.map((m) => m.slug)]), [["democratic-party", ["mike-mcguire", "monique-limon"]], ["republican-party", ["brian-jones", "roger-niello"]]]);
@@ -117,13 +122,13 @@ test("former ties: not drawn, not counted, read as past on both systems' pages",
   assert.deepEqual([card(fox).rows, card(fox).former], [[], [{ member: carlson, end: "2023-04-24" }]]);
 });
 
-// The build day decides. The module is loaded again with the clock set: the day before Kirk's ties end they are all
+// The day the page is read decides. The module is loaded again with the clock set: the day before Kirk's ties end they are all
 // current; on the day they end they are former.
 test("former ties: a tie that ends after the build day is still current; one that ends on it is former", async (t) => {
-  if (!STAGED) return;
   for (const [day, current] of [["2025-09-09", true], ["2025-09-10", false]] as const) {
     t.mock.timers.enable({ apis: ["Date"], now: new Date(`${day}T12:00:00Z`) });
     const at = `../src/rvp/news/data.ts?built=${day}`, then: typeof import("../src/rvp/news/data.ts") = await import(at);
+    then.load(feed, true);
     t.mock.timers.reset();
     const kirk = then.systemBySlug("charlie-kirk")!, tpusa = then.systemBySlug("turning-point-usa")!, mine = (list: typeof then.TIES) => list.filter((x) => x.from === kirk).map((x) => x.type).sort();
     assert.deepEqual([mine(then.TIES), mine(then.FORMER)], current ? [["allied", "member", "opposed"], []] : [[], ["allied", "member", "opposed"]], day);
@@ -141,5 +146,26 @@ test("every tie and every action has its words in both languages, so none prints
     const w = await dict(l);
     for (const t of types) for (const k of ["link", "linkPlural", "linkWas"]) assert.ok(w[k][t], `${l} ${k}.${t}`);
     for (const a of actions) assert.ok(w.action[a], `${l} action.${a}`);
+  }
+});
+
+// The browser can't fail a build, so a record it can't resolve is left out and reported, and the rest still reads.
+test("a damaged feed: what can't be resolved is left out and reported; a strict read refuses it", () => {
+  const bad: Feed = structuredClone(feed), [first, second] = bad.db.claims;
+  first.src = "nope";                       // a claim whose story isn't in the feed
+  delete bad.words.claims[second.id];       // a claim with no Spanish: shown in English
+  bad.db.sources[1].url = "javascript:alert(1)"; // only https links are ever drawn
+  bad.db.links[0].f = "nobody";             // a link from a system that isn't there
+  try {
+    assert.throws(() => load(bad, true), /RVP news: /);
+    const said = load(bad);
+    for (const why of [`claim ${first.id}: unknown source nope`, `claim ${second.id}: no Spanish`, `story ${bad.db.sources[1].id}: the link must be https`, "link: unknown system nobody"]) assert.ok(said.includes(why), why);
+    assert.equal(STORIES.length, feed.db.sources.length - 1);
+    assert.ok(STORIES.every((t) => t.url.startsWith("https://") && t.claims.every((c) => c.id !== first.id)));
+    const kept = STORIES.flatMap((t) => t.claims).find((c) => c.id === second.id);
+    if (kept) assert.equal(kept.text.es, kept.text.en);
+    for (const s of SYSTEMS) for (const l of profile(s).links) assert.ok(l.from.slug && l.to.slug);
+  } finally {
+    assert.deepEqual(load(feed, true), []);
   }
 });

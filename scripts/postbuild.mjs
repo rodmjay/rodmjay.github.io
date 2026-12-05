@@ -12,6 +12,7 @@
 //   javascript: URL; and on a CSP that allows inline or eval scripts.
 // All of this covers the Next output only: out/should/ (scripts/should.mjs, after this) is Product Manager's page,
 // copied as is under its own route and CSP, so every step here skips it.
+import { RVP_FEED } from "../src/lib/rvp-feed.mjs";
 import { readdirSync, readFileSync, rmSync, existsSync, statSync, writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
@@ -59,6 +60,9 @@ if (process.env.RVP_NEWS_ON === "1" && !RVP_SITE) {
     if (home < 0 || !cfg.routes.some((r) => r.route === `${base}*`)) bad.push(`staticwebapp.config.json: the ${base} redirects aren't where the news pages expect them`);
     else cfg.routes.splice(home, 1, serve(base), serve(`${base}index.txt`), serve(`${base}systems/*`));
   }
+  // The news pages read their data in the browser from one address (docs/adr/0006); only a build that has them allows it.
+  cfg.globalHeaders["Content-Security-Policy"] = cfg.globalHeaders["Content-Security-Policy"].replace("connect-src 'self'", `connect-src 'self' ${RVP_FEED}`);
+  if (!cfg.globalHeaders["Content-Security-Policy"].includes(RVP_FEED)) bad.push("staticwebapp.config.json: the CSP has no connect-src 'self' to add the RVP feed to");
   writeFileSync(file, `${JSON.stringify(cfg, null, 2)}\n`);
 }
 // Accounts the same way (ACCOUNTS_ON, ADR 0004): off, no /signin/ or /dashboard/ page and none of their header rules.

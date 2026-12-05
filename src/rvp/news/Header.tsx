@@ -18,7 +18,7 @@ export function Header({ lang, w, test, base: BASE }: { lang: Lang; w: HeaderWor
   const onLang = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const to = e.target.value as Lang;
     try { localStorage.setItem("ds-lang", to); } catch {}
-    location.assign(here.startsWith(BASE[lang]) ? BASE[to] + here.slice(BASE[lang].length) : BASE[to]);
+    location.assign(here.startsWith(BASE[lang]) ? BASE[to] + here.slice(BASE[lang].length) + location.search : BASE[to]);
   };
   return (
     <header className="rvpn-bar">
