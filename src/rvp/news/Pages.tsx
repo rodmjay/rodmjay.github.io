@@ -4,10 +4,10 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { STORIES, SYSTEMS, TIES, belong, connections, former, groupOf, newsUrl, profile, systemBySlug, systemUrl, type Claim, type Lang, type Pair, type Story, type System, type Tie } from "./data";
+import { STORIES, SYSTEMS, belong, connections, former, groupOf, newsUrl, profile, systemBySlug, systemUrl, type Claim, type Lang, type Pair, type Story, type System, type Tie } from "./data";
 import { newsMeta, words } from "./Layout";
 import { Web } from "./Web";
-import { hub, star, whole } from "./weblayout";
+import { star } from "./weblayout";
 
 const other = (lang: Lang): Lang => (lang === "en" ? "es" : "en");
 const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k) => String(v[k] ?? ""));
@@ -61,7 +61,7 @@ export function NewsHome({ lang }: { lang: Lang }) {
     <main id="main" className="ds-container ds-stack rvpn-page">
       <h1 className="ds-headline-large">{w.news}</h1>
       <p className="ds-body-large ds-variant">{w.newsLede}</p>
-      <HomeWeb lang={lang} />
+      <HomeConnections lang={lang} />
       {STORIES.map((t) => (
         <article key={t.id} className="ds-card outlined ds-stack rvpn-story">
           <p className="ds-caption">{t.outlet.name[lang]} · <When lang={lang} on={t.date} /></p>
@@ -86,24 +86,14 @@ export function NewsHome({ lang }: { lang: Lang }) {
   );
 }
 
-/** The web on the news home: the whole web from 840px; below that the most connected system's small web, which walks page to page. */
-function HomeWeb({ lang }: { lang: Lang }) {
-  const w = words(lang), h = hub(), label = `${w.connections}: ${h.name[lang]}`;
-  // The home has no visible list, so "more" leads to the hub's own page, where the list is.
-  const more = (n: number) => <Link href={systemUrl(lang, h)} className="rvpn-more">{fill(w.moreOnPage, { n, name: h.name[lang] })}</Link>;
+/** The news home's way into the webs. No drawing and no named system: whichever has the most records would sit in the middle (Rod 12/5). */
+function HomeConnections({ lang }: { lang: Lang }) {
+  const w = words(lang), to = newsUrl(lang, "systems");
   return (
-    <section className="ds-stack rvpn-home-web" aria-labelledby="connections">
+    <section className="ds-stack rvpn-home-connections" aria-labelledby="connections">
       <h2 className="ds-feed-title" id="connections">{w.connections}</h2>
-      <p className="ds-body-medium ds-variant rvpn-from-840">{w.wholeLede}</p>
-      <p className="ds-body-medium ds-variant rvpn-to-840">{fill(w.around, { name: h.name[lang] })}</p>
-      <div className="ds-card outlined rvpn-webcard">
-        <Web lang={lang} d={star(h, lang, false)!} label={label} more={more} className="phone" />
-        <Web lang={lang} d={star(h, lang, true)!} label={label} more={more} className="mid" />
-        <Web lang={lang} d={whole(lang)} label={w.connections} more={more} className="whole" />
-      </div>
-      <p><Link href={`${newsUrl(lang, "systems")}#belong`} className="rvpn-see">{w.seeBelong}</Link></p>
-      {/* No visible list here (it would push the news down); every drawn tie in words for screen readers. */}
-      <ul className="rvpn-hidden">{TIES.map((t, i) => <li key={i}>{sentence(lang, t)}</li>)}</ul>
+      <p className="ds-body-medium ds-variant">{w.homeConnections}</p>
+      <p className="rvpn-ways"><Link href={to} className="rvpn-see">{w.allSystems}</Link><Link href={`${to}#belong`} className="rvpn-see">{w.seeBelong}</Link></p>
     </section>
   );
 }
