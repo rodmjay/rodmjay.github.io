@@ -29,15 +29,15 @@ test("a quote is shown only as the speaker's own words", () => {
 
 test("the full profile reads as recorded", () => {
   const p = profile(systemBySlug("gavin-newsom")!);
-  assert.deepEqual([p.resources.length, p.processes.length, p.said.length, p.shown.length, p.timeline.length, p.links.length, p.ownWords.length], STAGED ? [2, 1, 7, 6, 8, 23, 10] : [2, 1, 7, 6, 6, 9, 6]);
+  assert.deepEqual([p.resources.length, p.processes.length, p.said.length, p.shown.length, p.timeline.length, p.links.length, p.ownWords.length], [2, 1, 7, 6, 8, 23, 10]);
   assert.equal(p.gap?.enough, false);
 });
 
 test("connections: a drawn tie is a recorded relation or a sourced membership; sharing a story is listed apart", () => {
   const newsom = systemBySlug("gavin-newsom")!, c = connections(newsom, "en");
   assert.equal(c.drawn.length, degree(newsom));
-  // The 12/5 batch records Newsom criticizing his own party (2025-12-10), so staged that pair has two drawn ties.
-  assert.deepEqual(c.drawn.find((d) => d.other.slug === "democratic-party")?.ties.map((t) => t.type), STAGED ? ["criticizes", "member"] : ["member"]);
+  // The 12/5 batch records Newsom criticizing his own party (2025-12-10), so that pair has two drawn ties.
+  assert.deepEqual(c.drawn.find((d) => d.other.slug === "democratic-party")?.ties.map((t) => t.type), ["criticizes", "member"]);
   assert.deepEqual(c.drawn.map((d) => d.other.name.en), c.drawn.map((d) => d.other.name.en).sort((a, b) => a.localeCompare(b)));
   assert.ok(c.shared.length > 0 && c.shared.every((x) => !c.drawn.some((d) => d.other === x.other)) && c.shared[0].n >= c.shared[c.shared.length - 1].n);
   for (const t of TIES) assert.ok(t.from !== t.to && t.story.url.startsWith("https://"), `${t.from.slug} ${t.type} ${t.to.slug}`);
@@ -96,7 +96,6 @@ test("who belongs where: bodies with members by party, then each party's members
 test("former ties: not drawn, not counted, read as past on both systems' pages", () => {
   for (const t of TIES) assert.ok(!former(t), `${t.from.slug} ${t.type} ${t.to.slug}`);
   for (const s of SYSTEMS) assert.ok(profile(s).links.every((l) => !former(l)) && profile(s).formerLinks.every((l) => former(l)), s.slug);
-  if (!STAGED) return assert.equal(FORMER.length, 0);
   const [kirk, tpusa, carlson, fox, trump, newsom] = ["charlie-kirk", "turning-point-usa", "tucker-carlson", "fox-news", "donald-trump", "gavin-newsom"].map((slug) => systemBySlug(slug)!);
   const ended = [[kirk, tpusa, "member", "2025-09-10"], [carlson, fox, "member", "2023-04-24"], [kirk, trump, "allied", "2025-09-10"], [kirk, newsom, "opposed", "2025-09-10"]] as const;
   assert.deepEqual(FORMER.map((t) => [t.from, t.to, t.type, t.end]).sort(), [...ended].map((e) => [...e]).sort());
