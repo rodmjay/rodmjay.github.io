@@ -11,7 +11,7 @@ test("rvp site: the news is the home, pages name this host, and nothing points b
   expect(res?.headers()["x-robots-tag"]).toBe("noindex");
   expect(res?.headers()["content-security-policy"]).toMatch(/script-src 'self';.*connect-src 'self';/);
   await expect(page.locator("h1")).toHaveText("News");
-  await expect(page.locator(".rvpn-story")).toHaveCount(14);
+  await expect(page.locator(".rvpn-story")).toHaveCount(43);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://rvp.squared.pro/");
   await expect(page.locator('link[rel="alternate"][hreflang="es-419"]')).toHaveAttribute("href", "https://rvp.squared.pro/es/");
   await page.evaluate(() => { (window as unknown as { __same: boolean }).__same = true; });
