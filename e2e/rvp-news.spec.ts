@@ -65,23 +65,20 @@ test("rvp news: no link's target covers another link's text", async ({ page }) =
 });
 
 // The web of systems (design/specs/rvp-news.md "Connections, the web"): a node is a link, so a click walks the web from
-// page to page with no reload. The whole web shows from 840px; below that the most connected system's small web.
+// page to page with no reload. The home draws none and names no system (DECISIONS 12/5).
 test("rvp news: the web walks from node to node without a reload", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/rvp/");
   await page.evaluate(() => { (window as unknown as { __same: boolean }).__same = true; });
-  const wholeWeb = page.locator(".rvpn-web.whole");
-  await expect(wholeWeb).toBeVisible();
-  await expect(page.locator(".rvpn-web.phone, .rvpn-web.mid")).toHaveCount(2);
-  for (const w of await page.locator(".rvpn-web.phone, .rvpn-web.mid").all()) await expect(w).toBeHidden();
-  // The whole web draws recorded relations only; who belongs to what is read on the index (Designer 12/4).
-  await expect(wholeWeb.getByRole("link", { name: "Democratic Party, Party" })).toHaveCount(0);
-  await page.locator(".rvpn-see").click();
+  await expect(page.locator(".rvpn-web")).toHaveCount(0);
+  await page.locator(".rvpn-see", { hasText: "See who belongs where" }).click();
   await expect(page).toHaveURL(/\/rvp\/systems\/#belong$/);
   await expect(page.locator("#belong")).toHaveText("Who belongs where");
   await expect(page.locator(".rvpn-belong")).toContainText("Democratic Party");
   await page.goBack();
-  await wholeWeb.getByRole("link", { name: "California State Legislature, Organization" }).click();
+  await page.locator(".rvpn-see", { hasText: "All systems" }).click();
+  await expect(page).toHaveURL(/\/rvp\/systems\/$/);
+  await page.locator(".ds-list-item", { hasText: "California State Legislature" }).first().click();
   await expect(page.locator("h1")).toHaveText("California State Legislature");
   // Its own small web: the page's system in the middle (not a link to itself), its ties around it, and the same ties in words.
   const web = page.locator("#connections").locator("xpath=ancestor::section").locator(".rvpn-web.mid");
@@ -91,29 +88,24 @@ test("rvp news: the web walks from node to node without a reload", async ({ page
   await expect(page.locator("h1")).toHaveText("Catherine Blakespear");
   await expect(page.getByRole("list", { name: "In the same stories" }).locator("li").first()).toBeVisible();
   expect(await page.evaluate(() => (window as unknown as { __same?: boolean }).__same)).toBe(true);
-  // Keyboard: the first node of a drawing is its middle one.
-  await page.goto("/es/rvp/");
-  await expect(page.locator(".rvpn-web.whole a.rvpn-node").first()).toHaveAttribute("aria-label", "Gavin Newsom, Persona");
-  await expect(page.locator("main")).toContainText("Center for Biological Diversity criticó a la Legislatura del Estado de California.");
-  await expect(page.locator("main")).toContainText("Sindicatos de empleados públicos de California se opusieron a Gavin Newsom.");
-  // The phone web shows eight of the hub's ties; the home has no list, so the caption leads to the hub's page.
+  // A phone web that can't hold every tie says how many more are in the list under it.
   const left = existsSync("out/rvp/systems/robert-rivas/index.html") ? 15 : 2;
   await page.setViewportSize({ width: 375, height: 812 });
-  const more = page.locator(".rvpn-web.phone .rvpn-more");
-  await expect(more).toHaveText(`${left} más en la página de Gavin Newsom`);
-  expect((await more.boundingBox())!.height).toBeGreaterThanOrEqual(48);
-  await more.click();
-  await expect(page.locator("h1")).toHaveText("Gavin Newsom");
+  await page.goto("/es/rvp/systems/gavin-newsom/");
   await expect(page.locator(".rvpn-web.phone")).toContainText(`${left} más en la lista`);
 });
 
 test("rvp news: every name fits its node, renders at 12px or more, and nothing scrolls sideways", async ({ page }) => {
-  for (const [width, shown] of [[320, "phone"], [375, "phone"], [600, "mid"], [840, "whole"], [1280, "whole"]] as const) {
+  for (const [width, kind] of [[320, "phone"], [375, "phone"], [600, "mid"], [840, "mid"], [1280, "mid"]] as const) {
     await page.setViewportSize({ width, height: 900 });
-    for (const path of ["/rvp/", "/es/rvp/", "/rvp/systems/gavin-newsom/", "/es/rvp/systems/california-state-legislature/"]) {
+    for (const path of ["/rvp/", "/es/rvp/"]) {
+      await page.goto(path);
+      await expect(page.locator(".rvpn-web"), path).toHaveCount(0);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${path} at ${width}`).toBe(true);
+    }
+    for (const path of ["/rvp/systems/gavin-newsom/", "/es/rvp/systems/california-state-legislature/"]) {
       await page.goto(path);
       await page.evaluate(() => document.fonts.ready);
-      const kind = path.includes("/systems/") && shown === "whole" ? "mid" : shown;
       const report = await page.evaluate((k) => {
         const svg = document.querySelector<SVGSVGElement>(`.rvpn-web.${k} svg`)!, out: string[] = [];
         const scale = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width;

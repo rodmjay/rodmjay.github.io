@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { systemUrl, type Lang } from "./data";
 import { words } from "./Layout";
-import { TURN, tabOrder, type Drawing, type Line, type Node } from "./weblayout";
+import { tabOrder, type Drawing, type Line, type Node } from "./weblayout";
 
 // 24px icons, one per kind of system; "other" has none.
 export const KIND_ICON: Record<string, ReactNode> = {
@@ -24,16 +24,6 @@ function Tie({ l }: { l: Line }) {
   const len = Math.hypot(l.x2 - l.x1, l.y2 - l.y1) || 1, ux = (l.x2 - l.x1) / len, uy = (l.y2 - l.y1) / len;
   // Member of / part of: two thin strokes 3px apart, no arrow.
   if (l.type === "member") return <>{[-1.5, 1.5].map((o) => <line key={o} className="rvpn-tie member" x1={l.x1 - uy * o} y1={l.y1 + ux * o} x2={l.x2 - uy * o} y2={l.y2 + ux * o} />)}</>;
-  // A bent line (the whole web): level out of each node, one curve between, level into the arrowhead.
-  if (l.via && "lane" in l.via) {
-    // Out to its lane, round the corner, straight along the lane, round the corner, back in.
-    const x = l.via.lane, o = Math.sign(x - l.x1) * TURN, s = Math.sign(l.y2 - l.y1) * TURN, end = l.x2 + Math.sign(o) * 9;
-    return <><path className={`rvpn-tie ${l.type}`} d={`M${l.x1} ${l.y1}H${x - o}Q${x} ${l.y1} ${x} ${l.y1 + s}V${l.y2 - s}Q${x} ${l.y2} ${x - o} ${l.y2}H${end}`} /><path className="rvpn-arrow" d={`M${l.x2} ${l.y2}L${end} ${l.y2 + 4.5}L${end} ${l.y2 - 4.5}Z`} /></>;
-  }
-  if (l.via) {
-    const dir = Math.sign(l.x2 - l.via.s2) || 1, end = l.x2 - dir * 9;
-    return <><path className={`rvpn-tie ${l.type}`} d={`M${l.x1} ${l.y1}H${l.via.s1}C${l.via.c} ${l.y1} ${l.via.c} ${l.y2} ${l.via.s2} ${l.y2}H${end}`} /><path className="rvpn-arrow" d={`M${l.x2} ${l.y2}L${end} ${l.y2 + 4.5}L${end} ${l.y2 - 4.5}Z`} /></>;
-  }
   // The arrowhead sits at the system acted on; the line stops at its base.
   const bx = l.x2 - ux * 9, by = l.y2 - uy * 9;
   return <><line className={`rvpn-tie ${l.type}`} x1={l.x1} y1={l.y1} x2={bx} y2={by} /><path className="rvpn-arrow" d={`M${l.x2} ${l.y2}L${bx - uy * 4.5} ${by + ux * 4.5}L${bx + uy * 4.5} ${by - ux * 4.5}Z`} /></>;
@@ -50,8 +40,8 @@ function Box({ n }: { n: Node }) {
   );
 }
 
-/** One drawing with its key. `here` is the system whose page this is: its node is drawn but is not a link. `more` replaces the "{n} more in the list" caption where the page shows no list. */
-export function Web({ lang, d, label, here, more, className }: { lang: Lang; d: Drawing; label: string; here?: string; more?: (n: number) => ReactNode; className: string }) {
+/** One drawing with its key. `here` is the system whose page this is: its node is drawn but is not a link. */
+export function Web({ lang, d, label, here, className }: { lang: Lang; d: Drawing; label: string; here: string; className: string }) {
   const w = words(lang), kinds = KINDS.filter((k) => d.nodes.some((n) => n.kind === k)), types = TYPES.filter((t) => d.lines.some((l) => l.type === t));
   return (
     <div className={`rvpn-web ${className}`}>
@@ -68,7 +58,7 @@ export function Web({ lang, d, label, here, more, className }: { lang: Lang; d: 
         {types.map((t) => <li key={t}><svg viewBox="0 0 40 12" width="40" height="12" aria-hidden="true"><Tie l={{ x1: 1, y1: 6, x2: 39, y2: 6, type: t } as Line} /></svg>{w.key[t]}</li>)}
         {kinds.map((k) => <li key={k}><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" className="rvpn-kind">{KIND_ICON[k]}</svg>{w.kind[k]}</li>)}
       </ul>
-      {d.left > 0 && <p className="ds-body-small ds-variant">{more ? more(d.left) : w.moreInList.replace("{n}", String(d.left))}</p>}
+      {d.left > 0 && <p className="ds-body-small ds-variant">{w.moreInList.replace("{n}", String(d.left))}</p>}
     </div>
   );
 }
