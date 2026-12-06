@@ -79,3 +79,34 @@ is identified only by Supabase Auth checking their token; `rvp.gate`'s create or
 
 Build on `next` behind `RVP_ACCOUNTS` (off on main). Security reviews the functions, RLS and delete path on
 staging; Compliance reads the terms; then the paste and the switch. The rodmjay.com removal ships on its own, since it needs no review.
+
+## Addendum A (2026-12-06): Google sign-in
+
+Status: proposed (Software Architect). Rod, 12/5 (voice chat, Batch 14): "test first, then Google sign-in". Builds after
+Rod's first email sign-up is verified. Security reviews it before the OAuth client is made.
+
+**Decision.** Google becomes a second way to sign in to the same RVP accounts, on the same Supabase Auth.
+- **Existing accounts only.** Public sign-up stays off and anonymous sign-in stays off (Security's conditions for mode
+  on). An account is still made from a test result with an emailed code, so the result is saved the same way. A person
+  whose Google email has no RVP account gets "Make an account from your test result first", and nothing is created.
+- **Same user, no copy.** Supabase links a Google identity to the existing user with the same verified email, so the
+  user id, `app_metadata.rvp` and the saved results stay as they are. Staging check before launch: Google sign-in for an
+  email with an account signs in to that user, and for an email without one creates nothing.
+- **The browser still holds no key.** "Continue with Google" makes a PKCE verifier in the tab (sessionStorage) and goes
+  to Supabase's authorize address for Google with the challenge and `redirect_to=https://rvp.squared.pro/account/`.
+  Google returns there with a one-time code. The page sends the code and the verifier to `rvp-account` (action `google`),
+  which exchanges them with Auth server side and checks the user as `whoami` does (`app_metadata.rvp` true, else sign out
+  and refuse). Then the session lives in sessionStorage as now.
+- **Fresh-code rule unchanged.** Download and delete still need an emailed code from the last 5 minutes; a Google
+  sign-in doesn't count as one.
+- **Nothing new is stored.** No Google profile fields are kept by us beyond what Supabase Auth holds for the identity;
+  the terms gain one line naming Google as a sign-in option (Compliance).
+
+**Rod's steps (one sitting, after Security):** a Google Cloud OAuth client (Web; redirect URI
+`https://niudzdpnshlcmuxsxmah.supabase.co/auth/v1/callback`), its client ID and secret pasted into rpv-classifier >
+Authentication > Sign In / Providers > Google, and `https://rvp.squared.pro/account/` (and `/es/account/`) added to
+Authentication > URL Configuration > Redirect URLs. No money.
+
+**Code:** `rvp-account` gains the `google` action (a redeploy in the next go-live paste); the site gains the button on
+the sign-in card and the account page and the callback handling, behind `RVP_GOOGLE` (on in pull-request builds, off on
+main until the steps above are done).
