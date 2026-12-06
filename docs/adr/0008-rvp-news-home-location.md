@@ -1,6 +1,6 @@
 # ADR 0008: The RVP news home by place (Local, State, Country) from an approximate location, and "For you"
 
-Status: proposed (Software Architect, 2026-12-05). Builds after ADR 0007's accounts launch. Reviews before anything ships:
+Status: accepted (Software Architect, 2026-12-05; Orchestrator go for Rod, 2026-12-05). Builds after ADR 0007's accounts launch. Reviews before anything ships:
 Security (the lookup and what is logged), Compliance (a line in the privacy text and the data credit), Designer (the
 home), DBA (place tags on stories, the lookup tables). Rod, 2026-12-05 (DECISIONS): a Google News-style home with Local,
 State and Country levels from the visitor's approximate location, and "For you" from the test once someone has an account.
