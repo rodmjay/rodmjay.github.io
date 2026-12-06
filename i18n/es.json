@@ -632,6 +632,10 @@
         "name": "Sazonera",
         "line": "Cocina latina de casa."
       },
+      "rvp": {
+        "name": "RVP System",
+        "line": "Las noticias vistas desde recursos, valores y procesos."
+      },
       "agencypro": {
         "name": "AgencyPro",
         "line": "Beta privada. Su IA trabaja y personas reales cubren lo que falta."

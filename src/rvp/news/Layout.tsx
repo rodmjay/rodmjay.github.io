@@ -27,7 +27,10 @@ export function newsMeta(m: { lang: Lang; title: string; description: string; pa
     description: m.description,
     robots: { index: false },
     alternates: { canonical: `${ORIGIN}${m.path}`, languages: { [HTML_LANG[m.lang]]: `${ORIGIN}${m.path}`, [HTML_LANG[other]]: `${ORIGIN}${m.alt}`, "x-default": `${ORIGIN}${m.lang === "en" ? m.path : m.alt}` } },
-    openGraph: { siteName: name, title, description: m.description, type: "website", url: `${ORIGIN}${m.path}`, locale: m.lang === "en" ? "en_US" : "es_419" },
+    openGraph: { siteName: name, title, description: m.description, type: "website", url: `${ORIGIN}${m.path}`, locale: m.lang === "en" ? "en_US" : "es_419",
+      images: [{ url: `${ORIGIN}/brand/og${m.lang === "en" ? "" : "-es"}.png`, width: 1200, height: 630, alt: name }] },
+    twitter: { card: "summary_large_image" },
+    icons: { icon: [{ url: "/favicon.ico", sizes: "48x48" }, { url: "/brand/mark.svg", type: "image/svg+xml" }], apple: "/brand/apple-touch-icon.png" },
   };
 }
 

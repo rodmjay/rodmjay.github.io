@@ -3,7 +3,7 @@
 // removed (the upload must carry nothing of the personal site), and the personal site's staticwebapp.config.json is
 // replaced by this host's own: the same security headers, no routes of rodmjay.com.
 // Every page answers X-Robots-Tag: noindex until Compliance's review is done and Rod says to index it (DECISIONS 12/4).
-import { readdirSync, readFileSync, rmSync, writeFileSync, existsSync } from "node:fs";
+import { cpSync, readdirSync, readFileSync, rmSync, writeFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { RVP_FEED } from "../src/lib/rvp-feed.mjs";
 
@@ -14,6 +14,10 @@ const KEEP = new Set(["_next", "es", "systems", "test", "ds", "rvpn.css", "index
 const DS_KEEP = new Set(["design-system.css", "fonts.css", "fonts"]);
 for (const name of readdirSync(OUT)) if (!KEEP.has(name) && !/^__next\..*\.txt$/.test(name)) rmSync(join(OUT, name), { recursive: true, force: true });
 for (const name of readdirSync(join(OUT, "ds"))) if (!DS_KEEP.has(name)) rmSync(join(OUT, "ds", name), { recursive: true, force: true });
+
+// The product's own mark, icons and social cards (design/specs/rvp-news.md), replacing the personal site's favicon.
+cpSync("src/rvp/brand", join(OUT, "brand"), { recursive: true });
+cpSync("src/rvp/brand/favicon.ico", join(OUT, "favicon.ico"));
 
 const site = JSON.parse(readFileSync("public/staticwebapp.config.json", "utf8"));
 const headers = { ...site.globalHeaders, "X-Robots-Tag": "noindex" };

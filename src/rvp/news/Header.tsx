@@ -1,5 +1,5 @@
 "use client";
-// RVP System's own header (design/specs/rvp-news.md): the wordmark, News, Systems, Take the test and the EN/ES menu.
+// RVP System's own header (design/specs/rvp-news.md): the mark and wordmark, News, Systems, Take the test and the EN/ES menu.
 // It lives in the product's root layout and never re-mounts; every link is a Next <Link>. No Menu button: at phone
 // width the links sit on a second row. Nothing from the personal site appears here.
 import Link from "next/link";
@@ -22,7 +22,7 @@ export function Header({ lang, w, test, base: BASE }: { lang: Lang; w: HeaderWor
   };
   return (
     <header className="rvpn-bar">
-      <Link className="rvpn-brand" href={BASE[lang]} aria-label={w.home}>{w.name}</Link>
+      <Link className="rvpn-brand" href={BASE[lang]} aria-label={w.home}><img src="/brand/mark.svg" alt="" width={32} height={32} />{w.name}</Link>
       <nav aria-label={w.label} className="rvpn-links">
         <Link href={BASE[lang]} aria-current={here === BASE[lang] ? "page" : undefined}>{w.news}</Link>
         <Link href={systems} aria-current={here.startsWith(systems) ? "page" : undefined}>{w.systems}</Link>
