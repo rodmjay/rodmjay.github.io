@@ -181,3 +181,12 @@ test("a schema document renders every field on the page and only filled top fiel
   const base = { schema: { ...d.schema, key: "system", chain: ["system"], properties: Object.fromEntries(Object.entries(d.schema.properties).filter(([, f]) => f["x-priority"] >= 100 || f["x-section"] === "identity")) }, doc: { name: { v: "X" } } };
   assert.ok(fields(base).length > 0 && fields(base, 3).every((x) => x.value));
 });
+
+test("every story lands in exactly one place section; nothing is hidden", async () => {
+  const { sectionsFor, placesIn } = await import("../src/rvp/news/place.ts");
+  const n = (p: Parameters<typeof sectionsFor>[1]) => { const s = sectionsFor(STORIES, p); return [s.local.length, s.state.length, s.country.length, s.other.length]; };
+  assert.deepEqual(n(null), [0, 0, 4, STORIES.length - 4]);
+  assert.deepEqual(n({ state: "US-CA", city: "" }), [0, 5, 4, STORIES.length - 9]);
+  assert.deepEqual(n({ state: "US-CA", city: "Los Angeles" }), [2, 3, 4, STORIES.length - 9]);
+  assert.deepEqual([...placesIn(STORIES).states].sort(), ["US-CA", "US-TX"]);
+});

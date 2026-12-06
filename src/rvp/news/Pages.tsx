@@ -8,6 +8,7 @@ import { Suspense, useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { FACET_TERMS, STORIES, SYSTEMS, belong, connections, docOf, former, groupOf, newsUrl, profile, systemBySlug, systemUrl, type Claim, type Lang, type Pair, type Story, type System, type Tie } from "./data";
+import { loadPlace, placesIn, savePlace, sectionsFor, stateName, type Place } from "./place";
 import { DocCard, DocView } from "./Doc";
 import { useFeed } from "./feed";
 import { setWords, words, type NewsWords } from "./words";
@@ -53,42 +54,105 @@ const ROLES = ["principal", "stakeholder", "commentator", "context"] as const;
 /** Up to two things a story showed: what its principal did or said first, then the rest, as recorded. */
 const showed = (t: Story) => { const lead = t.roles.find((r) => r.role === "principal")?.system; return [...t.claims.filter((c) => c.system === lead), ...t.claims.filter((c) => c.system !== lead)].slice(0, 2); };
 
+/** One story card. Under a section heading, so its title is an h3. */
+function StoryCard({ t, lang }: { t: Story; lang: Lang }) {
+  const w = words(lang);
+  return (
+    <article className="ds-card outlined ds-stack rvpn-story">
+      <p className="ds-caption">{t.outlet.name[lang]} · <When lang={lang} on={t.date} /></p>
+      <h3 className="ds-title-large"><a href={t.url}><Out text={t.title[lang]} /></a></h3>
+      <dl className="rvpn-roles">
+        {ROLES.filter((r) => t.roles.some((x) => x.role === r)).map((r) => (
+          <div key={r}>
+            <dt className="ds-label-large">{w.role[r]}</dt>
+            <dd>{t.roles.filter((x) => x.role === r).map((x, i) => <span key={x.system.id}>{i > 0 && ", "}<Name lang={lang} s={x.system} /></span>)}</dd>
+          </div>
+        ))}
+      </dl>
+      {t.claims.length > 0 && (
+        <>
+          <h4 className="ds-label-large">{w.showed}</h4>
+          <ul className="rvpn-plain">{showed(t).map((c) => <li key={c.id}>{c.text[lang]}</li>)}</ul>
+        </>
+      )}
+    </article>
+  );
+}
+
+const PAGE = 5;
+/** A section of the home: its first few stories and an in-place More. A section with nothing is left out. */
+function StorySection({ id, title, list, lang }: { id: string; title: string; list: Story[]; lang: Lang }) {
+  const w = words(lang), [n, setN] = useState(PAGE);
+  if (!list.length) return null;
+  return (
+    <section className="ds-stack rvpn-section" aria-labelledby={id}>
+      <h2 id={id} className="ds-headline-small">{title}</h2>
+      {list.slice(0, n).map((t) => <StoryCard key={t.id} t={t} lang={lang} />)}
+      {list.length > n && <button type="button" className="ds-btn tonal rvpn-more" onClick={() => setN(n + PAGE * 2)}>{w.moreStories.replace("{n}", String(list.length - n))}</button>}
+    </section>
+  );
+}
+
+/** The visitor's state and city, saved only in this browser. Offers only places that have a story. */
+function PlaceBar({ lang, place, onChange }: { lang: Lang; place: Place | null; onChange: (p: Place | null) => void }) {
+  const w = words(lang), { states, cities } = placesIn(STORIES);
+  const byName = [...states].sort((a, b) => stateName(a, lang).localeCompare(stateName(b, lang), lang));
+  const cityList = place ? [...(cities.get(place.state) ?? [])].sort((a, b) => a.localeCompare(b)) : [];
+  return (
+    <section className="rvpn-place" aria-labelledby="place-h">
+      <h2 id="place-h" className="ds-title-medium">{w.placeTitle}</h2>
+      <div className="rvpn-place-fields">
+        <div className="ds-field">
+          <label htmlFor="place-state">{w.placeState}</label>
+          <select id="place-state" className="ds-select" value={place?.state ?? ""} onChange={(e) => onChange(e.target.value ? { state: e.target.value, city: "" } : null)}>
+            <option value="">{w.placeNone}</option>
+            {byName.map((c) => <option key={c} value={c}>{stateName(c, lang)}</option>)}
+          </select>
+        </div>
+        {cityList.length > 0 && (
+          <div className="ds-field">
+            <label htmlFor="place-city">{w.placeCity}</label>
+            <select id="place-city" className="ds-select" value={place?.city ?? ""} onChange={(e) => place && onChange({ state: place.state, city: e.target.value })}>
+              <option value="">{w.placeAnyCity}</option>
+              {cityList.map((c) => <option key={c} value={c}>{c}</option>)}
+            </select>
+          </div>
+        )}
+      </div>
+      <p className="ds-body-small ds-variant">{w.placeNote}</p>
+    </section>
+  );
+}
+
 /** The news home. Its fixed text is the same while the feed is on its way (`children` then stand where the stories go). */
 function NewsHome({ lang, busy, children }: { lang: Lang; busy?: boolean; children?: ReactNode }) {
   const w = words(lang);
-  // Signed in with a saved result (docs/adr/0007): best match first, never hidden, and one tap back to newest first.
+  // Signed in with a saved result (docs/adr/0007): best match first inside each section, never hidden, and one tap back to newest first.
   const scores = useMyScores(lang), [newest, setNewest] = useState(false);
+  const [place, setPlace] = useState<Place | null>(null);
+  useEffect(() => setPlace(loadPlace()), []);
+  const pick = (p: Place | null) => { setPlace(p); savePlace(p); };
   const mine = !!scores && FACET_TERMS.length > 0 && !newest;
-  const stories = mine ? orderFor(STORIES, scores, FACET_TERMS) : STORIES;
+  const sec = sectionsFor(STORIES, place), ord = (l: Story[]) => (mine ? orderFor(l, scores, FACET_TERMS) : l);
+  const state = place ? stateName(place.state, lang) : "";
   return (
     <main id="main" className="ds-container ds-stack rvpn-page" aria-busy={busy || undefined}>
-      <h1 className="ds-headline-large">{w.news}</h1>
+      <h1 className="ds-headline-large">{mine ? w.forYou : w.news}</h1>
       <p className="ds-body-large ds-variant">{w.newsLede}</p>
+      {!children && <PlaceBar lang={lang} place={place} onChange={pick} />}
       <HomeConnections lang={lang} />
       {scores && FACET_TERMS.length > 0 && !children ? (
         <p className="ds-body-medium ds-variant rvpn-order" role="status">{mine ? w.orderedMine : w.orderedNewest}{" "}
           <button type="button" className="ds-btn text" onClick={() => setNewest(!newest)}>{mine ? w.showNewest : w.showMine}</button></p>
       ) : null}
-      {children ?? stories.map((t) => (
-        <article key={t.id} className="ds-card outlined ds-stack rvpn-story">
-          <p className="ds-caption">{t.outlet.name[lang]} · <When lang={lang} on={t.date} /></p>
-          <h2 className="ds-title-large"><a href={t.url}><Out text={t.title[lang]} /></a></h2>
-          <dl className="rvpn-roles">
-            {ROLES.filter((r) => t.roles.some((x) => x.role === r)).map((r) => (
-              <div key={r}>
-                <dt className="ds-label-large">{w.role[r]}</dt>
-                <dd>{t.roles.filter((x) => x.role === r).map((x, i) => <span key={x.system.id}>{i > 0 && ", "}<Name lang={lang} s={x.system} /></span>)}</dd>
-              </div>
-            ))}
-          </dl>
-          {t.claims.length > 0 && (
-            <>
-              <h3 className="ds-label-large">{w.showed}</h3>
-              <ul className="rvpn-plain">{showed(t).map((c) => <li key={c.id}>{c.text[lang]}</li>)}</ul>
-            </>
-          )}
-        </article>
-      ))}
+      {children ?? (
+        <>
+          <StorySection key={`l${place?.state}${place?.city}`} id="sec-local" title={`${w.secLocal}: ${place?.city}`} list={ord(sec.local)} lang={lang} />
+          <StorySection key={`s${place?.state}`} id="sec-state" title={`${w.secState}: ${state}`} list={ord(sec.state)} lang={lang} />
+          <StorySection id="sec-country" title={w.secCountry} list={ord(sec.country)} lang={lang} />
+          <StorySection id="sec-other" title={w.secOther} list={ord(sec.other)} lang={lang} />
+        </>
+      )}
     </main>
   );
 }

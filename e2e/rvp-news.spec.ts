@@ -10,7 +10,7 @@ test.beforeEach(({ page }) => serveFeed(page));
 test("rvp news: home to a system and back without a reload; the header never re-mounts", async ({ page }) => {
   await go(page, "/");
   await expect(page.locator("h1")).toHaveText("News");
-  await expect(page.locator(".rvpn-story")).toHaveCount(43);
+  await expect(page.locator(".rvpn-story")).toHaveCount(9);
   await page.evaluate(() => { (window as unknown as { __same: boolean }).__same = true; (document.querySelector(".rvpn-bar") as HTMLElement).dataset.kept = "1"; });
   await page.locator(".rvpn-links a", { hasText: "Systems" }).click();
   await expect(page).toHaveURL(/\/systems\/$/);
@@ -165,4 +165,19 @@ test("rvp news: a former tie reads in the past on both pages and is not drawn", 
     expect((await row.locator("dt").boundingBox())!.height).toBeGreaterThanOrEqual(48);
     await expect(row.locator("dd")).toHaveText([line]);
   }
+});
+
+// Local, State, Country (design/specs/rvp-news.md): the visitor's place is saved only in this browser.
+test("rvp news: a chosen place makes Local and State sections, is remembered, and nothing is hidden", async ({ page }) => {
+  await go(page, "/");
+  await expect(page.getByRole("heading", { name: "Local", exact: false })).toHaveCount(0);
+  await page.getByLabel("State", { exact: true }).selectOption("US-CA");
+  await page.getByLabel("City", { exact: true }).selectOption("Los Angeles");
+  await expect(page.getByRole("heading", { level: 2, name: "Local: Los Angeles" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "State: California" })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 2, name: "Local: Los Angeles" })).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem("rvp-place"))).toContain("US-CA");
+  await page.getByLabel("State", { exact: true }).selectOption("");
+  await expect(page.getByRole("heading", { level: 2, name: /^Local/ })).toHaveCount(0);
 });
