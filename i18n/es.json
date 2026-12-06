@@ -785,6 +785,116 @@
     "systemDescription": "Lo que las noticias registran sobre {name}: con qué cuenta, qué elige cuando tiene que escoger y cómo actúa.",
     "loading": "Cargando…",
     "loadError": "No se pudieron cargar las noticias.",
+    "retry": "Intentar de nuevo",
+    "orderedMine": "Primero aparecen las noticias más afines a su resultado. Todas las noticias siguen aquí.",
+    "orderedNewest": "Las más recientes primero.",
+    "showNewest": "Ver las más recientes primero",
+    "showMine": "Ordenar según mi resultado",
+    "account": "Cuenta",
+    "testShort": "Prueba"
+  },
+  "rvpAccount": {
+    "saveTitle": "Guardar este resultado",
+    "saveLede": "No se ha guardado nada del test. Si quiere guardar este resultado, cree una cuenta con su correo. El resultado se guarda cuando escriba el código que le enviaremos.",
+    "signinTitle": "Iniciar sesión",
+    "signinLine": "Escriba su correo y le enviaremos un código. No hay contraseña.",
+    "email": "Correo",
+    "honeypot": "Deje esto vacío",
+    "sendCode": "Enviarme un código",
+    "whatWeKeep": "Guardamos su correo y sus puntajes, y usamos los puntajes solo para ordenar las noticias que usted ve.",
+    "termsLink": "Términos y privacidad",
+    "haveAccount": "¿Ya tiene cuenta? Inicie sesión",
+    "newAccount": "¿Primera vez aquí? Cree una cuenta",
+    "codeTitle": "Revise su correo",
+    "codeSent": "Si {email} puede recibir códigos, ya le enviamos uno. Vence en 10 minutos.",
+    "codeLabel": "Código de 8 dígitos",
+    "changeEmail": "Usar otro correo",
+    "resendIn": "Podrá pedir un código nuevo en {s} segundos.",
+    "resendReady": "Ya puede pedir un código nuevo.",
+    "resend": "Enviar un código nuevo",
+    "resent": "Ya le enviamos un código nuevo.",
+    "notThere": "¿No le llegó? Revise la carpeta de spam.",
+    "errEmail": "Escriba un correo como nombre@ejemplo.com.",
+    "errCode": "Ese código no es válido. Revíselo e inténtelo de nuevo.",
+    "errTooMany": "Demasiados intentos. Pida un código nuevo.",
+    "errExpired": "Ese código venció. Pida un código nuevo.",
+    "serverError": "Hubo un error de nuestra parte. Inténtelo de nuevo en un minuto.",
+    "signedOutTry": "Se cerró su sesión. Inicie sesión otra vez para guardar este resultado.",
+    "saveFailed": "No pudimos guardar el resultado. Inténtelo de nuevo.",
+    "saveLimit": "Esta cuenta llegó al límite de resultados de hoy.",
+    "keepResult": "Guardar este resultado",
+    "tapLede": "Ya inició sesión. ¿Guardar este resultado en su cuenta?",
+    "saved": "Resultado guardado",
+    "savedLine": "Este resultado está en su cuenta.",
+    "viewAccount": "Su cuenta",
+    "goAccount": "Ir a su cuenta",
+    "signIn": "Iniciar sesión",
+    "continue": "Continuar",
+    "noAccountYet": "¿Aún no tiene cuenta? Para crear una, primero haga el test.",
+    "takeTest": "Hacer el test",
+    "accountTitle": "Su cuenta",
+    "signedInAs": "Sesión iniciada como {email}.",
+    "resultsTitle": "Sus resultados",
+    "noResults": "Aún no hay resultados guardados.",
+    "usedFor": "Su resultado más reciente ordena las noticias de la página Noticias. Todas siguen visibles y solo usted ve su resultado.",
+    "dataTitle": "Sus datos",
+    "download": "Descargar mis datos",
+    "deleteLine": "Al eliminar su cuenta se borran su correo y todos los resultados guardados. No se puede deshacer.",
+    "typeWord": "Escriba {word} para confirmar",
+    "errWord": "Escriba {word} en mayúsculas.",
+    "deleteAccount": "Eliminar mi cuenta",
+    "freshLine": "Por seguridad, primero le enviaremos un código nuevo.",
+    "deletedTitle": "Su cuenta fue eliminada",
+    "deletedLine": "Se borraron su correo y sus resultados.",
+    "signOut": "Cerrar sesión",
+    "signedOutNote": "Cerró su sesión.",
+    "downloaded": "Descargado.",
+    "backToNews": "Volver a las noticias",
+    "freshTitle": "Confirme que es usted",
+    "networkError": "No pudimos llegar a su cuenta. Revise su conexión e inténtelo de nuevo.",
     "retry": "Intentar de nuevo"
+  },
+  "rvpTerms": {
+    "title": "Términos y privacidad",
+    "updated": "Última actualización: 5 de diciembre de 2026.",
+    "sections": [
+      {
+        "h": "Qué es el test",
+        "p": [
+          "El test RVP pregunta cómo suele usar los recursos, qué valora y cómo hace las cosas, y le asigna uno de 27 tipos. Sirve para conocerse mejor. No está validado ni es un instrumento científico, así que no debe usarse para decisiones clínicas, de contratación ni de ningún otro tipo sobre una persona."
+        ]
+      },
+      {
+        "h": "No se guarda nada si no crea una cuenta",
+        "p": [
+          "Hacer el test no envía nada a ningún lado. Sus respuestas se quedan en su navegador y su resultado queda solo en el enlace de la página. Si cierra la página sin crear una cuenta, no se guarda nada sobre usted ni sobre sus respuestas. No medimos el uso de las respuestas."
+        ]
+      },
+      {
+        "h": "Qué guarda una cuenta",
+        "p": [
+          "Si decide crear una cuenta, guardamos su correo, la fecha y su resultado: su tipo y los nueve puntajes que lo forman. Nunca guardamos sus respuestas a las preguntas. Se inicia sesión con un código que llega a su correo; no hay contraseña."
+        ]
+      },
+      {
+        "h": "Para qué se usa su resultado",
+        "p": [
+          "Usamos su resultado más reciente solo para ordenar las noticias de la página Noticias, para que primero aparezcan las más afines a lo que le importa. Todas las noticias se siguen mostrando. El orden se calcula en su navegador, así que no sabemos qué noticias lee. No vendemos sus datos ni mostramos anuncios, y su resultado no se comparte con nadie."
+        ]
+      },
+      {
+        "h": "Eliminar su cuenta",
+        "p": [
+          "Puede eliminar su cuenta cuando quiera desde la página de su cuenta. Eso borra de inmediato su correo y todos los resultados guardados; no se puede deshacer. También puede descargar una copia de todo lo que guardamos antes de eliminarla."
+        ]
+      },
+      {
+        "h": "Contacto",
+        "p": [
+          "Preguntas sobre estos términos o sus datos: admin@squared.pro."
+        ]
+      }
+    ],
+    "goTest": "Ir a la prueba"
   }
 }

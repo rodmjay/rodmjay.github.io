@@ -9,7 +9,7 @@ export type Lang = "en" | "es";
 export type Text = { en: string; es: string };
 export type Role = "principal" | "stakeholder" | "commentator" | "context";
 export type System = { id: string; slug: string; name: Text; kind: string; qid: string | null; hasPage: boolean; article: { en?: string; es?: string }; plural: boolean };
-export type Story = { id: string; url: string; date: string | null; title: Text; outlet: System; author: System | null; roles: { system: System; role: Role }[]; claims: Claim[] };
+export type Story = { id: string; url: string; date: string | null; title: Text; outlet: System; author: System | null; roles: { system: System; role: Role }[]; claims: Claim[]; terms: string[] };
 export type Claim = { id: string; system: System; about: System | null; cat: string; link: string | null; attr: string; text: Text; quote: string | null; speaker: System | null; story: Story; on: string | null };
 export type Pair = { system: System; winner: Text; loser: Text; kind: "stated" | "revealed"; event: Text | null; on: string | null; claim: Claim };
 export type Event = { actor: System; type: string; target: System | null; what: Text | null; on: string; claim: Claim };
@@ -22,7 +22,7 @@ export type Gap = { held: number; reversed: number; untested: number; enough: bo
 export type Words = { headlines: Record<string, Partial<Text>>; names: Record<string, Text>; articles: Record<string, { en?: string; es?: string }>; plural: string[]; ownWords: Record<string, string>; claims: Record<string, string>; phrases: Record<string, string> };
 export type Db = {
   systems: { id: string; name: string; kind: string; qid: string | null }[];
-  sources: { id: string; url: string; outlet: string; author: string | null; date: string | null; roles: { s: string; r: string }[] }[];
+  sources: { id: string; url: string; outlet: string; author: string | null; date: string | null; roles: { s: string; r: string }[]; terms?: string[] }[];
   claims: { id: string; s: string; o: string | null; cat: string; attr: string; text: string; quote: string | null; src: string; on: string | null; link?: string }[];
   pairs: { s: string; w: string; l: string; kind: string; ev: string | null; on: string | null; c: string }[];
   events: { a: string; type: string; t: string | null; tt: string | null; on: string; c: string }[];
@@ -32,7 +32,9 @@ export type Db = {
   gaps: { s: string; held: number; reversed: number; untested: number; enough: boolean }[];
 };
 /** What the feed function answers (rpv/functions/rvp-feed in the personal repo; the SQL is Database Administrator's). */
-export type Feed = { v: 1; db: Db; words: Words; docs?: Docs };
+/** facets: the reviewed map from the test's nine facets to story topics (ADR 0007), used only to order a signed-in person's stories. */
+export type FacetTerm = { facet: string; term: string; weight: number };
+export type Feed = { v: 1; db: Db; words: Words; docs?: Docs; facets?: FacetTerm[] };
 /** Batch 17 (rpv 0017): a system's structured document and its effective JSON Schema; field types and sections are fixed. */
 export type FieldType = "text" | "amount" | "date" | "rule" | "system" | "holders" | "systems" | "choice";
 export type Field = { title: string; "x-title-es": string; "x-type": FieldType; "x-section": string; "x-priority": number };
@@ -45,6 +47,7 @@ type Member = { member: System; parent: System; kind: string; story: Story; end:
 
 /** Stories, newest first; the ones with no recorded date go last, in the feed's order. */
 export let STORIES: Story[] = [];
+export let FACET_TERMS: FacetTerm[] = [];
 export let SYSTEMS: System[] = [];
 /** Every drawn tie, once per pair, direction and kind: current ones only. Appearing in the same story is not one (design/specs/rvp-news.md). */
 export let TIES: Tie[] = [];
@@ -62,7 +65,8 @@ class Skip extends Error {}
 const keep = <T, U>(rows: T[], f: (row: T) => U): U[] => rows.flatMap((row) => { try { return [f(row)]; } catch (e) { if (e instanceof Skip) return []; throw e; } });
 
 /** Reads a feed into the bindings above and returns what was wrong with it (nothing, for a clean feed). */
-export function load({ db, words, docs }: Feed, strict = false): string[] {
+export function load({ db, words, docs, facets }: Feed, strict = false): string[] {
+  FACET_TERMS = Array.isArray(facets) ? facets.filter((f) => typeof f?.facet === "string" && typeof f.term === "string" && typeof f.weight === "number") : [];
   const bad: string[] = [];
   const skip = (why: string): never => { bad.push(why); throw new Skip(why); };
   const es = (en: string | null): Text | null => {
@@ -103,7 +107,8 @@ export function load({ db, words, docs }: Feed, strict = false): string[] {
     if (!title?.es?.trim()) bad.push(`story ${o.id}: no Spanish headline`);
     if (!/^https:\/\//.test(o.url)) skip(`story ${o.id}: the link must be https`);
     storyById.set(o.id, { id: o.id, url: o.url, date: o.date, title: { en, es: title?.es?.trim() || en }, outlet: sys(o.outlet, `story ${o.id} outlet`),
-      author: o.author ? sys(o.author, `story ${o.id} author`) : null, roles: o.roles.map((r) => ({ system: sys(r.s, `story ${o.id} role`), role: r.r as Role })), claims: [] });
+      author: o.author ? sys(o.author, `story ${o.id} author`) : null, roles: o.roles.map((r) => ({ system: sys(r.s, `story ${o.id} role`), role: r.r as Role })), claims: [],
+      terms: Array.isArray(o.terms) ? o.terms.filter((x) => typeof x === "string") : [] });
   });
 
   claimById = new Map<string, Claim>();

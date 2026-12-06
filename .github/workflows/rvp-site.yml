@@ -25,6 +25,9 @@ concurrency:
 
 env:
   NEXT_TELEMETRY_DISABLED: "1"
+  # The test's accounts (docs/adr/0007): on in pull-request checks; on main only once Security, Compliance and Designer pass
+  # them and the repo variable RVP_ACCOUNTS=1 is set.
+  RVP_ACCOUNTS: ${{ (vars.RVP_ACCOUNTS == '1' || github.ref != 'refs/heads/main') && '1' || '' }}
 
 jobs:
   # Not named `build`: that is the required check on main, and it must stay azure-swa.yml's alone.
@@ -52,10 +55,10 @@ jobs:
       # headers) and scripts/postbuild.mjs (no inline script, nothing the CSP would block).
       - name: Build the RVP site
         run: npm run build:rvp-site
-      - name: Browser tests (the news, the test, links stay on this host, 404, Spanish, accessibility)
+      - name: Browser tests (the news, the test, accounts, links stay on this host, 404, Spanish, accessibility)
         run: |
           npx playwright install --with-deps chromium
-          CI=1 npx playwright test e2e/rvp-site.spec.ts e2e/rvp-news.spec.ts e2e/rvp.spec.ts
+          CI=1 npx playwright test e2e/rvp-site.spec.ts e2e/rvp-news.spec.ts e2e/rvp.spec.ts e2e/rvp-account.spec.ts
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: rvp-site

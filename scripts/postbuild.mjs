@@ -44,9 +44,9 @@ rmSync(join(OUT, "404"), { recursive: true, force: true });
 // Discover SLC ships only where DISCOVER_ON=1 (staging and checks; production once the reviews pass and DISCOVER_LIVE=1).
 if (process.env.DISCOVER_ON !== "1") for (const d of ["slc", "es/slc"]) rmSync(join(OUT, d), { recursive: true, force: true });
 // RVP lives only on rvp.squared.pro (docs/adr/0007). The RVP site build (RVP_SITE=1) has its own config and file list,
-// written by scripts/rvp-site.mjs before this runs; the personal site drops the RVP style sheet Next copied from public/.
+// written by scripts/rvp-site.mjs before this runs; the personal site drops the RVP style sheets Next copied from public/.
 const RVP_SITE = process.env.RVP_SITE === "1";
-if (!RVP_SITE) rmSync(join(OUT, "rvpn.css"), { force: true });
+if (!RVP_SITE) for (const f of ["rvpn.css", "rvp-account.css"]) rmSync(join(OUT, f), { force: true });
 walk(OUT);
 for (const f of RVP_SITE ? ["404.html", "index.html", "es/index.html", "systems/index.html", "es/systems/index.html", "test/index.html", "es/test/index.html", "robots.txt", "staticwebapp.config.json"]
   : ["404.html", "index.html", "es/index.html", "blog/feed.xml", "es/blog/feed.xml", "sitemap.xml", "robots.txt", "staticwebapp.config.json"])

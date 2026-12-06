@@ -6,6 +6,7 @@ import type { Metadata } from "next";
 import { HTML_LANG, SITE, asset, dict } from "@/lib/site.mjs";
 import { LANG_SRC } from "@/lib/langscript.mjs";
 import { BASE as TEST } from "@/rvp/data";
+import { ACCOUNTS } from "@/rvp/account/flag";
 import { Header } from "./Header";
 import { BASE, newsUrl, type Lang } from "./data";
 import type { NewsWords } from "./words";
@@ -45,15 +46,16 @@ export function NewsLayout({ lang, children }: { lang: Lang; children: ReactNode
         <link rel="stylesheet" href="/ds/fonts.css" />
         <link rel="stylesheet" href={asset("ds/rvp.css")} />
         <link rel="stylesheet" href={asset("rvpn.css")} />
+        {ACCOUNTS ? <link rel="stylesheet" href={asset("rvp-account.css")} /> : null}
       </head>
       <body className="ds rvpn">
         <a className="rvpn-skip" href="#main">{d.nav.skip}</a>
-        <Header lang={lang} base={BASE} test={TEST[lang]}
-          w={{ name: w.name, home: w.home, label: w.label, news: w.news, systems: w.systems, test: w.test, language: d.nav.language }} />
+        <Header lang={lang} base={BASE} test={TEST[lang]} account={ACCOUNTS ? `${BASE[lang]}account/` : null}
+          w={{ name: w.name, home: w.home, label: w.label, news: w.news, systems: w.systems, test: w.test, testShort: w.testShort, account: w.account, language: d.nav.language }} />
         {children}
         <footer className="rvpn-foot">
           <p className="ds-title-small">{w.name}</p>
-          <p className="ds-body-medium"><a href={`${HOME}${lang === "en" ? "/privacy/" : "/privacy/es/"}`}>{w.privacy}</a></p>
+          <p className="ds-body-medium"><a href={ACCOUNTS ? `${BASE[lang]}terms/` : `${HOME}${lang === "en" ? "/privacy/" : "/privacy/es/"}`}>{ACCOUNTS ? d.rvpTerms.title : w.privacy}</a></p>
         </footer>
       </body>
     </html>

@@ -2,10 +2,12 @@
 // RVP System's three pages (design/specs/rvp-news.md): the news home, the systems index and one page per system.
 // Rendered in the browser from the live feed (feed.ts, docs/adr/0006): the built page is only the frame. A section with nothing recorded is left out: no placeholders. Off these pages on purpose:
 // photos, article text, scores and confidence numbers, and any chart but the web of systems (Web.tsx).
-import { Suspense, useEffect, type ReactNode } from "react";
+import { orderFor } from "../account/order";
+import { useMyScores } from "@/rvp/account/slots";
+import { Suspense, useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { STORIES, SYSTEMS, belong, connections, docOf, former, groupOf, newsUrl, profile, systemBySlug, systemUrl, type Claim, type Lang, type Pair, type Story, type System, type Tie } from "./data";
+import { FACET_TERMS, STORIES, SYSTEMS, belong, connections, docOf, former, groupOf, newsUrl, profile, systemBySlug, systemUrl, type Claim, type Lang, type Pair, type Story, type System, type Tie } from "./data";
 import { DocCard, DocView } from "./Doc";
 import { useFeed } from "./feed";
 import { setWords, words, type NewsWords } from "./words";
@@ -54,12 +56,20 @@ const showed = (t: Story) => { const lead = t.roles.find((r) => r.role === "prin
 /** The news home. Its fixed text is the same while the feed is on its way (`children` then stand where the stories go). */
 function NewsHome({ lang, busy, children }: { lang: Lang; busy?: boolean; children?: ReactNode }) {
   const w = words(lang);
+  // Signed in with a saved result (docs/adr/0007): best match first, never hidden, and one tap back to newest first.
+  const scores = useMyScores(lang), [newest, setNewest] = useState(false);
+  const mine = !!scores && FACET_TERMS.length > 0 && !newest;
+  const stories = mine ? orderFor(STORIES, scores, FACET_TERMS) : STORIES;
   return (
     <main id="main" className="ds-container ds-stack rvpn-page" aria-busy={busy || undefined}>
       <h1 className="ds-headline-large">{w.news}</h1>
       <p className="ds-body-large ds-variant">{w.newsLede}</p>
       <HomeConnections lang={lang} />
-      {children ?? STORIES.map((t) => (
+      {scores && FACET_TERMS.length > 0 && !children ? (
+        <p className="ds-body-medium ds-variant rvpn-order" role="status">{mine ? w.orderedMine : w.orderedNewest}{" "}
+          <button type="button" className="ds-btn text" onClick={() => setNewest(!newest)}>{mine ? w.showNewest : w.showMine}</button></p>
+      ) : null}
+      {children ?? stories.map((t) => (
         <article key={t.id} className="ds-card outlined ds-stack rvpn-story">
           <p className="ds-caption">{t.outlet.name[lang]} · <When lang={lang} on={t.date} /></p>
           <h2 className="ds-title-large"><a href={t.url}><Out text={t.title[lang]} /></a></h2>
