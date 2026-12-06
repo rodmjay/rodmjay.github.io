@@ -669,6 +669,9 @@
     "noDate": "Sin fecha",
     "in1": "En 1 noticia",
     "inN": "En {n} noticias",
+    "docNotFound": "No encontrado",
+    "docChecked": "{source}, consultado el {date}",
+    "units": { "seats": "escaños", "years": "años", "Republican": "republicanos", "Democrat": "demócratas", "Independent": "independientes" },
     "showed": "Qué mostró",
     "role": {
       "principal": "Quién actuó",

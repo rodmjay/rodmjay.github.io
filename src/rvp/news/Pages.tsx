@@ -5,7 +5,8 @@
 import { Suspense, useEffect, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { STORIES, SYSTEMS, belong, connections, former, groupOf, newsUrl, profile, systemBySlug, systemUrl, type Claim, type Lang, type Pair, type Story, type System, type Tie } from "./data";
+import { STORIES, SYSTEMS, belong, connections, docOf, former, groupOf, newsUrl, profile, systemBySlug, systemUrl, type Claim, type Lang, type Pair, type Story, type System, type Tie } from "./data";
+import { DocCard, DocView } from "./Doc";
 import { useFeed } from "./feed";
 import { setWords, words, type NewsWords } from "./words";
 import { Web } from "./Web";
@@ -162,7 +163,7 @@ function SystemsIndex({ lang }: { lang: Lang }) {
           <ul className="ds-card outlined ds-list" role="list">
             {list.map((s) => {
               const n = profile(s).stories.length;
-              return <li key={s.id}><Link href={systemUrl(lang, s)} className="ds-list-item interactive"><span className="text"><span className="headline">{s.name[lang]}</span><span className="supporting">{n === 1 ? w.in1 : fill(w.inN, { n })}</span></span></Link></li>;
+              return <li key={s.id}><Link href={systemUrl(lang, s)} className="ds-list-item interactive"><span className="text"><span className="headline">{s.name[lang]}</span><span className="supporting"><DocCard lang={lang} s={s} />{n > 0 && docOf(s) && " · "}{n === 0 ? null : n === 1 ? w.in1 : fill(w.inN, { n })}</span></span></Link></li>;
             })}
           </ul>
         </section>
@@ -207,6 +208,7 @@ function SystemPage({ lang, s }: { lang: Lang; s: System }) {
     <main id="main" className="ds-container ds-stack rvpn-page wide">
       <p><Link href={newsUrl(lang, "systems")} className="rvpn-back">{w.systems}</Link></p>
       <header><p className="ds-overline">{w.kind[kind]}</p><h1 className="ds-headline-large">{s.name[lang]}</h1></header>
+      <DocView lang={lang} s={s} />
       {p.resources.length > 0 && (
         <Section id="resources" title={w.resources} sub={w.resourcesSub}>
           <ul className="ds-card outlined ds-list" role="list">
