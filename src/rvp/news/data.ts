@@ -9,8 +9,10 @@ import { match } from "../account/order.ts";
 export type Lang = "en" | "es";
 export type Text = { en: string; es: string };
 export type Role = "principal" | "stakeholder" | "commentator" | "context";
-export type System = { id: string; slug: string; name: Text; kind: string; qid: string | null; power: number | null; seen: string | null; hasPage: boolean; article: { en?: string; es?: string }; plural: boolean };
-export type Story = { id: string; url: string; date: string | null; title: Text; outlet: System; author: System | null; roles: { system: System; role: Role }[]; claims: Claim[]; terms: string[]; place: { country: string | null; region: string | null; locality: string | null } };
+/** A picture: an outlet's lead image (hot-linked, credited) or a licensed one (Commons, with license and author). */
+export type Pic = { u: string; w?: number; h?: number; alt?: string; cap?: string; credit?: string; page?: string; license?: string; author?: string; attr?: string; role?: string };
+export type System = { pic?: Pic; id: string; slug: string; name: Text; kind: string; qid: string | null; power: number | null; seen: string | null; hasPage: boolean; article: { en?: string; es?: string }; plural: boolean };
+export type Story = { pic?: Pic; id: string; url: string; date: string | null; title: Text; outlet: System; author: System | null; roles: { system: System; role: Role }[]; claims: Claim[]; terms: string[]; place: { country: string | null; region: string | null; locality: string | null } };
 export type Claim = { id: string; system: System; about: System | null; cat: string; link: string | null; attr: string; text: Text; quote: string | null; speaker: System | null; story: Story; on: string | null };
 export type Pair = { system: System; winner: Text; loser: Text; kind: "stated" | "revealed"; event: Text | null; on: string | null; claim: Claim };
 export type Event = { actor: System; type: string; target: System | null; what: Text | null; on: string; claim: Claim };
@@ -37,7 +39,7 @@ export type Db = {
 export type FacetTerm = { facet: string; term: string; weight: number };
 /** rpv 0030 (Batch 29): the articles grouped into stories by rule; `titles` is a hand-set title or the first headline. */
 export type StoryFeed = { list: { id: string; from?: string; to?: string; sources: string[] }[]; titles: Record<string, Partial<Text>> };
-export type Feed = { v: 1; db: Db; words: Words; docs?: Docs; facets?: FacetTerm[]; stories?: StoryFeed };
+export type Feed = { v: 1; db: Db; words: Words; docs?: Docs; facets?: FacetTerm[]; stories?: StoryFeed; images?: { sources?: Record<string, Pic>; systems?: Record<string, Pic> } };
 /** A story: the articles (each a `Story` above, one outlet's piece) that tell the same news, earliest first. */
 export type Hub = { id: string; title: Text; from: string | null; to: string | null; sources: Story[] };
 /** Batch 17 (rpv 0017): a system's structured document and its effective JSON Schema; field types and sections are fixed. */
@@ -73,7 +75,7 @@ class Skip extends Error {}
 const keep = <T, U>(rows: T[], f: (row: T) => U): U[] => rows.flatMap((row) => { try { return [f(row)]; } catch (e) { if (e instanceof Skip) return []; throw e; } });
 
 /** Reads a feed into the bindings above and returns what was wrong with it (nothing, for a clean feed). */
-export function load({ db, words, docs, facets, stories }: Feed, strict = false): string[] {
+export function load({ db, words, docs, facets, stories, images }: Feed, strict = false): string[] {
   FACET_TERMS = Array.isArray(facets) ? facets.filter((f) => typeof f?.facet === "string" && typeof f.term === "string" && typeof f.weight === "number") : [];
   const bad: string[] = [];
   const skip = (why: string): never => { bad.push(why); throw new Skip(why); };
@@ -103,6 +105,9 @@ export function load({ db, words, docs, facets, stories }: Feed, strict = false)
   // Systems only a document names (offices, committees) come with the docs; their names are already the display names.
   for (const s of docs?.systems ?? []) if (!byId.has(s.id)) byId.set(s.id, { id: s.id, slug: slugify(s.name), name: { en: s.name, es: s.es ?? s.name }, kind: s.kind, qid: null, power: null, seen: null, hasPage: false, article: {}, plural: false });
   BY_ID = byId;
+  // Batch 30: only https pictures; anything else is dropped, never shown.
+  const pic = (p: Pic | undefined) => (p && typeof p.u === "string" && /^https:\/\//.test(p.u) ? p : undefined);
+  for (const [id, p] of Object.entries(images?.systems ?? {})) { const s = byId.get(id); if (s) s.pic = pic(p); }
   const sys = (id: string | null, where: string): System => {
     const s = id ? byId.get(id) : undefined;
     if (!s) return skip(`${where}: unknown system ${id}`);
@@ -117,7 +122,7 @@ export function load({ db, words, docs, facets, stories }: Feed, strict = false)
     storyById.set(o.id, { id: o.id, url: o.url, date: o.date, title: { en, es: title?.es?.trim() || en }, outlet: sys(o.outlet, `story ${o.id} outlet`),
       author: o.author ? sys(o.author, `story ${o.id} author`) : null, roles: o.roles.map((r) => ({ system: sys(r.s, `story ${o.id} role`), role: r.r as Role })), claims: [],
       terms: Array.isArray(o.terms) ? o.terms.filter((x) => typeof x === "string") : [],
-      place: { country: o.country ?? null, region: o.region ?? null, locality: o.locality ?? null } });
+      place: { country: o.country ?? null, region: o.region ?? null, locality: o.locality ?? null }, pic: pic(images?.sources?.[o.id]) });
   });
 
   claimById = new Map<string, Claim>();
@@ -299,6 +304,9 @@ export const systemUrl = (lang: Lang, s: System) => `${newsUrl(lang, "systems")}
 /** A story's address: one built page serves every story (docs/adr/0006), like systems. */
 export const storyUrl = (lang: Lang, h: Hub) => `${newsUrl(lang, "story")}?id=${h.id}`;
 export const hubOf = (t: Story) => HUB_OF.get(t) as Hub;
+/** A story's lead picture: the largest one among its sources (Batch 30), with the source it came from for the credit. */
+export const hubPic = (h: Hub): { pic: Pic; from: Story } | null =>
+  h.sources.filter((t) => t.pic).map((t) => ({ pic: t.pic as Pic, from: t })).sort((a, b) => (b.pic.w ?? 0) * (b.pic.h ?? 0) - (a.pic.w ?? 0) * (a.pic.h ?? 0))[0] ?? null;
 export const hubById = (id: string) => HUBS.find((h) => h.id === id) ?? null;
 /** A headline without the outlet's tail (", Reuters reports", ", per AP", ", informa EFE"), so it reads as the story's, not one outlet's. */
 export const plain = (h: string) => h.replace(/,\s*(per [^,]+|informa [^,]+|según [^,]+|[^,]+ reports?)$/i, "").trim();

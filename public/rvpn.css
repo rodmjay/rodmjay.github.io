@@ -172,3 +172,13 @@ a.rvpn-node:focus-visible rect { stroke: var(--md-sys-color-primary); stroke-wid
 .rvpn-more { justify-self: start; min-height: 48px; }
 .rvpn-page  .rvpn-lead h3 a { text-decoration: none; }
 .rvpn-page  .rvpn-lead h3 a:hover { text-decoration: underline; }
+
+/* Batch 30 pictures: fixed frames so cards never jump; logos sit whole on a plain ground. */
+.rvpn-fig { margin: 0; display: grid; gap: var(--space-1); }
+.rvpn-pic { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--md-sys-shape-corner-medium, 12px); background: var(--md-sys-color-surface-container); }
+.rvpn-pic.logo { object-fit: contain; padding: var(--space-2); box-sizing: border-box; }
+.rvpn-syshead { display: flex; gap: var(--space-4); align-items: center; }
+.rvpn-fig.portrait { flex: none; width: 120px; }
+.rvpn-pic.portrait { aspect-ratio: 1; object-position: top; }
+.rvpn-pic.avatar { display: inline-block; width: 32px; aspect-ratio: 1; border-radius: 50%; vertical-align: middle; margin-inline-end: var(--space-2); object-position: top; }
+.rvpn-pic.avatar.logo { padding: 2px; }
