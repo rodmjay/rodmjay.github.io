@@ -835,7 +835,7 @@
     "signedInAs": "Sesión iniciada como {email}.",
     "resultsTitle": "Sus resultados",
     "noResults": "Aún no hay resultados guardados.",
-    "usedFor": "Su resultado más reciente ordena las noticias de la página de noticias. Todas siguen visibles y solo usted ve su resultado.",
+    "usedFor": "Su resultado más reciente ordena las noticias de la página Noticias. Todas siguen visibles y solo usted ve su resultado.",
     "dataTitle": "Sus datos",
     "download": "Descargar mis datos",
     "deleteLine": "Al eliminar su cuenta se borran su correo y todos los resultados guardados. No se puede deshacer.",
@@ -854,13 +854,13 @@
       {
         "h": "Qué es el test",
         "p": [
-          "El test RVP pregunta cómo suele usar los recursos, qué valora y cómo hace las cosas, y le asigna uno de 27 tipos. Sirve para reflexionar sobre sí. No está validado ni es un instrumento científico, así que no debe usarse para decisiones clínicas, de contratación ni de ningún otro tipo sobre una persona."
+          "El test RVP pregunta cómo suele usar los recursos, qué valora y cómo hace las cosas, y le asigna uno de 27 tipos. Sirve para conocerse mejor. No está validado ni es un instrumento científico, así que no debe usarse para decisiones clínicas, de contratación ni de ningún otro tipo sobre una persona."
         ]
       },
       {
         "h": "No se guarda nada si no crea una cuenta",
         "p": [
-          "Hacer el test no envía nada a ningún lado. Sus respuestas se quedan en su navegador y su resultado queda solo en el enlace de la página. Si cierra la página sin crear una cuenta, no se guarda nada sobre usted ni sobre sus respuestas. No analizamos las respuestas."
+          "Hacer el test no envía nada a ningún lado. Sus respuestas se quedan en su navegador y su resultado queda solo en el enlace de la página. Si cierra la página sin crear una cuenta, no se guarda nada sobre usted ni sobre sus respuestas. No medimos el uso de las respuestas."
         ]
       },
       {
@@ -872,7 +872,7 @@
       {
         "h": "Para qué se usa su resultado",
         "p": [
-          "Usamos su resultado más reciente solo para ordenar las noticias de la página de noticias, para que primero aparezcan las más afines a lo que le importa. Todas las noticias se siguen mostrando. El orden se calcula en su navegador, así que no sabemos qué noticias lee. No vendemos sus datos ni mostramos anuncios, y su resultado no se comparte con nadie."
+          "Usamos su resultado más reciente solo para ordenar las noticias de la página Noticias, para que primero aparezcan las más afines a lo que le importa. Todas las noticias se siguen mostrando. El orden se calcula en su navegador, así que no sabemos qué noticias lee. No vendemos sus datos ni mostramos anuncios, y su resultado no se comparte con nadie."
         ]
       },
       {
