@@ -287,7 +287,8 @@ function SystemPage({ lang, s }: { lang: Lang; s: System }) {
   return (
     <main id="main" className="ds-container ds-stack rvpn-page wide">
       <p><Link href={newsUrl(lang, "systems")} className="rvpn-back">{w.systems}</Link></p>
-      <header><p className="ds-overline">{w.kind[kind]}</p><h1 className="ds-headline-large">{s.name[lang]}</h1></header>
+      {/* A company reads "Public company" rather than "Organization" (Batch 23); other schemas are names of one body, so they keep the kind. */}
+      <header><p className="ds-overline">{docOf(s)?.schema.chain.includes("company") ? docOf(s)!.schema.title[lang] : w.kind[kind]}</p><h1 className="ds-headline-large">{s.name[lang]}</h1></header>
       <DocView lang={lang} s={s} />
       {p.resources.length > 0 && (
         <Section id="resources" title={w.resources} sub={w.resourcesSub}>
