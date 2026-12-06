@@ -76,7 +76,7 @@ test("rvp account: an old sign-in asks for a fresh code before deleting", async 
   await go(page, "/account/");
   await page.getByLabel("Type DELETE to confirm").fill("DELETE");
   await page.getByRole("button", { name: "Delete my account" }).click();
-  await expect(page.getByText("For your safety, we need a new code before this.")).toBeVisible();
+  await expect(page.getByText("To confirm it's you, we'll send a new code first.")).toBeVisible();
   await page.getByLabel("8-digit code").fill("12345678");
   await expect(page.locator("h1")).toHaveText("Your account is deleted");
 });
@@ -100,8 +100,8 @@ test("rvp account: signed in, stories that match come first; every story stays; 
 });
 
 test("rvp account: terms name no person and say what the test is, what's kept and what it's for", async ({ page }) => {
-  for (const [path, lines] of [["/terms/", ["isn't a validated or scientific instrument", "Nothing is saved unless you make an account", "ordering the stories", "delete your account"]],
-    ["/es/terms/", ["un instrumento validado ni científico", "No se guarda nada si no crea una cuenta", "ordenar las noticias", "eliminar su cuenta"]]] as const) {
+  for (const [path, lines] of [["/terms/", ["hasn't been validated and isn't a scientific instrument", "Nothing is saved unless you make an account", "order the stories", "delete your account"]],
+    ["/es/terms/", ["No está validado ni es un instrumento científico", "No se guarda nada si no crea una cuenta", "ordenar las noticias", "eliminar su cuenta"]]] as const) {
     await page.goto(path);
     const text = await page.locator("main").innerText();
     for (const l of lines) expect(text, path).toContain(l);

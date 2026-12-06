@@ -61,13 +61,19 @@ his name, say the test isn't validated or scientific, and say the results align 
    Compliance's call. Wording goes through the human-writing skill; Designer does the screens. The whole site stays
    noindex.
 
+## How the functions reach the database (Security, 12/5)
+
+The account functions connect with Supabase's injected `SUPABASE_DB_URL` (the `postgres` login), run each call as its own
+transaction with `set local role rvp_api` (or `rvp_admin`, `rvp_mailer`), check `current_user`, then call one `rvp.*`
+function. `authenticator` is a member of no `rvp` role, so nothing reached through the REST API can call them. The person
+is identified only by Supabase Auth checking their token; `rvp.gate`'s create or send answer never reaches the browser.
+
 ## Steps that need Rod
 
-- **Settings, one sitting (about 5 minutes):** on rpv-classifier, turn on Auth's Send Email hook and the 8-digit code
-  in the Supabase dashboard, the same switches set on the personal project on 11/25. The hook's secret goes straight
-  into the function's secrets; no agent sees it.
-- **One paste:** deploying the account functions to rpv-classifier (function deploys are not run from agent
-  sessions). Both go in one go-live paste with Security's pass on its hash.
+- **Keys:** a yes to create the `rvp-mail` key inside rpv-classifier's Vault (like DECISIONS row 797); nobody sees it.
+- **One go-live sitting**, after Security passes the paste's hash: write the key's fingerprint to psh's Key Vault, apply psh
+  Terraform (the `rvp` sender, the IdP and Notifications), set Auth on rpv-classifier (Send Email hook, 8-digit codes,
+  600 s expiry), and deploy the four functions. The `rvp.config` mode is changed by DBA afterwards, never by the paste.
 
 ## Rollout
 
