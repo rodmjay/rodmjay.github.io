@@ -10,6 +10,7 @@ import { useEffect, useRef, useState } from "react";
 import { emailOk, getSession, requestCode, saveResult, savedFragment, SESSION_EVENT, type Lang } from "./api";
 import { CodeStep } from "./CodeStep";
 import { BusyButton, CHECK, ErrorLine, Icon, type S } from "./ui";
+import { SIGNUP } from "./flag";
 
 type View = "loading" | "form" | "code" | "tap" | "done" | "line";
 const DRAFT = "rvp:draft";
@@ -83,6 +84,7 @@ export function SaveCard({ lang, s, accountHref, termsHref }: { lang: Lang; s: S
         <form className="acct-form" noValidate onSubmit={onSubmit}>
           <h2 className="ds-title-large" tabIndex={-1}>{mode === "new" ? s.saveTitle : s.signinTitle}</h2>
           <p className="ds-body-large">{mode === "new" ? s.saveLede : s.signinLine}</p>
+          {!SIGNUP && <div className="ds-banner" role="status"><p>{s.signupClosed}</p></div>}
           <div className="ds-field">
             <label htmlFor="acct-email">{s.email}</label>
             <input ref={emailInput} className="ds-input" id="acct-email" name="email" type="email" autoComplete="email" required value={email}
