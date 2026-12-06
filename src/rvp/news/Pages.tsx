@@ -7,7 +7,7 @@ import { useMyScores } from "@/rvp/account/slots";
 import { Suspense, useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { FACET_TERMS, STORIES, SYSTEMS, belong, connections, docOf, former, groupOf, newsUrl, profile, rolesIn, systemBySlug, systemUrl, type Claim, type Lang, type Pair, type Story, type System, type Tie } from "./data";
+import { FACET_TERMS, STORIES, SYSTEMS, belong, connections, sortSystems, type SystemSort, docOf, former, groupOf, newsUrl, profile, rolesIn, systemBySlug, systemUrl, type Claim, type Lang, type Pair, type Story, type System, type Tie } from "./data";
 import { loadPlace, placesIn, savePlace, sectionsFor, stateName, type Place } from "./place";
 import { DocCard, DocView } from "./Doc";
 import { useFeed } from "./feed";
@@ -228,13 +228,28 @@ function Belong({ lang }: { lang: Lang }) {
   );
 }
 
+const SORT_KEY = "rvp-systems-sort", SORTS: SystemSort[] = ["power", "mine", "recent", "az"];
+/** Power order unless the visitor chose another; the choice stays in this browser only. */
 function SystemsIndex({ lang }: { lang: Lang }) {
-  const w = words(lang);
+  const w = words(lang), scores = useMyScores(lang), canMine = !!scores && FACET_TERMS.length > 0;
+  const [sort, setSort] = useState<SystemSort>("power");
+  useEffect(() => { try { const v = localStorage.getItem(SORT_KEY) as SystemSort; if (SORTS.includes(v)) setSort(v); } catch { /* private mode: keep the default */ } }, []);
+  const mode = sort === "mine" && !canMine ? "power" : sort;
+  const pick = (v: SystemSort) => { setSort(v); try { localStorage.setItem(SORT_KEY, v); } catch { /* not saved */ } };
   return (
     <main id="main" className="ds-container ds-stack rvpn-page">
       <h1 className="ds-headline-large">{w.systems}</h1>
+      <div className="ds-field rvpn-sort">
+        <label htmlFor="systems-sort">{w.sortLabel}</label>
+        <select id="systems-sort" className="ds-select" value={mode} onChange={(e) => pick(e.target.value as SystemSort)}>
+          <option value="power">{w.sortPower}</option>
+          {canMine && <option value="mine">{w.sortMine}</option>}
+          <option value="recent">{w.sortRecent}</option>
+          <option value="az">{w.sortAz}</option>
+        </select>
+      </div>
       <Belong lang={lang} />
-      {GROUPS.map((g) => ({ g, list: SYSTEMS.filter((s) => groupOf(s) === g).sort((a, b) => a.name[lang].localeCompare(b.name[lang], lang)) })).filter((x) => x.list.length).map(({ g, list }) => (
+      {GROUPS.map((g) => ({ g, list: sortSystems(SYSTEMS.filter((s) => groupOf(s) === g), mode, lang, scores) })).filter((x) => x.list.length).map(({ g, list }) => (
         <section key={g} className="ds-stack" aria-labelledby={`g-${g}`}>
           <h2 className="ds-feed-title" id={`g-${g}`}>{w.group[g]}</h2>
           <ul className="ds-card outlined ds-list" role="list">

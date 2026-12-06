@@ -808,6 +808,11 @@
     "moreStories": "More ({n} left)",
     "orderedNewest": "Newest first.",
     "showNewest": "Show newest first",
+    "sortLabel": "Sort by",
+    "sortPower": "Power",
+    "sortMine": "For you",
+    "sortRecent": "Recent",
+    "sortAz": "A to Z",
     "showMine": "Show my order",
     "account": "Account",
     "testShort": "Test"
