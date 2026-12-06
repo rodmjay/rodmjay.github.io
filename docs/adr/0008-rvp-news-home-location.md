@@ -30,8 +30,9 @@ State and Country levels from the visitor's approximate location, and "For you" 
    browser. "Change location" lets the person pick a country, a state and a metro from lists the feed publishes, or
    "Don't use a location", which is saved too and stops the lookup. Nothing about the place is sent anywhere else.
 4. **Place tags on stories (DBA; rpv 0013).** Each story and system in the feed carries `country` (ISO alpha-2), `region`
-   (ISO 3166-2) and `locality` (a metro code from the same CBSA table the lookup answers with, its names in `words`), null
-   when unknown. One place per story: the most specific one, and the levels above it are implied (a US-CA story is in the
+   (ISO 3166-2) and `locality`, null when unknown. Until DBA loads the CBSA table, `locality` is the first principal city of
+   the CBSA title as written ('Louisville'); with the table DBA adds `locality_cbsa`, matched from those names, and the
+   site and the lookup match on that code only. One place per story: the most specific one, and the levels above it are implied (a US-CA story is in the
    State section for California and the Country section for the US).
 5. **The home (Designer).** Top stories (newest), then For you (ADR 0007's order, only with an account and a result), then
    Local, State and Country sections for the saved place, each the newest stories tagged at that level. A story may appear
@@ -45,6 +46,15 @@ State and Country levels from the visitor's approximate location, and "For you" 
 | MaxMind GeoLite2 | Needs an account, a license key and its EULA (Rod's sign-up), and weekly refreshes; DB-IP Lite needs none. |
 | The browser's Geolocation API | Asks for precise location with a permission prompt; more than Local/State/Country needs. Kept as a possible "Use my exact location" later. |
 | Ask everyone to pick a place | No auto default; the picker exists anyway as "Change location". |
+
+## Security's conditions (12/5, before the visitor side ships)
+
+- The place comes from the request at the edge: `rvp-where` reads the address only from the platform's
+  `cf-connecting-ip` header, never from the body, a parameter or anything the page sends.
+- No third-party lookup, from the browser or the server: the page talks only to `rvp-where`, which asks only our own
+  database.
+- Nothing is stored: no IP or place in any table or log of ours. The place lives only in the visitor's own browser.
+- Security reviews the function, the `geo` lookup's grants and the page before `RVP_PLACES` is set on main.
 
 ## Privacy and logging
 
