@@ -19,6 +19,8 @@ function Ref({ lang, id, link }: { lang: Lang; id: string; link: boolean }) {
   return link && s.hasPage ? <Link href={systemUrl(lang, s)}>{s.name[lang]}</Link> : <>{s.name[lang]}</>;
 }
 
+/** Every link off the site opens in a new tab (Batch 29), so the reader keeps their place here. */
+export const Ext = (p: { href: string; className?: string; children: ReactNode }) => <a {...p} target="_blank" rel="noopener noreferrer" />;
 export const FIELD: Record<FieldType, (p: P) => ReactNode> = {
   text: ({ v }) => arr<string>(v).join(", "),
   amount: ({ lang, v }) => arr<{ n: number; unit: string }>(v).map((a) => `${a.n.toLocaleString(lang === "es" ? "es-419" : "en-US")} ${(words(lang).units as Record<string, string>)[a.unit] ?? a.unit}`).join(", "),
@@ -60,7 +62,7 @@ export function DocView({ lang, s }: { lang: Lang; s: System }) {
                   {value ? show(f["x-type"], { lang, v: value.v, link: true }) : <span className="ds-variant">{w.docNotFound}</span>}
                   {value?.src && value.on && (
                     <span className="supporting ds-caption">
-                      <a href={value.src}>{w.docChecked.replace("{source}", new URL(value.src).hostname.replace(/^www\./, "")).replace("{date}", day(lang, value.on))}</a>
+                      <Ext href={value.src}>{w.docChecked.replace("{source}", new URL(value.src).hostname.replace(/^www\./, "")).replace("{date}", day(lang, value.on))}</Ext>
                     </span>
                   )}
                 </dd>
