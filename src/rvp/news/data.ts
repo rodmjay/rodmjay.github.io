@@ -27,7 +27,7 @@ export type Db = {
   pairs: { s: string; w: string; l: string; kind: string; ev: string | null; on: string | null; c: string }[];
   events: { a: string; type: string; t: string | null; tt: string | null; on: string; c: string }[];
   links: { f: string; to: string; type: string; on: string | null; c: string; end?: string }[];
-  members: { m: string; p: string; kind: string; src: string; end?: string }[];
+  members: { m: string; p: string; kind: string; src: string; end?: string; roles?: string[] }[];
   abilities: { s: string; ladder: string; rung: number; label: string; c: string }[];
   gaps: { s: string; held: number; reversed: number; untested: number; enough: boolean }[];
 };
@@ -43,7 +43,7 @@ export type Value = { v: unknown; src?: string; on?: string };
 export type Doc = { schema: Schema; doc: Record<string, Value> };
 export type Docs = { docs: ({ s: string } & Doc)[]; sections: { key: string; en: string; es: string }[]; systems: { id: string; name: string; es: string | null; kind: string }[] };
 type Ability = { system: System; ladder: string; rung: number; label: Text; claim: Claim };
-type Member = { member: System; parent: System; kind: string; story: Story; end: string | null };
+type Member = { member: System; parent: System; kind: string; story: Story; end: string | null; roles: string[] };
 
 /** Stories, newest first; the ones with no recorded date go last, in the feed's order. */
 export let STORIES: Story[] = [];
@@ -143,7 +143,10 @@ export function load({ db, words, docs, facets }: Feed, strict = false): string[
     return t;
   };
   // Memberships are in the feed only when a source backs them.
-  MEMBERS = keep(db.members, (m) => ({ member: sys(m.m, "member"), parent: sys(m.p, "member of"), kind: m.kind, story: story(m.src, "membership"), end: ended(m.end, sys(m.m, "member"), `membership ${m.m} in ${m.p}`) }));
+  // One row per system per body, its roles aggregated (rpv 0026, Batch 26); a repeat is a feed bug, an error when strict.
+  const seenMember = new Set<string>();
+  for (const m of db.members) { const k = `${m.m} ${m.p} ${m.kind}`; if (seenMember.has(k)) bad.push(`membership ${m.m} in ${m.p}: listed twice`); seenMember.add(k); }
+  MEMBERS = keep(db.members, (m) => ({ member: sys(m.m, "member"), parent: sys(m.p, "member of"), kind: m.kind, story: story(m.src, "membership"), end: ended(m.end, sys(m.m, "member"), `membership ${m.m} in ${m.p}`), roles: m.roles ?? [] }));
   GAPS = new Map(db.gaps.map((g) => [g.s, { held: g.held, reversed: g.reversed, untested: g.untested, enough: g.enough } as Gap]));
 
   STORIES = [...storyById.values()].sort((a, b) => (a.date && b.date ? b.date.localeCompare(a.date) : a.date ? -1 : b.date ? 1 : 0));
@@ -206,7 +209,7 @@ export function connections(s: System, lang: Lang) {
  */
 export function belong(lang: Lang) {
   const az = (a: System, b: System) => a.name[lang].localeCompare(b.name[lang], lang);
-  const members = (p: System) => MEMBERS.filter((m) => m.parent === p && m.kind === "member" && !former(m)).map((m) => m.member).sort(az);
+  const members = (p: System) => [...new Set(MEMBERS.filter((m) => m.parent === p && m.kind === "member" && !former(m)).map((m) => m.member))].sort(az);
   const was = (p: System) => MEMBERS.filter((m) => m.parent === p && m.kind === "member" && former(m)).map((m) => ({ member: m.member, end: m.end as string })).sort((a, b) => az(a.member, b.member));
   // What it is part of now; failing that, what it was part of, with the day that ended.
   const partOf = (s: System) => { const of = MEMBERS.filter((m) => m.member === s && m.kind === "part_of"), m = of.find((x) => !former(x)) ?? of[0]; return { partOf: m?.parent ?? null, partOfEnd: m && former(m) ? m.end : null }; };
@@ -218,6 +221,8 @@ export function belong(lang: Lang) {
     ...parties.map((p) => ({ group: p, ...partOf(p), former: was(p), rows: [{ party: p as System | null, members: members(p).filter((s) => !inBody.has(s)) }].filter((r) => r.members.length) })),
   ].filter((g) => g.rows.length || g.former.length);
 }
+/** A member's roles in one body, highest first (the feed's order). */
+export const rolesIn = (member: System, parent: System) => MEMBERS.find((m) => m.member === member && m.parent === parent && m.kind === "member")?.roles ?? [];
 export const systemBySlug = (slug: string) => SYSTEMS.find((s) => s.slug === slug) ?? null;
 const byDate = <T extends { on: string | null }>(xs: T[]) => [...xs].sort((a, b) => (a.on && b.on ? a.on.localeCompare(b.on) : a.on ? -1 : b.on ? 1 : 0));
 

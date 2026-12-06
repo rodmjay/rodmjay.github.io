@@ -7,7 +7,7 @@ import { useMyScores } from "@/rvp/account/slots";
 import { Suspense, useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { FACET_TERMS, STORIES, SYSTEMS, belong, connections, docOf, former, groupOf, newsUrl, profile, systemBySlug, systemUrl, type Claim, type Lang, type Pair, type Story, type System, type Tie } from "./data";
+import { FACET_TERMS, STORIES, SYSTEMS, belong, connections, docOf, former, groupOf, newsUrl, profile, rolesIn, systemBySlug, systemUrl, type Claim, type Lang, type Pair, type Story, type System, type Tie } from "./data";
 import { loadPlace, placesIn, savePlace, sectionsFor, stateName, type Place } from "./place";
 import { DocCard, DocView } from "./Doc";
 import { useFeed } from "./feed";
@@ -198,7 +198,9 @@ function Connections({ lang, s }: { lang: Lang; s: System }) {
 /** Who belongs where: a card per body with its members by party, then per party for members in no body here; former members last, one to a line. No counts, colors or icons. */
 function Belong({ lang }: { lang: Lang }) {
   const w = words(lang), groups = belong(lang);
-  const names = (list: System[]) => list.map((s, i) => <span key={s.id}>{i > 0 && ", "}<Name lang={lang} s={s} /></span>);
+  // A body's card says each member's roles once ("Satya Nadella, CEO and chair"); "legislator" is every seat in a legislature, so it goes unsaid.
+  const roles = (s: System, body?: System) => { const r = body ? rolesIn(s, body).filter((x) => x !== "legislator").map((x) => w.roles[x as keyof typeof w.roles] ?? x) : []; return r.length ? ` (${new Intl.ListFormat(lang, { type: "conjunction" }).format(r)})` : ""; };
+  const names = (list: System[], body?: System) => list.map((s, i) => <span key={s.id}>{i > 0 && ", "}<Name lang={lang} s={s} />{roles(s, body)}</span>);
   const was = (list: { member: System; end: string }[]) => list.length > 0 && (
     <div><dt className="ds-label-large">{w.formerMembers}</dt>{list.map((f) => <dd key={f.member.id}><Name lang={lang} s={f.member} />{fill(w.until, { date: day(lang, f.end) })}</dd>)}</div>
   );
@@ -214,7 +216,8 @@ function Belong({ lang }: { lang: Lang }) {
             {g.partOf && <p className="ds-caption">{fill(g.partOfEnd ? w.wasPartOf : w.partOf, { name: the(lang, g.partOf) + g.partOf.name[lang], date: g.partOfEnd ? day(lang, g.partOfEnd) : "" })}</p>}
             {g.group.kind === "party" ? <>{g.rows.length > 0 && <p className="rvpn-rel">{names(g.rows[0].members)}</p>}{g.former.length > 0 && <dl className="rvpn-roles">{was(g.former)}</dl>}</> : (
               <dl className="rvpn-roles">
-                {g.rows.map((r) => <div key={r.party?.id ?? "none"}><dt className="ds-label-large">{r.party ? <Name lang={lang} s={r.party} /> : w.noParty}</dt><dd>{names(r.members)}</dd></div>)}
+                {/* Party is a person's field: a body where nobody has one (a company) lists its members with no party heading. */}
+                {g.rows.map((r) => <div key={r.party?.id ?? "none"}>{(r.party || g.rows.length > 1) && <dt className="ds-label-large">{r.party ? <Name lang={lang} s={r.party} /> : w.noParty}</dt>}<dd>{names(r.members, g.group)}</dd></div>)}
                 {was(g.former)}
               </dl>
             )}

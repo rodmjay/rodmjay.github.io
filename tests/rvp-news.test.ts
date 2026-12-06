@@ -190,3 +190,10 @@ test("every story lands in exactly one place section; nothing is hidden", async 
   assert.deepEqual(n({ state: "US-CA", city: "Los Angeles" }), [2, 3, 4, STORIES.length - 9]);
   assert.deepEqual([...placesIn(STORIES).states].sort(), ["US-CA", "US-TX"]);
 });
+
+test("a system listed twice in one body fails the strict load (Batch 26: one row per system, roles aggregated)", () => {
+  const twice: Feed = structuredClone(feed);
+  twice.db.members.push({ ...twice.db.members[0] });
+  assert.throws(() => load(twice, true), /listed twice/);
+  load(feed, true);
+});

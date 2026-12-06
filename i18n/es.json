@@ -753,6 +753,7 @@
     "belongLede": "Partidos y órganos, y a quién registra este sitio en ellos.",
     "partOf": "Es parte de {name}.",
     "wasPartOf": "Fue parte de {name} hasta el {date}.",
+    "roles": { "ceo": "dirección ejecutiva", "chair": "presidencia", "board_member": "consejo directivo", "head_of_state": "jefatura de Estado", "head_of_government": "jefatura de Gobierno", "central_bank_governor": "gobernación del banco central", "minister": "ministerio" },
     "noParty": "Sin partido registrado aquí",
     "formerMembers": "Exintegrantes",
     "until": ", hasta el {date}",

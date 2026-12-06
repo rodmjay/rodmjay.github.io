@@ -753,6 +753,7 @@
     "belongLede": "Parties and bodies, and who this site records in them.",
     "partOf": "Part of {name}.",
     "wasPartOf": "Was part of {name} until {date}.",
+    "roles": { "ceo": "CEO", "chair": "chair", "board_member": "board member", "head_of_state": "head of state", "head_of_government": "head of government", "central_bank_governor": "central bank governor", "minister": "minister" },
     "noParty": "No party recorded here",
     "formerMembers": "Former members",
     "until": ", until {date}",
