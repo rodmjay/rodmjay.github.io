@@ -36,7 +36,11 @@ export const FIELD: Record<FieldType, (p: P) => ReactNode> = {
   choice: ({ lang, v }) => (words(lang).kind as Record<string, string>)[v] ?? v,
 };
 
-const label = (lang: Lang, f: { title: string; "x-title-es": string }) => (lang === "es" ? f["x-title-es"] : f.title);
+// A field type with no component yet shows its value as plain text, so a schema change never breaks a page (Batch 21).
+const plain = (v: unknown): string => (v == null ? "" : typeof v === "object" ? (Array.isArray(v) ? v.map(plain).join(", ") : Object.values(v).map(plain).filter(Boolean).join(" · ")) : String(v));
+const show = (type: string, p: P) => (FIELD[type as FieldType] ?? (({ v }: P) => plain(v)))(p);
+
+const label = (lang: Lang, f: { title: string; "x-title-es": string }) => (lang === "es" ? f["x-title-es"] ?? f.title : f.title);
 
 /** The page: each section in order, every field of the schema. */
 export function DocView({ lang, s }: { lang: Lang; s: System }) {
@@ -53,7 +57,7 @@ export function DocView({ lang, s }: { lang: Lang; s: System }) {
               <div key={key}>
                 <dt className="ds-label-large">{label(lang, f)}</dt>
                 <dd>
-                  {value ? FIELD[f["x-type"]]({ lang, v: value.v, link: true }) : <span className="ds-variant">{w.docNotFound}</span>}
+                  {value ? show(f["x-type"], { lang, v: value.v, link: true }) : <span className="ds-variant">{w.docNotFound}</span>}
                   {value?.src && value.on && (
                     <span className="supporting ds-caption">
                       <a href={value.src}>{w.docChecked.replace("{source}", new URL(value.src).hostname.replace(/^www\./, "")).replace("{date}", day(lang, value.on))}</a>
@@ -73,5 +77,5 @@ export function DocView({ lang, s }: { lang: Lang; s: System }) {
 export function DocCard({ lang, s, limit = 3 }: { lang: Lang; s: System; limit?: number }) {
   const d = docOf(s);
   if (!d) return null;
-  return <>{fields(d, limit).map(({ key, f, value }, i) => <Fragment key={key}>{i > 0 && " · "}{label(lang, f)}: {FIELD[f["x-type"]]({ lang, v: value!.v, link: false })}</Fragment>)}</>;
+  return <>{fields(d, limit).map(({ key, f, value }, i) => <Fragment key={key}>{i > 0 && " · "}{label(lang, f)}: {show(f["x-type"], { lang, v: value!.v, link: false })}</Fragment>)}</>;
 }
