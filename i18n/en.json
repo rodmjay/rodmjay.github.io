@@ -657,6 +657,11 @@
     "motionNameOff": "Motion: off"
   },
   "rvpNews": {
+    "follow": "Follow",
+    "following": "Following",
+    "signInToFollow": "Sign in to follow",
+    "followSoon": "Following opens soon.",
+    "followError": "That didn't save. Try again.",
     "name": "RVP System",
     "home": "RVP System, news",
     "label": "Sections",
@@ -829,6 +834,11 @@
     "jumpLabel": "Sections"
   },
   "rvpAccount": {
+    "signupClosed": "Sign-up isn't open yet, so no email or code will arrive for a new account. It opens soon.",
+    "interestsTitle": "Following",
+    "interestsNone": "You don't follow anything yet. Open any system and tap Follow.",
+    "interestsBrowse": "See all systems",
+    "unfollow": "Unfollow {name}",
     "saveTitle": "Keep this result",
     "saveLede": "Nothing from the test has been saved. If you want to keep this result, make an account with your email. The result is saved to it when you type the code we send.",
     "signinTitle": "Sign in",

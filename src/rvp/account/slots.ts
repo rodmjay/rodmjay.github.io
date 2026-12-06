@@ -2,3 +2,4 @@
 // slots.off.ts (nulls), so no account code, and not the account function's address, reaches any chunk.
 export { SaveCard } from "./SaveCard";
 export { useMyScores } from "./mine";
+export { Follow } from "./Follow";

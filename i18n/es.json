@@ -657,6 +657,11 @@
     "motionNameOff": "Movimiento: desactivado"
   },
   "rvpNews": {
+    "follow": "Seguir",
+    "following": "Siguiendo",
+    "signInToFollow": "Inicie sesión para seguir",
+    "followSoon": "Pronto podrá seguir sistemas.",
+    "followError": "No se guardó. Inténtelo de nuevo.",
     "name": "RVP System",
     "home": "RVP System, noticias",
     "label": "Secciones",
@@ -829,6 +834,11 @@
     "jumpLabel": "Secciones"
   },
   "rvpAccount": {
+    "signupClosed": "El registro aún no está abierto, así que no llegará ningún correo ni código para una cuenta nueva. Abrirá pronto.",
+    "interestsTitle": "Lo que sigue",
+    "interestsNone": "Aún no sigue nada. Abra cualquier sistema y toque Seguir.",
+    "interestsBrowse": "Ver todos los sistemas",
+    "unfollow": "Dejar de seguir {name}",
     "saveTitle": "Guardar este resultado",
     "saveLede": "No se ha guardado nada del test. Si quiere guardar este resultado, cree una cuenta con su correo. El resultado se guarda cuando escriba el código que le enviaremos.",
     "signinTitle": "Iniciar sesión",
