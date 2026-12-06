@@ -127,3 +127,17 @@ test("rvp site: under 600px the header's links sit on one row, the test link rea
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${path} at ${width}`).toBe(true);
   }
 });
+
+test("rvp site: a headline opens its story page, with its sources in new tabs and a link back to the news", async ({ page }) => {
+  await go(page, "/");
+  const first = page.locator(".rvpn-story h3 a").first(), title = await first.textContent();
+  await first.click();
+  await expect(page).toHaveURL(/\/story\/\?id=/);
+  await expect(page.locator("h1")).toHaveText(title!);
+  const out = page.locator("#src-1 a[href^='https://']").first();
+  await expect(out).toHaveAttribute("target", "_blank");
+  await expect(out).toHaveAttribute("rel", "noopener noreferrer");
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await page.locator(".rvpn-back").click();
+  await expect(page).toHaveURL(/\/$/);
+});

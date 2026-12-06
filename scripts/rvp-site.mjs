@@ -8,9 +8,9 @@ import { join } from "node:path";
 import { RVP_ACCOUNT_API, RVP_FEED } from "../src/lib/rvp-feed.mjs";
 
 const OUT = "out";
-// The pages (Next writes index.html and its .txt payloads at the top, in es/, systems/ and test/), their code, the design
+// The pages (Next writes index.html and its .txt payloads at the top, in es/, systems/, story/ and test/), their code, the design
 // system's files they link, the product's style sheet and the 404.
-const KEEP = new Set(["_next", "es", "systems", "test", "account", "terms", "rvp-account.css", "ds", "rvpn.css", "index.html", "index.txt", "404.html", "favicon.ico"]);
+const KEEP = new Set(["_next", "es", "systems", "story", "test", "account", "terms", "rvp-account.css", "ds", "rvpn.css", "index.html", "index.txt", "404.html", "favicon.ico"]);
 const DS_KEEP = new Set(["rvp.css", "fonts.css", "fonts"]);
 if (process.env.RVP_ACCOUNTS !== "1") KEEP.delete("rvp-account.css"); // accounts off: not even its style sheet ships
 for (const name of readdirSync(OUT)) if (!KEEP.has(name) && !/^__next\..*\.txt$/.test(name)) rmSync(join(OUT, name), { recursive: true, force: true });
