@@ -1,6 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
 import { existsSync } from "node:fs";
-import { serveFeed } from "./rvp-feed";
 import { expect, test } from "@playwright/test";
 
 // Accessibility (WCAG 2.1 AA, EN and ES, at 1280 and 375) on every kind of page, the same approach as Privacy Squared's
@@ -13,18 +12,13 @@ const PAGES = {
 // Discover SLC is built only where DISCOVER_ON=1 (staging, checks, and production once DISCOVER_LIVE=1): test it where it
 // exists, so a build with it off doesn't test the 404 page under its URL.
 if (existsSync("out/slc/index.html")) { PAGES.en.push("/slc/", "/slc/?when=weekend", "/slc/events/"); PAGES.es.push("/es/slc/", "/es/slc/events/"); }
-// RVP System's news pages the same way (RVP_NEWS_ON): the home, the index, the full profile and a thin one.
-if (existsSync("out/rvp/systems/index.html")) for (const [l, b] of [["en", "/rvp/"], ["es", "/es/rvp/"]] as const) PAGES[l].push(b, `${b}systems/`, `${b}systems/?s=gavin-newsom`, `${b}systems/?s=valero-energy`, `${b}systems/?s=democratic-party`);
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 
 for (const lang of ["en", "es"] as const) {
   for (const path of PAGES[lang]) {
     test(`a11y ${lang} ${path}`, async ({ page }) => {
       await page.addInitScript((l) => { try { localStorage.setItem("ds-lang", l); } catch {} }, lang);
-      const news = path.includes("/rvp/"); // RVP System's pages show their data once the feed has answered (e2e/rvp-feed.ts)
-      if (news) await serveFeed(page);
       await page.goto(path);
-      if (news) await page.locator("main:not([aria-busy])").waitFor();
       await page.waitForLoadState("networkidle");
       // Let entrance fades finish, or axe measures contrast mid-fade. Endless animations are skipped.
       await page.evaluate(() => Promise.all(document.getAnimations()

@@ -219,10 +219,7 @@ export function profile(s: System) {
 }
 
 /** The RVP System site build (rvp.squared.pro, docs/adr/0005): the news pages alone, at the root of their own host. */
-export const RVP_SITE = process.env.RVP_SITE === "1";
-export const BASE: Record<Lang, string> = RVP_SITE ? { en: "/", es: "/es/" } : { en: "/rvp/", es: "/es/rvp/" };
+export const BASE: Record<Lang, string> = { en: "/", es: "/es/" }; // rvp.squared.pro only (docs/adr/0007)
 export const newsUrl = (lang: Lang, page = "") => `${BASE[lang]}${page ? `${page}/` : ""}`;
 /** One built page serves every system (docs/adr/0006), so a system added to the database has its page at once. */
 export const systemUrl = (lang: Lang, s: System) => `${newsUrl(lang, "systems")}?s=${s.slug}`;
-/** Built on the personal site only where RVP_NEWS_ON=1 (staging and pull-request checks). */
-export const RVP_NEWS_ON = process.env.RVP_NEWS_ON === "1";

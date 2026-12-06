@@ -54,15 +54,14 @@ npm run test:e2e     # Playwright: axe (WCAG 2.1 AA) at 1280 and 375 in EN and E
   same rules and rendering. Unset, the markdown above is the source. Publishing in the CMS runs this workflow on main.
   `tests/cms-parity.mjs` proves both sources give the same site (see the ADR). Sveltia retired 11/24.
 
-## RVP System news (staging only)
+## RVP System (rvp.squared.pro)
 
-- `/rvp/` (news home), `/rvp/systems/` and `/rvp/systems/<slug>/`, and the same under `/es/rvp/`: the stories the RPV
-  classifier has read and a page for each system in them (a person, organization, party or place). Its own shell
-  (`src/rvp/news/Layout.tsx`, `public/rvpn.css`); Designer's spec is design/specs/rvp-news.md in the personal workspace.
-- Built only where `RVP_NEWS_ON=1` (the `.news.tsx` files; staging and pull-request checks). The pages profile named
-  people from the news, so production waits for Compliance, Security and Rod's yes, then the repo variable
-  `RVP_NEWS_LIVE=1`. Where they're built, `scripts/postbuild.mjs` turns the `/rvp/` and `/es/rvp/` redirects into the
-  news home; every other old `/rvp/…` address still goes to the personality test.
+- Its own site, built from this repo by `npm run build:rvp-site` (`.site.tsx` routes only; docs/adr/0005) and deployed by
+  `rvp-site.yml`. Nothing of RVP is built into rodmjay.com (docs/adr/0007, Rod 12/5: no redirects, old links 404).
+- The news at `/`, `/systems/` and `/systems/?s=<name>`, and the archetype test at `/test/` (`take/`, `result/`,
+  `<archetype>/`), each under `/es/` too. The test runs in the browser and sends nothing; accounts that save a result
+  come next (ADR 0007, behind `RVP_ACCOUNTS`).
+
 - Data: read live, in the browser (docs/adr/0006). `src/rvp/news/feed.ts` GETs the `rvp-feed` function
   (`src/lib/rvp-feed.mjs`) and `data.ts` `load()` reads its answer; only what the database marks published is in it, so
   a database change shows within about a minute with no build. A story is a reference (headline, outlet, date, link),
@@ -100,18 +99,6 @@ npm run test:e2e     # Playwright: axe (WCAG 2.1 AA) at 1280 and 375 in EN and E
   tag label. `e2e/recipes.spec.ts` covers it (fixture counts skip on live-feed builds; the "live data:" tests always run).
 - Photos are self-hosted: `python3 scripts/recipe-images.py <folder> <slug>…` writes WebP at 1600 and 800 px (never
   wider than the source) and a JPEG fallback into `public/recipes/images/`. Dish photos only.
-
-## Accounts (personality test)
-
-- `/signin/`, `/dashboard/` (and `/es/…`), the result page's "Save my result" card and the header's "Sign in" /
-  "Dashboard" link (`src/account/`; ADR 0004 and 0005; Designer's rvp-accounts.md and site-roles.md). The browser talks
-  only to the `rvp-account` Edge Function and keeps the session in sessionStorage.
-- Built only where `ACCOUNTS_ON=1` and `NEXT_PUBLIC_ACCOUNTS_ON=1` (staging and checks; production after the reviews,
-  Rod's yes and the repo variable `ACCOUNTS_LIVE=1`). The pages are `page.acct.tsx`; everything the always-built pages
-  use comes through `src/account/gate.ts`, which next.config swaps for nulls when off, so no account code ships.
-- Never an automatic save: a signed-in visitor taps "Save to my dashboard". `tests/consent-hashes.mjs` pins the sha256
-  of every consent wording the page shows to the one the function records (`npm run test:consent`).
-- The test moved from `/rvp/` to `/personality-test/` and `/es/test-de-personalidad/` (Rod 11/26), then to `/es/personality-test/` for Spanish (PR Person and Designer 11/27); every old path 301s.
 
 ## Design system
 

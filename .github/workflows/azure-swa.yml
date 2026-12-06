@@ -46,17 +46,6 @@ env:
   RECIPES_SAVE: ${{ vars.RECIPES_SAVE }}
   RECIPES_TRUST_MINUTES: ${{ vars.RECIPES_TRUST_MINUTES }}
   NEXT_TELEMETRY_DISABLED: "1"
-  # The RVP archetype test (src/rvp): built for staging and pull-request checks; production only once Rod says yes to
-  # publish and the repo variable RVP_LIVE=1 is set (DECISIONS 11/25). Off, scripts/postbuild.mjs removes its pages.
-  RVP_ON: ${{ (vars.RVP_LIVE == '1' || github.ref != 'refs/heads/main') && '1' || '' }}
-  # RVP System's news pages (src/rvp/news; /rvp/ and /es/rvp/): staging and pull-request checks only. They profile named
-  # people from the news, so production needs Compliance, Security, Rod's yes and the repo variable RVP_NEWS_LIVE=1.
-  RVP_NEWS_ON: ${{ (vars.RVP_NEWS_LIVE == '1' || github.ref != 'refs/heads/main') && '1' || '' }}
-  # Accounts on the personality test (ADR 0004, src/account: /signin/, /dashboard/, the save card, the header's Sign in):
-  # staging and pull-request checks; production only once the reviews pass, Rod says yes and ACCOUNTS_LIVE=1 is set.
-  # The browser code reads NEXT_PUBLIC_ACCOUNTS_ON (inlined at build); off, none of it ships.
-  ACCOUNTS_ON: ${{ (vars.ACCOUNTS_LIVE == '1' || github.ref != 'refs/heads/main') && '1' || '' }}
-  NEXT_PUBLIC_ACCOUNTS_ON: ${{ (vars.ACCOUNTS_LIVE == '1' || github.ref != 'refs/heads/main') && '1' || '' }}
   # Discover SLC (/slc/, /es/slc/; Local Guide's events feed and playlist): staging and pull-request checks;
   # production only once Designer, Security and Compliance pass it and the repo variable DISCOVER_LIVE=1 is set.
   DISCOVER_ON: ${{ (vars.DISCOVER_LIVE == '1' || github.ref != 'refs/heads/main') && '1' || '' }}
@@ -186,14 +175,8 @@ jobs:
           done
       - name: Every old URL still exists
         run: npm run test:urls
-      - name: Consent words match what the account function records (Security 11/26)
-        run: npm run test:consent
       - name: No photo carries EXIF or XMP metadata (Security 11/26)
         run: npm run test:exif
-      - name: RVP test engine (scoring, links, all 27 archetypes)
-        run: npm run test:rvp
-      - name: RVP System news data (ids resolve, Spanish complete, quotes only as own words)
-        run: npm run test:rvp-news
       - name: Deploy skew carry (scripts/skew.mjs)
         run: npm run test:skew
       - name: Accessibility and navigation tests
