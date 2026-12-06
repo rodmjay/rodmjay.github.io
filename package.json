@@ -8,7 +8,7 @@
     "build": "node scripts/cms-snapshot.mjs && next build && node scripts/postbuild.mjs && node scripts/should.mjs",
     "test": "node tests/old-urls.mjs && node tests/no-exif.mjs && playwright test",
     "test:urls": "node tests/old-urls.mjs",
-    "test:rvp": "node --test tests/rvp.test.ts",
+    "test:rvp": "node --test tests/rvp.test.ts tests/rvp-order.test.ts",
     "build:rvp-site": "RVP_SITE=1 next build && RVP_SITE=1 node scripts/rvp-site.mjs && RVP_SITE=1 node scripts/postbuild.mjs",
     "test:rvp-news": "node --test tests/rvp-news.test.ts",
     "check:rvp-feed": "node scripts/rvp-feed-check.mjs",

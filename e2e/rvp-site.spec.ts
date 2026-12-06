@@ -7,12 +7,16 @@ import { fixture, go, serveFeed } from "./rvp-feed";
 // Skipped against the personal site's build, whose own specs are skipped here in turn by what they look for.
 test.skip(!existsSync("out/systems/index.html") || existsSync("out/blog"), "not the RVP site build (RVP_SITE off)");
 test.beforeEach(({ page }) => serveFeed(page));
+const ACCOUNTS = existsSync("out/account/index.html");
 
 test("rvp site: the news is the home, pages name this host, and nothing points back into the personal site's paths", async ({ page }) => {
   const res = await go(page, "/");
   expect(res?.headers()["x-robots-tag"]).toBe("noindex");
   // The one other address these pages may call is the feed they read their data from.
-  expect(res?.headers()["content-security-policy"]).toMatch(/script-src 'self';.*connect-src 'self' https:\/\/[a-z0-9]+\.supabase\.co\/functions\/v1\/rvp-feed;/);
+  // The feed, and with accounts built the account function (docs/adr/0007): no other address.
+  expect(res?.headers()["content-security-policy"]).toMatch(ACCOUNTS
+    ? /script-src 'self';.*connect-src 'self' https:\/\/[a-z0-9]+\.supabase\.co\/functions\/v1\/rvp-feed https:\/\/[a-z0-9]+\.supabase\.co\/functions\/v1\/rvp-account;/
+    : /script-src 'self';.*connect-src 'self' https:\/\/[a-z0-9]+\.supabase\.co\/functions\/v1\/rvp-feed;/);
   await expect(page.locator("h1")).toHaveText("News");
   await expect(page.locator(".rvpn-story")).toHaveCount(43);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://rvp.squared.pro/");
@@ -24,9 +28,9 @@ test("rvp site: the news is the home, pages name this host, and nothing points b
   await expect(page).toHaveURL(/\/systems\/\?s=gavin-newsom$/);
   await expect(page.locator("h1")).toHaveText("Gavin Newsom");
   expect(await page.evaluate(() => (window as unknown as { __same?: boolean }).__same === true)).toBe(true);
-  // The test is on this host (docs/adr/0007); the privacy page is still rodmjay.com's until this host has its own terms.
+  // The test is on this host (docs/adr/0007). With accounts built, so are the terms; without, the privacy page is rodmjay.com's.
   await expect(page.locator(".rvpn-links a", { hasText: "Take the test" })).toHaveAttribute("href", "/test/");
-  await expect(page.locator(".rvpn-foot a")).toHaveAttribute("href", "https://rodmjay.com/privacy/");
+  await expect(page.locator(".rvpn-foot a")).toHaveAttribute("href", ACCOUNTS ? "/terms/" : "https://rodmjay.com/privacy/");
   expect(await page.locator('a[href^="/rvp"], a[href^="/es/rvp"]').count()).toBe(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
@@ -36,7 +40,7 @@ test("rvp site: Spanish keeps the same page, and a missing page is a 404 in the 
   await page.locator(".rvpn-bar select").selectOption("es");
   await expect(page).toHaveURL(/\/es\/systems\/\?s=gavin-newsom$/);
   await expect(page.locator("html")).toHaveAttribute("lang", "es-419");
-  await expect(page.locator(".rvpn-foot a")).toHaveAttribute("href", "https://rodmjay.com/privacy/es/");
+  await expect(page.locator(".rvpn-foot a")).toHaveAttribute("href", ACCOUNTS ? "/es/terms/" : "https://rodmjay.com/privacy/es/");
   const res = await go(page, "/rvp/");
   expect(res?.status()).toBe(404);
   await expect(page.locator("h1").first()).toHaveText("Page not found");
@@ -95,4 +99,17 @@ test("rvp site: a system that is only in the feed has its page; an old address f
   await serveFeed(page);
   await retry.click();
   await expect(page.locator(".rvpn-story")).toHaveCount(43);
+});
+
+test("rvp site: under 600px the header's links sit on one row, the test link reads Test and keeps its full name", async ({ page }) => {
+  for (const width of [320, 375]) for (const [path, short, full] of [["/", "Test", "Take the test"], ["/es/", "Prueba", "Hacer la prueba"]] as const) {
+    await page.setViewportSize({ width, height: 800 });
+    await go(page, path);
+    const tops = await page.locator(".rvpn-links a").evaluateAll((as) => as.map((a) => Math.round(a.getBoundingClientRect().top)));
+    expect(new Set(tops).size, `${path} at ${width}`).toBe(1);
+    const link = page.getByRole("link", { name: full });
+    await expect(link).toBeVisible();
+    await expect(link.locator(".rvpn-short")).toHaveText(short);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${path} at ${width}`).toBe(true);
+  }
 });

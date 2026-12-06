@@ -785,6 +785,116 @@
     "systemDescription": "What the news records about {name}: what it has, what it picks when it must choose, and how it acts.",
     "loading": "Loading…",
     "loadError": "The news could not be loaded.",
+    "retry": "Try again",
+    "orderedMine": "Stories closest to your result come first. Every story is still here.",
+    "orderedNewest": "Newest first.",
+    "showNewest": "Show newest first",
+    "showMine": "Show my order",
+    "account": "Account",
+    "testShort": "Test"
+  },
+  "rvpAccount": {
+    "saveTitle": "Keep this result",
+    "saveLede": "Nothing from the test has been saved. If you want to keep this result, make an account with your email. The result is saved to it when you type the code we send.",
+    "signinTitle": "Sign in",
+    "signinLine": "Type your email and we'll send you a code. There's no password.",
+    "email": "Email",
+    "honeypot": "Leave this empty",
+    "sendCode": "Email me a code",
+    "whatWeKeep": "We keep your email and your scores, and use the scores only to order the stories you see.",
+    "termsLink": "Terms and privacy",
+    "haveAccount": "Already have an account? Sign in",
+    "newAccount": "New here? Make an account",
+    "codeTitle": "Check your email",
+    "codeSent": "We sent a code to {email} if it can receive one. It expires in 10 minutes.",
+    "codeLabel": "8-digit code",
+    "changeEmail": "Use a different email",
+    "resendIn": "You can ask for a new code in {s} seconds.",
+    "resendReady": "You can ask for a new code now.",
+    "resend": "Send a new code",
+    "resent": "A new code is on its way.",
+    "notThere": "Not there? Check your spam folder.",
+    "errEmail": "Type an email address like name@example.com.",
+    "errCode": "That code didn't work. Check it and try again.",
+    "errTooMany": "Too many tries. Ask for a new code.",
+    "errExpired": "That code has expired. Ask for a new code.",
+    "serverError": "Something went wrong on our side. Try again in a minute.",
+    "signedOutTry": "You were signed out. Sign in again to keep this result.",
+    "saveFailed": "We couldn't save the result. Try again.",
+    "saveLimit": "This account has saved as many results as it can today.",
+    "keepResult": "Keep this result",
+    "tapLede": "You're signed in. Keep this result on your account?",
+    "saved": "Result saved",
+    "savedLine": "This result is on your account.",
+    "viewAccount": "Your account",
+    "goAccount": "Go to your account",
+    "signIn": "Sign in",
+    "continue": "Continue",
+    "noAccountYet": "No account yet? Make one after you take the test.",
+    "takeTest": "Take the test",
+    "accountTitle": "Your account",
+    "signedInAs": "Signed in as {email}.",
+    "resultsTitle": "Your results",
+    "noResults": "No results saved yet.",
+    "usedFor": "Your latest result orders the stories on the news page. Every story stays visible, and only you see your result.",
+    "dataTitle": "Your data",
+    "download": "Download my data",
+    "deleteLine": "Deleting your account removes your email and every saved result. It can't be undone.",
+    "typeWord": "Type {word} to confirm",
+    "errWord": "Type {word} in capital letters.",
+    "deleteAccount": "Delete my account",
+    "freshLine": "To confirm it's you, we'll send a new code first.",
+    "deletedTitle": "Your account is deleted",
+    "deletedLine": "Your email and your results are gone.",
+    "signOut": "Sign out",
+    "signedOutNote": "You're signed out.",
+    "downloaded": "Downloaded.",
+    "backToNews": "Back to the news",
+    "freshTitle": "Confirm it's you",
+    "networkError": "We couldn't reach your account. Check your connection and try again.",
     "retry": "Try again"
+  },
+  "rvpTerms": {
+    "title": "Terms and privacy",
+    "updated": "Last updated December 5, 2026.",
+    "sections": [
+      {
+        "h": "What the test is",
+        "p": [
+          "The RVP test asks how you tend to use resources, what you value and how you get things done, and gives you one of 27 types. Use it to think about yourself. It hasn't been validated and isn't a scientific instrument, so don't use it for clinical, hiring or any other decisions about a person."
+        ]
+      },
+      {
+        "h": "Nothing is saved unless you make an account",
+        "p": [
+          "Taking the test sends nothing anywhere. Your answers stay in your browser, and your result exists only in the page's link. If you close the page without making an account, nothing about you or your answers is kept. We don't run analytics on answers."
+        ]
+      },
+      {
+        "h": "What an account keeps",
+        "p": [
+          "If you choose to make an account, we keep your email address, the date, and your result: your type and the nine scores behind it. We never keep your answers to the questions. Sign-in is by a code sent to your email; there's no password."
+        ]
+      },
+      {
+        "h": "What your result is used for",
+        "p": [
+          "We use your latest result only to order the stories on the news page, so the ones closest to what you value come first. Every story is still shown. The ordering happens in your browser, so we don't learn which stories you read. We don't sell your data, show you ads or share your result with anyone."
+        ]
+      },
+      {
+        "h": "Deleting your account",
+        "p": [
+          "You can delete your account at any time from your account page. That removes your email and every saved result right away; it can't be undone. You can also download a copy of everything we keep before you delete it."
+        ]
+      },
+      {
+        "h": "Contact",
+        "p": [
+          "Questions about these terms or your data: admin@squared.pro."
+        ]
+      }
+    ],
+    "goTest": "Go to the test"
   }
 }

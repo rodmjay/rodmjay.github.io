@@ -8,6 +8,8 @@ import { ARCHETYPES, archetypeBySlug, facetName, rvpUrl, type Lang } from "./dat
 import { RvpTake } from "./RvpTake";
 import { RvpResult } from "./RvpResult";
 import { ArchetypeDetails } from "./Details";
+import { SaveCard } from "@/rvp/account/slots";
+import { ACCOUNTS } from "./account/flag";
 
 const other = (lang: Lang): Lang => (lang === "en" ? "es" : "en");
 const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k) => String(v[k] ?? ""));
@@ -76,7 +78,9 @@ export function RvpResultPage({ lang }: { lang: Lang }) {
     <main id="main" className="ds-container rvpn-page rvp-page">
       <p className="quote-link-row"><Link href={rvpUrl(lang, "")} className="ds-btn text">← {s.metaTitle}</Link></p>
       <h1 className="ds-headline-small" tabIndex={-1}>{s.resultTitle}</h1>
-      <RvpResult lang={lang} s={s} />
+      <RvpResult lang={lang} s={s}>
+        {ACCOUNTS && SaveCard ? <SaveCard lang={lang} s={dict(lang).rvpAccount as Record<string, string>} accountHref={lang === "es" ? "/es/account/" : "/account/"} termsHref={lang === "es" ? "/es/terms/" : "/terms/"} /> : null}
+      </RvpResult>
     </main>
   );
 }

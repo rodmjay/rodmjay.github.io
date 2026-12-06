@@ -6,11 +6,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 type Lang = "en" | "es";
-export type HeaderWords = Record<"name" | "home" | "label" | "news" | "systems" | "test" | "language", string>;
+export type HeaderWords = Record<"name" | "home" | "label" | "news" | "systems" | "test" | "testShort" | "account" | "language", string>;
 const NAMES = { en: "English", es: "Español" } as const;
 const HTML_LANG = { en: "en", es: "es-419" } as const;
 
-export function Header({ lang, w, test, base: BASE }: { lang: Lang; w: HeaderWords; test: string | null; base: Record<Lang, string> }) {
+export function Header({ lang, w, test, account, base: BASE }: { lang: Lang; w: HeaderWords; test: string | null; account?: string | null; base: Record<Lang, string> }) {
   const path = usePathname() || BASE[lang];
   const here = path.endsWith("/") ? path : `${path}/`;
   const systems = `${BASE[lang]}systems/`;
@@ -26,7 +26,8 @@ export function Header({ lang, w, test, base: BASE }: { lang: Lang; w: HeaderWor
       <nav aria-label={w.label} className="rvpn-links">
         <Link href={BASE[lang]} aria-current={here === BASE[lang] ? "page" : undefined}>{w.news}</Link>
         <Link href={systems} aria-current={here.startsWith(systems) ? "page" : undefined}>{w.systems}</Link>
-        {test && <Link href={test}>{w.test}</Link>}
+        {test && <Link href={test} aria-label={w.test}><span className="rvpn-full">{w.test}</span><span className="rvpn-short">{w.testShort}</span></Link>}
+        {account && <Link href={account} aria-current={here === account ? "page" : undefined}>{w.account}</Link>}
       </nav>
       <span className="ds-lang rvpn-lang">
         <label>
