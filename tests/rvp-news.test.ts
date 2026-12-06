@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { FORMER, STORIES, SYSTEMS, TIES, belong, connections, degree, former, systemBySlug, load, onlySource, profile, type Feed } from "../src/rvp/news/data.ts";
+import { FORMER, STORIES, SYSTEMS, TIES, belong, connections, degree, docOf, fields, former, systemBySlug, load, onlySource, profile, type Feed } from "../src/rvp/news/data.ts";
 import { check, star, tabOrder } from "../src/rvp/news/weblayout.ts";
 
 const feed: Feed = JSON.parse(readFileSync(new URL("./fixtures/rvp-feed.json", import.meta.url), "utf8"));
@@ -22,7 +22,7 @@ test("a writer is listed only as a source; every page has something to show", ()
   assert.ok(onlySource(systemBySlug("jeanne-kuang")!) && !onlySource(systemBySlug("natural-resources-defense-council")!));
   for (const s of SYSTEMS) {
     const p = profile(s);
-    const n = p.resources.length + p.processes.length + p.said.length + p.shown.length + p.timeline.length + p.links.length + p.stories.length + connections(s, "en").drawn.length;
+    const n = p.resources.length + p.processes.length + p.said.length + p.shown.length + p.timeline.length + p.links.length + p.stories.length + connections(s, "en").drawn.length + (docOf(s) ? 1 : 0);
     assert.ok(n > 0, s.slug);
   }
 });
@@ -168,4 +168,16 @@ test("a damaged feed: what can't be resolved is left out and reported; a strict 
   } finally {
     assert.deepEqual(load(feed, true), []);
   }
+});
+
+test("a schema document renders every field on the page and only filled top fields on a card", () => {
+  const senate = systemBySlug("u-s-senate")!, d = docOf(senate)!;
+  assert.deepEqual(d.schema.chain, ["system", "organization", "legislative_body", "us_senate"]);
+  assert.equal(fields(d).length, Object.keys(d.schema.properties).length);
+  const card = fields(d, 3);
+  assert.equal(card.length, 3);
+  assert.ok(card.every((x) => x.value));
+  // A system with only the base schema still gets its fields.
+  const base = { schema: { ...d.schema, key: "system", chain: ["system"], properties: Object.fromEntries(Object.entries(d.schema.properties).filter(([, f]) => f["x-priority"] >= 100 || f["x-section"] === "identity")) }, doc: { name: { v: "X" } } };
+  assert.ok(fields(base).length > 0 && fields(base, 3).every((x) => x.value));
 });

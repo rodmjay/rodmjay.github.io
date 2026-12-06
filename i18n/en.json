@@ -669,6 +669,9 @@
     "noDate": "No date",
     "in1": "In 1 story",
     "inN": "In {n} stories",
+    "docNotFound": "Not found",
+    "docChecked": "{source}, checked {date}",
+    "units": { "seats": "seats", "years": "years", "Republican": "Republicans", "Democrat": "Democrats", "Independent": "independents" },
     "showed": "What it showed",
     "role": {
       "principal": "Who acted",
