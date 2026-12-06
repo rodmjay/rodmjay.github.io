@@ -1,15 +1,15 @@
 # ADR 0007: The RVP test moves to rvp.squared.pro, and an account is how you keep a result
 
-Status: proposed (Software Architect, 2026-12-05). Reviews before anything ships: Security (sign-in, storage,
+Status: accepted (Software Architect, 2026-12-05; Orchestrator go for Rod, 2026-12-05). Reviews before anything ships: Security (sign-in, storage,
 deletion), Compliance (terms and privacy), Designer (screens), DBA (tables and RLS), Philosopher (the facet map).
-Rod, 2026-12-05 (DECISIONS): move everything RVP to rvp.squared.pro; taking the test is how you create an account;
+Rod, 2026-12-05 (DECISIONS): move everything RVP to rvp.squared.pro, with no redirects; taking the test is how you create an account;
 results are saved only to that account; anonymous results are never saved; accounts can be deleted; the terms drop
 his name, say the test isn't validated or scientific, and say the results align stories with what matters to you.
 
 ## Context
 
 - rodmjay.com still serves the test (`/personality-test/`, `/take/`, `/result/`, 27 archetype pages, and `/es/`
-  copies). `/rvp/` there 301s to the test. The news pages already live on rvp.squared.pro (ADR 0005, 0006).
+  copies). `/rvp/` there 301s to the test. All of it goes. The news pages already live on rvp.squared.pro (ADR 0005, 0006).
 - The test already runs entirely in the browser: answers sit in this tab's sessionStorage and the result travels in
   the URL fragment, so nothing is sent while someone answers.
 - An account system was built for rodmjay.com on 11/25 and never switched on (ADR 0004): passwordless 8-digit email
@@ -49,13 +49,12 @@ his name, say the test isn't validated or scientific, and say the results align 
    a person sees or opens. Alignment orders and never hides: every story stays on the page (fairness, DECISIONS
    12/5). Philosopher drafts the map; DBA owns the table.
 6. **Addresses.** The test moves to `rvp.squared.pro/test/` (and `/es/test/`): `take/`, `result/`, `<archetype>/`,
-   plus `/account/`, `/terms/`, `/privacy/`. rodmjay.com answers every old address with a 301 to its new one:
-   `/personality-test/…`, `/es/personality-test/…`, `/rvp/…`, `/es/rvp/…`. A 301 keeps the `#fragment`, so an old
-   result link still opens its result. If one route per address doesn't fit Static Web Apps' 20 KB config, the
-   archetype pages fall back to a wildcard 301 to the test's home.
-7. **rodmjay.com drops RVP.** The `.rvp.tsx` routes, `src/account`, the news build there, and the `RVP_ON` /
-   `RVP_NEWS_ON` / `ACCOUNTS_ON` switches go. The empty `rvp` schema and the three functions on the personal
-   database are retired by DBA once the new ones are live.
+   plus `/account/`, `/terms/`, `/privacy/`. No redirects from rodmjay.com (Rod, 2026-12-05): old links 404.
+7. **rodmjay.com drops RVP outright.** Every RVP page, route, data file and test goes from that repo's personal-site
+   build: the `.rvp.tsx` and `.news.tsx` routes, `src/rvp` once the RVP site build no longer needs it there,
+   `src/account`, the RVP rules in `postbuild.mjs`, and the `RVP_ON`, `RVP_NEWS_ON` and `ACCOUNTS_ON` switches.
+   rodmjay.com keeps one "RVP System" project card linking to rvp.squared.pro (Designer). The empty `rvp` schema and
+   the three functions on the personal database are retired by DBA once the new ones are live.
 8. **Terms and privacy** on rvp.squared.pro name no person. They say: the test is not a validated or scientific
    instrument; nothing is saved unless you create an account; you can delete your account and its results at any
    time; the results are used only to order the stories you see. The operator and a contact address are
@@ -73,4 +72,4 @@ his name, say the test isn't validated or scientific, and say the results align 
 ## Rollout
 
 Build on `next` behind `RVP_ACCOUNTS` (off on main). Security reviews the functions, RLS and delete path on
-staging; Compliance reads the terms; then the paste, the 301s and the switch, one PR to main.
+staging; Compliance reads the terms; then the paste and the switch. The rodmjay.com removal ships on its own, since it needs no review.
