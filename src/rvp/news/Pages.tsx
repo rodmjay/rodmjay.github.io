@@ -54,32 +54,29 @@ const ROLES = ["principal", "stakeholder", "commentator", "context"] as const;
 /** Up to two things a story showed: what its principal did or said first, then the rest, as recorded. */
 const showed = (t: Story) => { const lead = t.roles.find((r) => r.role === "principal")?.system; return [...t.claims.filter((c) => c.system === lead), ...t.claims.filter((c) => c.system !== lead)].slice(0, 2); };
 
-/** Who a story is about as acted: its principals, linked. */
-const Who = ({ t, lang }: { t: Story; lang: Lang }) => {
-  const who = t.roles.filter((x) => x.role === "principal");
-  return who.length ? <p className="rvpn-who">{words(lang).role.principal}: {who.map((x, i) => <span key={x.system.id}>{i > 0 && ", "}<Name lang={lang} s={x.system} /></span>)}</p> : null;
-};
+/** Who acted and who is affected across a story's sources, linked; a line only when known. */
+const Who = ({ h, lang }: { h: Hub; lang: Lang }) => <>{(["principal", "stakeholder"] as const).map((role) => {
+  const who = [...new Set(h.sources.flatMap((t) => t.roles.filter((x) => x.role === role).map((x) => x.system)))];
+  return who.length ? <p key={role} className="rvpn-who">{words(lang).role[role]}: {who.map((s, i) => <span key={s.id}>{i > 0 && ", "}<Name lang={lang} s={s} /></span>)}</p> : null;
+})}</>;
 /** A story's outlet, or how many outlets told it, and its latest day. */
 const Meta = ({ h, lang }: { h: Hub; lang: Lang }) => <p className="ds-caption">{h.sources.length > 1 ? fill(words(lang).outletsN, { n: h.sources.length }) : h.sources[0].outlet.name[lang]} · <When lang={lang} on={h.to} /></p>;
-/** A section's first story: a card with who acted. Under a section heading, so its title is an h3. */
-const Lead = ({ t, lang }: { t: Story; lang: Lang }) => { const h = hubOf(t); return (
-  <article className="ds-card outlined rvpn-lead rvpn-story"><Meta h={h} lang={lang} /><h3 className="ds-title-large"><Link href={storyUrl(lang, h)}>{h.title[lang]}</Link></h3><Who t={t} lang={lang} /></article>
+/** One card per story, the same for every story: outlet and day, title, who acted and who is affected. Under a section heading, so its title is an h3. */
+const Card = ({ t, lang }: { t: Story; lang: Lang }) => { const h = hubOf(t); return (
+  <li className="ds-card outlined rvpn-lead rvpn-story"><Meta h={h} lang={lang} /><h3 className="ds-title-large"><Link href={storyUrl(lang, h)}>{h.title[lang]}</Link></h3><Who h={h} lang={lang} /></li>
 ); };
-const Row = ({ t, lang }: { t: Story; lang: Lang }) => { const h = hubOf(t); return <li className="rvpn-story"><Meta h={h} lang={lang} /><h3 className="ds-title-medium"><Link href={storyUrl(lang, h)}>{h.title[lang]}</Link></h3></li>; };
 /** One entry per story: its first article in the list stands for it. */
 const onePerStory = (list: Story[]) => list.filter((t, i) => list.findIndex((x) => hubOf(x) === hubOf(t)) === i);
 
 const PAGE = 5;
-/** A section of the home: a lead card, plain rows and an in-place More. A section with nothing is left out. */
+/** A section of the home: one card per story and an in-place More. A section with nothing is left out. */
 function StorySection({ id, title, sub, list: all, lang }: { id: string; title: string; sub?: string; list: Story[]; lang: Lang }) {
   const w = words(lang), [n, setN] = useState(PAGE), list = onePerStory(all);
   if (!list.length) return null;
-  const rest = list.slice(1, n);
   return (
     <section className="rvpn-section" aria-labelledby={id}>
       <div className="rvpn-shead"><h2 id={id} className="ds-title-large">{title}</h2>{sub && <p className="ds-body-medium ds-variant">{sub}</p>}</div>
-      <Lead t={list[0]} lang={lang} />
-      {rest.length > 0 && <ul className="rvpn-rows" role="list">{rest.map((t) => <Row key={t.id} t={t} lang={lang} />)}</ul>}
+      <ul className="rvpn-cards" role="list">{list.slice(0, n).map((t) => <Card key={t.id} t={t} lang={lang} />)}</ul>
       {list.length > n && <button type="button" className="ds-btn text rvpn-more" onClick={() => setN(n + PAGE * 2)}>{w.moreStories.replace("{n}", String(list.length - n))}</button>}
     </section>
   );
