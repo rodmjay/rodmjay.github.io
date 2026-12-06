@@ -94,19 +94,25 @@ test("rvp account: an old sign-in asks for a fresh code before deleting", async 
 
 test("rvp account: signed in, stories that match come first; every story stays; newest first is one tap", async ({ page }) => {
   const feed = fixture();
-  const first = feed.db.sources[feed.db.sources.length - 1].id;
+  // The Country section is the first one shown with no place chosen; the match is the story newest-first puts last in it.
+  await serveFeed(page, feed);
+  await go(page, "/");
+  await expect(page.locator('[aria-labelledby="sec-country"] h3 a').first()).toBeVisible();
+  const urls = await page.locator('[aria-labelledby="sec-country"] h3 a').evaluateAll((a) => a.map((x) => (x as HTMLAnchorElement).href));
+  const first = feed.db.sources.find((s) => s.url === urls[urls.length - 1])!.id;
   for (const s of feed.db.sources) s.terms = s.id === first ? ["housing"] : [];
   feed.facets = [{ facet: "V.Pragmatic", term: "housing", weight: 1 }];
+  await page.unrouteAll();
   await serveFeed(page, feed);
   await signIn(page);
   await account(page);
   await go(page, "/");
   const n = await page.locator(".rvpn-story").count();
   await expect(page.locator(".rvpn-order")).toContainText("come first");
-  const top = await page.locator(".rvpn-story h2 a").first().getAttribute("href");
+  const top = await page.locator(".rvpn-story h3 a").first().getAttribute("href");
   expect(top).toBe(feed.db.sources.find((s) => s.id === first)!.url);
   await page.getByRole("button", { name: "Show newest first" }).click();
-  expect(await page.locator(".rvpn-story h2 a").first().getAttribute("href")).not.toBe(top);
+  expect(await page.locator(".rvpn-story h3 a").first().getAttribute("href")).not.toBe(top);
   expect(await page.locator(".rvpn-story").count()).toBe(n);
 });
 
