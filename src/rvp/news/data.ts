@@ -32,7 +32,14 @@ export type Db = {
   gaps: { s: string; held: number; reversed: number; untested: number; enough: boolean }[];
 };
 /** What the feed function answers (rpv/functions/rvp-feed in the personal repo; the SQL is Database Administrator's). */
-export type Feed = { v: 1; db: Db; words: Words };
+export type Feed = { v: 1; db: Db; words: Words; docs?: Docs };
+/** Batch 17 (rpv 0017): a system's structured document and its effective JSON Schema; field types and sections are fixed. */
+export type FieldType = "text" | "amount" | "date" | "rule" | "system" | "holders" | "systems" | "choice";
+export type Field = { title: string; "x-title-es": string; "x-type": FieldType; "x-section": string; "x-priority": number };
+export type Schema = { key: string; version: number; title: Text; chain: string[]; properties: Record<string, Field> };
+export type Value = { v: unknown; src?: string; on?: string };
+export type Doc = { schema: Schema; doc: Record<string, Value> };
+export type Docs = { docs: ({ s: string } & Doc)[]; sections: { key: string; en: string; es: string }[]; systems: { id: string; name: string; es: string | null; kind: string }[] };
 type Ability = { system: System; ladder: string; rung: number; label: Text; claim: Claim };
 type Member = { member: System; parent: System; kind: string; story: Story; end: string | null };
 
@@ -43,6 +50,8 @@ export let SYSTEMS: System[] = [];
 export let TIES: Tie[] = [];
 /** The ties that have ended: never drawn or counted, read as past sentences on both systems' pages. */
 export let FORMER: Tie[] = [];
+let DOCS = new Map<System, Doc>(), BY_ID = new Map<string, System>();
+export let SECTIONS: Docs["sections"] = [];
 let TODAY = "", claimById = new Map<string, Claim>(), PAIRS: Pair[] = [], EVENTS: Event[] = [], LINKS: Link[] = [], RELATIONS: Link[] = [], ABILITIES: Ability[] = [], MEMBERS: Member[] = [],
   GAPS = new Map<string, Gap>(), DEGREE = new Map<System, number>();
 
@@ -53,7 +62,7 @@ class Skip extends Error {}
 const keep = <T, U>(rows: T[], f: (row: T) => U): U[] => rows.flatMap((row) => { try { return [f(row)]; } catch (e) { if (e instanceof Skip) return []; throw e; } });
 
 /** Reads a feed into the bindings above and returns what was wrong with it (nothing, for a clean feed). */
-export function load({ db, words }: Feed, strict = false): string[] {
+export function load({ db, words, docs }: Feed, strict = false): string[] {
   const bad: string[] = [];
   const skip = (why: string): never => { bad.push(why); throw new Skip(why); };
   const es = (en: string | null): Text | null => {
@@ -79,6 +88,9 @@ export function load({ db, words }: Feed, strict = false): string[] {
     const name = words.names[s.id] ?? { en: s.name, es: s.name };
     byId.set(s.id, { id: s.id, slug: slugify(name.en), name, kind: s.kind, qid: s.qid, hasPage: false, article: words.articles[s.id] ?? {}, plural: words.plural.includes(s.id) });
   }
+  // Systems only a document names (offices, committees) come with the docs; their names are already the display names.
+  for (const s of docs?.systems ?? []) if (!byId.has(s.id)) byId.set(s.id, { id: s.id, slug: slugify(s.name), name: { en: s.name, es: s.es ?? s.name }, kind: s.kind, qid: null, hasPage: false, article: {}, plural: false });
+  BY_ID = byId;
   const sys = (id: string | null, where: string): System => {
     const s = id ? byId.get(id) : undefined;
     if (!s) return skip(`${where}: unknown system ${id}`);
@@ -137,6 +149,9 @@ export function load({ db, words }: Feed, strict = false): string[] {
   for (const l of LINKS) { l.from.hasPage = true; l.to.hasPage = true; }
   for (const e of EVENTS) e.actor.hasPage = true;
   for (const m of MEMBERS) { m.member.hasPage = true; m.parent.hasPage = true; }
+  DOCS = new Map(keep(docs?.docs ?? [], (d) => [sys(d.s, `document ${d.s}`), { schema: d.schema, doc: d.doc }] as const));
+  for (const s of DOCS.keys()) s.hasPage = true;
+  SECTIONS = docs?.sections ?? [];
   SYSTEMS = [...byId.values()].filter((s) => s.hasPage).sort((a, b) => a.name.en.localeCompare(b.name.en));
   {
     const seen = new Set<string>();
@@ -223,3 +238,17 @@ export const BASE: Record<Lang, string> = { en: "/", es: "/es/" }; // rvp.square
 export const newsUrl = (lang: Lang, page = "") => `${BASE[lang]}${page ? `${page}/` : ""}`;
 /** One built page serves every system (docs/adr/0006), so a system added to the database has its page at once. */
 export const systemUrl = (lang: Lang, s: System) => `${newsUrl(lang, "systems")}?s=${s.slug}`;
+
+/** A system's structured document, if it has one, and a system a document names (by its 8-character id). */
+export const docOf = (s: System) => DOCS.get(s) ?? null;
+export const systemById = (id: string) => BY_ID.get(id) ?? null;
+/**
+ * The fields to show, in the fixed section order and by priority within each: every field the schema has on the page
+ * (an empty one reads "not found"), or, with `limit`, only the top `limit` fields that have a value (a card).
+ */
+export function fields(d: Doc, limit?: number) {
+  const order = (k: string) => { const i = SECTIONS.findIndex((x) => x.key === k); return i < 0 ? 99 : i; };
+  let list = Object.entries(d.schema.properties).map(([key, f]) => ({ key, f, value: d.doc[key] ?? null })).sort((a, b) => a.f["x-priority"] - b.f["x-priority"]);
+  if (limit !== undefined) list = list.filter((x) => x.value).slice(0, limit);
+  return list.sort((a, b) => order(a.f["x-section"]) - order(b.f["x-section"]) || a.f["x-priority"] - b.f["x-priority"]);
+}

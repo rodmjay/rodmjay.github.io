@@ -1,0 +1,77 @@
+// One generic renderer for a system's structured document (rpv 0017, Batch 17): one component per field type, the
+// sections in their fixed order, the fields by priority. The page shows every field its schema has ("not found" where
+// nothing was fetched); a card shows only the top few with a value, as plain text (it sits inside the card's link).
+// It reads only the schema, so a system with just the base schema renders the same way.
+import { Fragment, type ReactNode } from "react";
+import Link from "next/link";
+import { SECTIONS, docOf, fields, systemById, systemUrl, type FieldType, type Lang, type System } from "./data";
+import { words } from "./words";
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- each value's shape is set by its field type (rpv 0017 schema_field_types)
+type P = { lang: Lang; v: any; link: boolean };
+const fmt = { en: new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC" }), es: new Intl.DateTimeFormat("es-419", { dateStyle: "long", timeZone: "UTC" }) };
+const day = (lang: Lang, on: string) => fmt[lang].format(new Date(`${on}T00:00:00Z`));
+const arr = <T,>(v: T | T[]) => (Array.isArray(v) ? v : [v]);
+const commas = (xs: ReactNode[]) => xs.map((x, i) => <Fragment key={i}>{i > 0 && ", "}{x}</Fragment>);
+function Ref({ lang, id, link }: { lang: Lang; id: string; link: boolean }) {
+  const s = systemById(id);
+  if (!s) return null;
+  return link && s.hasPage ? <Link href={systemUrl(lang, s)}>{s.name[lang]}</Link> : <>{s.name[lang]}</>;
+}
+
+export const FIELD: Record<FieldType, (p: P) => ReactNode> = {
+  text: ({ v }) => arr<string>(v).join(", "),
+  amount: ({ lang, v }) => arr<{ n: number; unit: string }>(v).map((a) => `${a.n.toLocaleString(lang === "es" ? "es-419" : "en-US")} ${(words(lang).units as Record<string, string>)[a.unit] ?? a.unit}`).join(", "),
+  date: ({ lang, v }) => (typeof v === "string" ? day(lang, v) : [v.from, v.to].map((d) => (d ? day(lang, d) : "")).join(" – ")),
+  // The rule is quoted from the law as written, so it stays in English on the Spanish page.
+  rule: ({ v, link }) => (link ? <><span lang="en">{v.text}</span><br /><span className="ds-caption">{v.cite}</span></> : <span lang="en">{v.cite}</span>),
+  system: ({ lang, v, link }) => <Ref lang={lang} id={v} link={link} />,
+  systems: ({ lang, v, link }) => commas(arr<string>(v).map((id) => <Ref key={id} lang={lang} id={id} link={link} />)),
+  holders: ({ lang, v, link }) => {
+    const offices = arr<{ office: string; holders: { s: string }[] }>(v);
+    const who = (o: (typeof offices)[number]) => (o.holders.length ? commas(o.holders.map((h) => <Ref key={h.s} lang={lang} id={h.s} link={link} />)) : words(lang).docNotFound);
+    if (!link) return commas(offices.map(who));
+    return <ul className="rvpn-plain rvpn-holders">{offices.map((o) => <li key={o.office}><Ref lang={lang} id={o.office} link={false} />: {who(o)}</li>)}</ul>;
+  },
+  choice: ({ lang, v }) => (words(lang).kind as Record<string, string>)[v] ?? v,
+};
+
+const label = (lang: Lang, f: { title: string; "x-title-es": string }) => (lang === "es" ? f["x-title-es"] : f.title);
+
+/** The page: each section in order, every field of the schema. */
+export function DocView({ lang, s }: { lang: Lang; s: System }) {
+  const d = docOf(s);
+  if (!d) return null;
+  const w = words(lang), all = fields(d);
+  return (
+    <>
+      {SECTIONS.map((sec) => ({ sec, rows: all.filter((x) => x.f["x-section"] === sec.key) })).filter((x) => x.rows.length).map(({ sec, rows }) => (
+        <section key={sec.key} className="ds-stack" aria-labelledby={`doc-${sec.key}`}>
+          <h2 className="ds-feed-title" id={`doc-${sec.key}`}>{sec[lang]}</h2>
+          <dl className="ds-card outlined rvpn-roles rvpn-doc">
+            {rows.map(({ key, f, value }) => (
+              <div key={key}>
+                <dt className="ds-label-large">{label(lang, f)}</dt>
+                <dd>
+                  {value ? FIELD[f["x-type"]]({ lang, v: value.v, link: true }) : <span className="ds-variant">{w.docNotFound}</span>}
+                  {value?.src && value.on && (
+                    <span className="supporting ds-caption">
+                      <a href={value.src}>{w.docChecked.replace("{source}", new URL(value.src).hostname.replace(/^www\./, "")).replace("{date}", day(lang, value.on))}</a>
+                    </span>
+                  )}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      ))}
+    </>
+  );
+}
+
+/** A card's few lines: the top `limit` fields with a value, as "Label: value" text. */
+export function DocCard({ lang, s, limit = 3 }: { lang: Lang; s: System; limit?: number }) {
+  const d = docOf(s);
+  if (!d) return null;
+  return <>{fields(d, limit).map(({ key, f, value }, i) => <Fragment key={key}>{i > 0 && " · "}{label(lang, f)}: {FIELD[f["x-type"]]({ lang, v: value!.v, link: false })}</Fragment>)}</>;
+}
