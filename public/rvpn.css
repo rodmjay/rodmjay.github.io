@@ -11,6 +11,8 @@
 .rvpn-lang { order: 2; }
 .rvpn-brand { display: inline-flex; align-items: center; gap: var(--space-3); min-height: 48px; margin-right: auto; text-decoration: none; color: var(--md-sys-color-on-surface);
   font: 700 var(--md-sys-typescale-title-large-size)/1 var(--md-ref-typeface-brand, var(--md-ref-typeface-plain)); }
+/* 320px: a smaller mark keeps the name and the language menu on one row. */
+@media (max-width: 359px) { .rvpn-brand { gap: var(--space-2); } .rvpn-brand img { width: 24px; height: 24px; } .rvpn-bar { column-gap: var(--space-3); } }
 .rvpn-links { display: flex; flex-wrap: wrap; order: 3; flex-basis: 100%; margin-inline: calc(-1 * var(--space-3)); }
 .rvpn-links a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 var(--space-3); text-decoration: none; white-space: nowrap;
   color: var(--md-sys-color-on-surface-variant); font-weight: 500; border-bottom: 3px solid transparent; }
