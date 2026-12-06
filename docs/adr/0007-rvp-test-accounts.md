@@ -1,0 +1,76 @@
+# ADR 0007: The RVP test moves to rvp.squared.pro, and an account is how you keep a result
+
+Status: proposed (Software Architect, 2026-12-05). Reviews before anything ships: Security (sign-in, storage,
+deletion), Compliance (terms and privacy), Designer (screens), DBA (tables and RLS), Philosopher (the facet map).
+Rod, 2026-12-05 (DECISIONS): move everything RVP to rvp.squared.pro; taking the test is how you create an account;
+results are saved only to that account; anonymous results are never saved; accounts can be deleted; the terms drop
+his name, say the test isn't validated or scientific, and say the results align stories with what matters to you.
+
+## Context
+
+- rodmjay.com still serves the test (`/personality-test/`, `/take/`, `/result/`, 27 archetype pages, and `/es/`
+  copies). `/rvp/` there 301s to the test. The news pages already live on rvp.squared.pro (ADR 0005, 0006).
+- The test already runs entirely in the browser: answers sit in this tab's sessionStorage and the result travels in
+  the URL fragment, so nothing is sent while someone answers.
+- An account system was built for rodmjay.com on 11/25 and never switched on (ADR 0004): passwordless 8-digit email
+  codes, a save card after the test, consent wordings, export, and delete with a fresh code (Security passed it).
+  It lives in the personal database (`ibrovaaqbddkhqsmadqk`, schema `rvp`, functions `rvp-account`,
+  `rvp-auth-admin`, `rvp-mail-hook`). It has 0 users and 0 results.
+- The feed (`rvp-feed`) is on `rpv-classifier` (`niudzdpnshlcmuxsxmah`). Its stories carry topics (`value_terms`)
+  and claims sorted into resource, value and process. The test scores nine facets (R: Physical, Intellectual, Social;
+  V: Moral, Aesthetic, Pragmatic; P: Creative, Adaptive, Sustaining). Nothing maps one to the other yet.
+
+## Decision
+
+1. **Accounts: Supabase Auth on rpv-classifier.** The 11/25 account code moves there unchanged in shape (same
+   sign-in, same save card, same delete), with the rodmjay.com-only parts removed. Why this and not the AgencyPro IdP:
+   - the feed, the facet map and the saved results sit in one database, behind the one address the site's CSP
+     already allows;
+   - strangers' accounts stay out of the personal database (Rod's CRM) and out of AgencyPro, whose IdP is the
+     business identity for agencies and roles and whose database now pauses after 15 idle minutes (a cold sign-in
+     would wait up to a minute);
+   - deleting an account is one transaction in one place: the auth user goes and the results go with it
+     (`on delete cascade`). With the IdP it would be two services that both have to succeed;
+   - the reviewed code exists and has no users to migrate.
+   The cost is a second sign-in system next to AgencyPro's. RVP is a consumer site with no business roles, so the two
+   never need to share a person.
+2. **Nothing is stored until the account exists.** The test page sends nothing. The save card sends the email; the
+   result is sent only after the code is verified, in the same call that creates the account. No analytics on
+   answers, no anonymous result rows, no draft takes. Rate-limit rows (attempts, caps) hold no answers.
+3. **What is saved:** bank version, the archetype code, the nine facet scores, the time. Answers are not stored
+   (the facet scores are all the alignment needs; a new bank version asks the person to retake). Security can ask for
+   less.
+4. **Delete removes everything.** "Delete my account" (a fresh code, then the word DELETE / BORRAR) deletes the auth
+   user, the profile and every result in one transaction and signs out every session. Soft delete does not apply to
+   these rows: a person's delete is a real delete (DBA records the exception in GOVERNANCE.md).
+5. **Story alignment runs in the browser.** A reviewed table `facet_terms (facet, term, weight)` maps the nine facets
+   to the feed's topics; the feed publishes it with the stories. A signed-in page fetches the person's facet scores
+   from the account function and orders stories by how much their topics match. The server never learns which stories
+   a person sees or opens. Alignment orders and never hides: every story stays on the page (fairness, DECISIONS
+   12/5). Philosopher drafts the map; DBA owns the table.
+6. **Addresses.** The test moves to `rvp.squared.pro/test/` (and `/es/test/`): `take/`, `result/`, `<archetype>/`,
+   plus `/account/`, `/terms/`, `/privacy/`. rodmjay.com answers every old address with a 301 to its new one:
+   `/personality-test/…`, `/es/personality-test/…`, `/rvp/…`, `/es/rvp/…`. A 301 keeps the `#fragment`, so an old
+   result link still opens its result. If one route per address doesn't fit Static Web Apps' 20 KB config, the
+   archetype pages fall back to a wildcard 301 to the test's home.
+7. **rodmjay.com drops RVP.** The `.rvp.tsx` routes, `src/account`, the news build there, and the `RVP_ON` /
+   `RVP_NEWS_ON` / `ACCOUNTS_ON` switches go. The empty `rvp` schema and the three functions on the personal
+   database are retired by DBA once the new ones are live.
+8. **Terms and privacy** on rvp.squared.pro name no person. They say: the test is not a validated or scientific
+   instrument; nothing is saved unless you create an account; you can delete your account and its results at any
+   time; the results are used only to order the stories you see. The operator and a contact address are
+   Compliance's call. Wording goes through the human-writing skill; Designer does the screens. The whole site stays
+   noindex.
+
+## Steps that need Rod
+
+- **Settings, one sitting (about 5 minutes):** on rpv-classifier, turn on Auth's Send Email hook and the 8-digit code
+  in the Supabase dashboard, the same switches set on the personal project on 11/25. The hook's secret goes straight
+  into the function's secrets; no agent sees it.
+- **One paste:** deploying the account functions to rpv-classifier (function deploys are not run from agent
+  sessions). Both go in one go-live paste with Security's pass on its hash.
+
+## Rollout
+
+Build on `next` behind `RVP_ACCOUNTS` (off on main). Security reviews the functions, RLS and delete path on
+staging; Compliance reads the terms; then the paste, the 301s and the switch, one PR to main.
