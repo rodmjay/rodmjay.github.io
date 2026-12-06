@@ -100,3 +100,16 @@ test("rvp site: a system that is only in the feed has its page; an old address f
   await retry.click();
   await expect(page.locator(".rvpn-story")).toHaveCount(43);
 });
+
+test("rvp site: under 600px the header's links sit on one row, the test link reads Test and keeps its full name", async ({ page }) => {
+  for (const width of [320, 375]) for (const [path, short, full] of [["/", "Test", "Take the test"], ["/es/", "Prueba", "Hacer la prueba"]] as const) {
+    await page.setViewportSize({ width, height: 800 });
+    await go(page, path);
+    const tops = await page.locator(".rvpn-links a").evaluateAll((as) => as.map((a) => Math.round(a.getBoundingClientRect().top)));
+    expect(new Set(tops).size, `${path} at ${width}`).toBe(1);
+    const link = page.getByRole("link", { name: full });
+    await expect(link).toBeVisible();
+    await expect(link.locator(".rvpn-short")).toHaveText(short);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${path} at ${width}`).toBe(true);
+  }
+});

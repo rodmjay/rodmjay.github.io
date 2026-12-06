@@ -19,6 +19,13 @@
 .rvpn-links a:hover { color: var(--md-sys-color-on-surface); }
 .rvpn-links a[aria-current="page"] { color: var(--md-sys-color-on-surface); border-bottom-color: var(--md-sys-color-primary); }
 @media (min-width: 600px) { .rvpn-links { order: 1; flex-basis: auto; margin-inline: 0; gap: var(--space-2); } }
+/* Under 600px the links stay on one row (Designer 12/6): label-large 14px, 8px sides, and "Test" for the test link. */
+.rvpn-short { display: none; }
+@media (max-width: 599px) {
+  .rvpn-links { flex-wrap: nowrap; margin-inline: calc(-1 * var(--space-2)); }
+  .rvpn-links a { padding: 0 var(--space-2); font-size: var(--md-sys-typescale-label-large-size, 14px); }
+  .rvpn-full { display: none; } .rvpn-short { display: inline; }
+}
 
 /* One column: 720px, system pages 960px. */
 .rvpn-page { --container: 45rem; padding-block: var(--space-8) 0; }

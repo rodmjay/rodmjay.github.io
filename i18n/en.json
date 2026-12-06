@@ -790,7 +790,8 @@
     "orderedNewest": "Newest first.",
     "showNewest": "Show newest first",
     "showMine": "Show my order",
-    "account": "Account"
+    "account": "Account",
+    "testShort": "Test"
   },
   "rvpAccount": {
     "saveTitle": "Keep this result",
@@ -845,7 +846,13 @@
     "freshLine": "To confirm it's you, we'll send a new code first.",
     "deletedTitle": "Your account is deleted",
     "deletedLine": "Your email and your results are gone.",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "signedOutNote": "You're signed out.",
+    "downloaded": "Downloaded.",
+    "backToNews": "Back to the news",
+    "freshTitle": "Confirm it's you",
+    "networkError": "We couldn't reach your account. Check your connection and try again.",
+    "retry": "Try again"
   },
   "rvpTerms": {
     "title": "Terms and privacy",
@@ -887,6 +894,7 @@
           "Questions about these terms or your data: admin@squared.pro."
         ]
       }
-    ]
+    ],
+    "goTest": "Go to the test"
   }
 }

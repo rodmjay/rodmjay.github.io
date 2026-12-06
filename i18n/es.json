@@ -790,7 +790,8 @@
     "orderedNewest": "Las más recientes primero.",
     "showNewest": "Ver las más recientes primero",
     "showMine": "Ordenar según mi resultado",
-    "account": "Cuenta"
+    "account": "Cuenta",
+    "testShort": "Prueba"
   },
   "rvpAccount": {
     "saveTitle": "Guardar este resultado",
@@ -845,7 +846,13 @@
     "freshLine": "Por seguridad, primero le enviaremos un código nuevo.",
     "deletedTitle": "Su cuenta fue eliminada",
     "deletedLine": "Se borraron su correo y sus resultados.",
-    "signOut": "Cerrar sesión"
+    "signOut": "Cerrar sesión",
+    "signedOutNote": "Cerró su sesión.",
+    "downloaded": "Descargado.",
+    "backToNews": "Volver a las noticias",
+    "freshTitle": "Confirme que es usted",
+    "networkError": "No pudimos llegar a su cuenta. Revise su conexión e inténtelo de nuevo.",
+    "retry": "Intentar de nuevo"
   },
   "rvpTerms": {
     "title": "Términos y privacidad",
@@ -887,6 +894,7 @@
           "Preguntas sobre estos términos o sus datos: admin@squared.pro."
         ]
       }
-    ]
+    ],
+    "goTest": "Ir a la prueba"
   }
 }

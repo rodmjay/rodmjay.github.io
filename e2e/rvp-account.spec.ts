@@ -36,6 +36,9 @@ test("rvp account: the result page sends nothing until a code is asked for, and 
   const sent = await account(page);
   await page.goto(`/test/result/#${strategist}`);
   await expect(page.locator(".acct-save h2")).toHaveText("Keep this result");
+  // The honeypot is in the form for bots but off screen for people (Designer 12/6).
+  const hp = await page.locator("#acct-website").boundingBox();
+  expect(hp === null || hp.x + hp.width < 0).toBe(true);
   await page.waitForTimeout(500);
   expect(sent).toEqual([]);
   await page.waitForTimeout(3000); // the form drops sends under 3 seconds (bots)

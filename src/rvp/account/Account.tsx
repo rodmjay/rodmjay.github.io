@@ -10,15 +10,16 @@ import { deleteAccount, emailOk, exportAccount, fill, getSession, isMe, me, requ
 import { CodeStep } from "./CodeStep";
 import { BusyButton, ErrorLine, type S } from "./ui";
 
-type View = "loading" | "signin" | "code" | "home" | "fresh" | "deleted";
+type View = "loading" | "signin" | "code" | "home" | "fresh" | "deleted" | "offline";
 
-export function Account({ lang, s, termsHref }: { lang: Lang; s: S; termsHref: string }) {
+export function Account({ lang, s }: { lang: Lang; s: S }) {
   const [view, setView] = useState<View>("loading");
   const [m, setM] = useState<Me | null>(null);
   const [email, setEmail] = useState("");
   const [word, setWord] = useState("");
   const [err, setErr] = useState<{ email?: string; word?: string; banner?: string }>({});
   const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState("");
   const after = useRef<"delete" | "export">("delete");
   const opened = useRef(Date.now());
   const main = useRef<HTMLDivElement>(null);
@@ -28,7 +29,7 @@ export function Account({ lang, s, termsHref }: { lang: Lang; s: S; termsHref: s
   async function load() {
     if (!getSession()) { setView("signin"); return; }
     const r = await me(lang);
-    if (isMe(r)) { setM(r); setView("home"); } else setView("signin");
+    if (isMe(r)) { setM(r); setNote(""); setView("home"); } else setView((r as { error?: string }).error === "network" ? "offline" : "signin");
   }
   useEffect(() => { void load(); const on = () => void load(); window.addEventListener(SESSION_EVENT, on); return () => window.removeEventListener(SESSION_EVENT, on); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -54,6 +55,7 @@ export function Account({ lang, s, termsHref }: { lang: Lang; s: S; termsHref: s
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([JSON.stringify(r, null, 2)], { type: "application/json" }));
     a.download = "rvp-account.json"; a.click(); URL.revokeObjectURL(a.href);
+    setNote(s.downloaded);
   }
   async function remove(e?: React.FormEvent) {
     e?.preventDefault();
@@ -69,11 +71,29 @@ export function Account({ lang, s, termsHref }: { lang: Lang; s: S; termsHref: s
   const say = (t: string) => <div className="ds-banner error" role="alert"><p>{t}</p></div>;
 
   if (view === "loading") return <div className="acct-page" aria-busy="true"><div className="acct-hold" /></div>;
-  if (view === "deleted") return <div className="acct-page" ref={main}><h1 className="ds-headline-small" tabIndex={-1}>{s.deletedTitle}</h1><p className="ds-body-large">{s.deletedLine}</p></div>;
+  if (view === "deleted") {
+    return (
+      <div className="acct-page" ref={main}>
+        <h1 className="ds-headline-large" tabIndex={-1}>{s.deletedTitle}</h1>
+        <p className="ds-body-large">{s.deletedLine}</p>
+        <p><Link href={lang === "es" ? "/es/" : "/"} className="ds-btn text">{s.backToNews}</Link></p>
+      </div>
+    );
+  }
+  if (view === "offline") {
+    return (
+      <div className="acct-page" ref={main}>
+        <h1 className="ds-headline-large" tabIndex={-1}>{s.accountTitle}</h1>
+        <div className="ds-banner error" role="alert"><p>{s.networkError}</p></div>
+        <p><button type="button" className="ds-btn" onClick={() => { setView("loading"); void load(); }}>{s.retry}</button></p>
+      </div>
+    );
+  }
   if (view === "signin" || view === "code") {
     return (
       <div className="acct-page" ref={main}>
-        <h1 className="ds-headline-small" tabIndex={-1}>{s.signinTitle}</h1>
+        <h1 className="ds-headline-large" tabIndex={-1}>{s.signinTitle}</h1>
+        {note ? <p className="ds-body-large" role="status">{note}</p> : null}
         {view === "signin" ? (
           <form className="acct-form" noValidate onSubmit={askCode}>
             <p className="ds-body-large">{s.signinLine}</p>
@@ -97,6 +117,7 @@ export function Account({ lang, s, termsHref }: { lang: Lang; s: S; termsHref: s
   if (view === "fresh") {
     return (
       <div className="acct-page" ref={main}>
+        <h1 className="ds-headline-large" tabIndex={-1}>{s.freshTitle}</h1>
         <p className="ds-body-large">{s.freshLine}</p>
         <CodeStep lang={lang} s={s} email={m?.profile.email ?? ""} path="login" intro={s.codeSent} submitLabel={s.continue}
           onVerified={() => { setView("home"); void (after.current === "delete" ? remove() : download()); }} />
@@ -105,7 +126,7 @@ export function Account({ lang, s, termsHref }: { lang: Lang; s: S; termsHref: s
   }
   return (
     <div className="acct-page" ref={main}>
-      <h1 className="ds-headline-small" tabIndex={-1}>{s.accountTitle}</h1>
+      <h1 className="ds-headline-large" tabIndex={-1}>{s.accountTitle}</h1>
       <p className="ds-body-medium ds-variant">{fill(s.signedInAs, { email: m?.profile.email ?? "" })}</p>
       {err.banner ? say(err.banner) : null}
       <section aria-labelledby="acct-results">
@@ -123,6 +144,10 @@ export function Account({ lang, s, termsHref }: { lang: Lang; s: S; termsHref: s
       <section aria-labelledby="acct-data">
         <h2 className="ds-title-large" id="acct-data">{s.dataTitle}</h2>
         <p><button type="button" className="ds-btn outlined" onClick={() => void download()}>{s.download}</button></p>
+        {note ? <p className="ds-body-medium" role="status">{note}</p> : null}
+      </section>
+      <section aria-labelledby="acct-delete">
+        <h2 className="ds-title-large" id="acct-delete">{s.deleteAccount}</h2>
         <form className="acct-form" noValidate onSubmit={remove}>
           <p className="ds-body-large">{s.deleteLine}</p>
           <div className="ds-field">
@@ -131,11 +156,10 @@ export function Account({ lang, s, termsHref }: { lang: Lang; s: S; termsHref: s
               aria-invalid={err.word ? true : undefined} aria-describedby="acct-word-err" />
             <ErrorLine id="acct-word-err" text={err.word ?? ""} />
           </div>
-          <BusyButton busy={busy} className="ds-btn error">{s.deleteAccount}</BusyButton>
+          <BusyButton busy={busy} className="ds-btn outlined acct-danger">{s.deleteAccount}</BusyButton>
         </form>
-        <p className="ds-body-small ds-variant"><Link href={termsHref}>{s.termsLink}</Link></p>
       </section>
-      <p><button type="button" className="ds-btn text" onClick={() => void signOut(lang)}>{s.signOut}</button></p>
+      <p><button type="button" className="ds-btn text" onClick={async () => { await signOut(lang); setM(null); setNote(s.signedOutNote); setView("signin"); focus(); }}>{s.signOut}</button></p>
     </div>
   );
 }

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { rvpUrl, type Lang } from "../data";
 
-type T = { title: string; updated: string; sections: { h: string; p: string[] }[] };
+type T = { title: string; updated: string; goTest: string; sections: { h: string; p: string[] }[] };
 
 export function Terms({ lang, t }: { lang: Lang; t: T }) {
   return (
@@ -16,7 +16,7 @@ export function Terms({ lang, t }: { lang: Lang; t: T }) {
           {s.p.map((p) => <p key={p} className="ds-body-large">{p}</p>)}
         </section>
       ))}
-      <p><Link href={rvpUrl(lang, "")} className="ds-btn text">{lang === "es" ? "Ir al test" : "Go to the test"}</Link></p>
+      <p><Link href={rvpUrl(lang, "")} className="ds-btn text">{t.goTest}</Link></p>
     </main>
   );
 }
