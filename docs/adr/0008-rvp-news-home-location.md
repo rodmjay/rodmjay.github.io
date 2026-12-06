@@ -29,8 +29,10 @@ State and Country levels from the visitor's approximate location, and "For you" 
 3. **The browser keeps the place.** The answer is saved in localStorage (`rvp:place`), so the lookup runs once per
    browser. "Change location" lets the person pick a country, a state and a metro from lists the feed publishes, or
    "Don't use a location", which is saved too and stops the lookup. Nothing about the place is sent anywhere else.
-4. **Place tags on stories (DBA).** Each story in the feed gains `places: [{level: "country" | "state" | "metro", code}]`,
-   derived from its systems and claims and reviewed like the other mappings. A story can have several.
+4. **Place tags on stories (DBA; rpv 0013).** Each story and system in the feed carries `country` (ISO alpha-2), `region`
+   (ISO 3166-2) and `locality` (a metro code from the same CBSA table the lookup answers with, its names in `words`), null
+   when unknown. One place per story: the most specific one, and the levels above it are implied (a US-CA story is in the
+   State section for California and the Country section for the US).
 5. **The home (Designer).** Top stories (newest), then For you (ADR 0007's order, only with an account and a result), then
    Local, State and Country sections for the saved place, each the newest stories tagged at that level. A story may appear
    in more than one section. No place, no place sections.
