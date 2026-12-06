@@ -29,10 +29,10 @@ test("rvp news: home to a system and back without a reload; the header never re-
 
 test("rvp news: a thin system shows only what it has, in Spanish too, with no sideways scroll at 320", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
-  for (const [path, title] of [["/systems/?s=valero-energy", "Resources"], ["/es/systems/?s=valero-energy", "Recursos"]]) {
+  for (const [path, title] of [["/systems/?s=valero-energy", "Connections"], ["/es/systems/?s=valero-energy", "Conexiones"]]) {
     await go(page, path);
     await expect(page.locator("main h2").first()).toHaveText(title);
-    await expect(page.locator("main h2")).toHaveCount(3); // Resources, Connections (it only shares stories), Stories and sources
+    await expect(page.locator("main h2")).toHaveCount(3); // Batch 32 order: Connections (it only shares stories), Stories and sources, Resources
     for (const s of await page.locator("main section").all()) expect(await s.locator("li, blockquote").count()).toBeGreaterThan(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   }

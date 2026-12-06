@@ -744,6 +744,7 @@
       "member": "{a} was a member of {b} until {date}.",
       "part_of": "{a} was part of {b} until {date}."
     },
+    "glance": "At a glance",
     "connections": "Connections",
     "connectionsSub": "Who it is connected to",
     "homeConnections": "Each system's page shows who it is connected to.",

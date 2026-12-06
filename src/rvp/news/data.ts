@@ -39,7 +39,9 @@ export type Db = {
 export type FacetTerm = { facet: string; term: string; weight: number };
 /** rpv 0030 (Batch 29): the articles grouped into stories by rule; `titles` is a hand-set title or the first headline. */
 export type StoryFeed = { list: { id: string; from?: string; to?: string; sources: string[] }[]; titles: Record<string, Partial<Text>> };
-export type Feed = { v: 1; db: Db; words: Words; docs?: Docs; facets?: FacetTerm[]; stories?: StoryFeed; images?: { sources?: Record<string, Pic>; systems?: Record<string, Pic> } };
+export type Feed = { v: 1; db: Db; words: Words; docs?: Docs; facets?: FacetTerm[]; stories?: StoryFeed; images?: { sources?: Record<string, Pic>; systems?: Record<string, Pic> }; layouts?: Record<string, Layout> };
+/** rpv 0041 (Batch 32): a system page's section order and hidden sections, one row per schema; configuration, not code. */
+export type Layout = { sections: string[]; hidden?: string[] };
 /** A story: the articles (each a `Story` above, one outlet's piece) that tell the same news, earliest first. */
 export type Hub = { id: string; title: Text; from: string | null; to: string | null; sources: Story[] };
 /** Batch 17 (rpv 0017): a system's structured document and its effective JSON Schema; field types and sections are fixed. */
@@ -65,6 +67,7 @@ export let TIES: Tie[] = [];
 export let FORMER: Tie[] = [];
 let OWNERS = new Set<System>(), STORY_SYSTEMS = new Map<System, Story[]>(), DOCS = new Map<System, Doc>(), BY_ID = new Map<string, System>();
 export let SECTIONS: Docs["sections"] = [];
+let LAYOUTS: Record<string, Layout> = {};
 let TODAY = "", claimById = new Map<string, Claim>(), PAIRS: Pair[] = [], EVENTS: Event[] = [], LINKS: Link[] = [], RELATIONS: Link[] = [], ABILITIES: Ability[] = [], MEMBERS: Member[] = [],
   GAPS = new Map<string, Gap>(), DEGREE = new Map<System, number>();
 
@@ -75,7 +78,8 @@ class Skip extends Error {}
 const keep = <T, U>(rows: T[], f: (row: T) => U): U[] => rows.flatMap((row) => { try { return [f(row)]; } catch (e) { if (e instanceof Skip) return []; throw e; } });
 
 /** Reads a feed into the bindings above and returns what was wrong with it (nothing, for a clean feed). */
-export function load({ db, words, docs, facets, stories, images }: Feed, strict = false): string[] {
+export function load({ db, words, docs, facets, stories, images, layouts }: Feed, strict = false): string[] {
+  LAYOUTS = layouts && typeof layouts === "object" ? layouts : {};
   FACET_TERMS = Array.isArray(facets) ? facets.filter((f) => typeof f?.facet === "string" && typeof f.term === "string" && typeof f.weight === "number") : [];
   const bad: string[] = [];
   const skip = (why: string): never => { bad.push(why); throw new Skip(why); };
@@ -342,4 +346,17 @@ export function fields(d: Doc, limit?: number) {
   let list = Object.entries(d.schema.properties).map(([key, f]) => ({ key, f, value: d.doc[key] ?? null })).sort((a, b) => a.f["x-priority"] - b.f["x-priority"]);
   if (limit !== undefined) list = list.filter((x) => x.value).slice(0, limit);
   return list.sort((a, b) => order(a.f["x-section"]) - order(b.f["x-section"]) || a.f["x-priority"] - b.f["x-priority"]);
+}
+
+/** The system page's sections in the order the built page knows (Batch 32): the six standard ones, then the rest. */
+export const PAGE_SECTIONS = ["glance", "rank", "values", "connections", "timeline", "news", "details", "resources", "processes", "backed", "own_words"] as const;
+export type PageSection = (typeof PAGE_SECTIONS)[number];
+/**
+ * A system's section order: the layout of its most specific schema that has one, else the root `system` layout, else the
+ * built-in order. Keys the page doesn't know are dropped; sections a layout leaves out follow in the built-in order, so only `hidden` hides.
+ */
+export function layoutFor(s: System): PageSection[] {
+  const chain = docOf(s)?.schema.chain ?? [], key = [...chain].reverse().find((k) => LAYOUTS[k]) ?? "system", l = LAYOUTS[key];
+  const listed = (l?.sections ?? []).filter((k): k is PageSection => (PAGE_SECTIONS as readonly string[]).includes(k)), hidden = l?.hidden ?? [];
+  return [...new Set([...listed, ...PAGE_SECTIONS])].filter((k) => !hidden.includes(k));
 }

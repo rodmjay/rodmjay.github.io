@@ -5,12 +5,12 @@
 // (Rod 12/6): outlet lead images are hot-linked and credited, never copied; system pictures carry their free license.
 import { orderFor } from "../account/order";
 import { useMyScores } from "@/rvp/account/slots";
-import { Suspense, useEffect, useMemo, useState, type ReactNode } from "react";
+import { Fragment, Suspense, useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { FACET_TERMS, STORIES, SYSTEMS, belong, hubById, hubOf, hubPic, hubProfile, type Pic, storyUrl, type Hub, byPower, connections, known, sortSystems, storiesOf, type SystemSort, docOf, former, groupOf, newsUrl, profile, rolesIn, systemBySlug, systemUrl, type Claim, type Lang, type Pair, type Story, type System, type Tie } from "./data";
+import { FACET_TERMS, STORIES, SYSTEMS, belong, hubById, hubOf, hubPic, hubProfile, type Pic, storyUrl, type Hub, byPower, connections, known, sortSystems, storiesOf, type SystemSort, docOf, former, groupOf, layoutFor, type PageSection, newsUrl, profile, rolesIn, systemBySlug, systemUrl, type Claim, type Lang, type Pair, type Story, type System, type Tie } from "./data";
 import { loadPlace, placesIn, savePlace, sectionsFor, stateName, type Place } from "./place";
-import { DocCard, DocView, Ext } from "./Doc";
+import { DocCard, DocView, Ext, Glance } from "./Doc";
 import { firstSeen, matchStory, matchSystem, trending } from "./find";
 import { useFeed } from "./feed";
 import { setWords, words, type NewsWords } from "./words";
@@ -350,17 +350,20 @@ function Pairs({ lang, id, title, icon, pairs }: { lang: Lang; id: string; title
 
 function SystemPage({ lang, s }: { lang: Lang; s: System }) {
   const w = words(lang), p = profile(s);
+  // Another system starts at the top (Next keeps the scroll for a search-param change); an #anchor keeps its place.
+  useEffect(() => { if (!location.hash) window.scrollTo(0, 0); }, []);
   // shortcut: only "not enough evidence" is built; once a stated choice is tested, the Held / Reversed / Untested rows
   // (design/specs/rvp-news.md) have to be built. Until then a system with a tested pair shows no comparison line at all,
   // and Database Administrator's publish check keeps such a pair out of the feed.
   const tested = Boolean(p.gap && (p.gap.enough || p.gap.held + p.gap.reversed > 0));
   const kind = s.kind === "state" || s.kind === "country" ? "place" : s.kind in w.kind ? (s.kind as keyof typeof w.kind) : "other";
-  return (
-    <main id="main" className="ds-container ds-stack rvpn-page wide">
-      <p><Link href={newsUrl(lang, "systems")} className="rvpn-back">{w.systems}</Link></p>
-      <header className="rvpn-syshead">{s.pic && <Picture lang={lang} pic={s.pic} kind="portrait" />}<div><p className="ds-overline">{w.kind[kind]}</p><h1 className="ds-headline-large">{s.name[lang]}</h1></div></header>
+  const sec: Partial<Record<PageSection, ReactNode>> = {
+    glance: <Glance lang={lang} s={s} />,
+    details: (
       <DocView lang={lang} s={s} />
-      {p.resources.length > 0 && (
+    ),
+    resources: (
+      p.resources.length > 0 && (
         <Section id="resources" title={w.resources} sub={w.resourcesSub}>
           <ul className="ds-card outlined ds-list" role="list">
             {p.resources.map((c) => (
@@ -371,8 +374,10 @@ function SystemPage({ lang, s }: { lang: Lang; s: System }) {
             ))}
           </ul>
         </Section>
-      )}
-      {p.said.length + p.shown.length > 0 && (
+      )
+    ),
+    values: (
+      p.said.length + p.shown.length > 0 && (
         <Section id="values" title={w.values} sub={w.valuesSub}>
           <div className="rvpn-sides">
             {p.said.length > 0 && <Pairs lang={lang} id="said" title={w.said} icon={SAID} pairs={p.said} />}
@@ -380,13 +385,17 @@ function SystemPage({ lang, s }: { lang: Lang; s: System }) {
           </div>
           {!tested && <div className="ds-banner"><h3 className="ds-title-small">{w.compared}</h3><p>{w.notEnough} {w.untested}</p></div>}
         </Section>
-      )}
-      {p.processes.length > 0 && (
+      )
+    ),
+    processes: (
+      p.processes.length > 0 && (
         <Section id="processes" title={w.processes} sub={w.processesSub}>
           <ul className="rvpn-plain">{p.processes.map((a) => <li key={a.ladder}>{cap(a.label[lang])}</li>)}</ul>
         </Section>
-      )}
-      {p.timeline.length > 0 && (
+      )
+    ),
+    timeline: (
+      p.timeline.length > 0 && (
         <Section id="timeline" title={w.timeline}>
           <ol className="rvpn-timeline" role="list">
             {p.timeline.map((e, i) => (
@@ -398,8 +407,10 @@ function SystemPage({ lang, s }: { lang: Lang; s: System }) {
             ))}
           </ol>
         </Section>
-      )}
-      {p.links.length + p.formerLinks.length > 0 && (
+      )
+    ),
+    backed: (
+      p.links.length + p.formerLinks.length > 0 && (
         <Section id="backed" title={w.backed}>
           <ul className="ds-card outlined ds-list" role="list">
             {[...p.links, ...p.formerLinks].map((l, i) => {
@@ -414,9 +425,13 @@ function SystemPage({ lang, s }: { lang: Lang; s: System }) {
             })}
           </ul>
         </Section>
-      )}
+      )
+    ),
+    connections: (
       <Connections lang={lang} s={s} />
-      {p.ownWords.length > 0 && (
+    ),
+    own_words: (
+      p.ownWords.length > 0 && (
         <Section id="own-words" title={w.ownWords}>
           {p.ownWords.map((c) => (
             <figure key={c.id} className="rvpn-quote">
@@ -426,8 +441,10 @@ function SystemPage({ lang, s }: { lang: Lang; s: System }) {
             </figure>
           ))}
         </Section>
-      )}
-      {p.stories.length > 0 && (
+      )
+    ),
+    news: (
+      p.stories.length > 0 && (
         <Section id="stories" title={w.stories}>
           <ul className="ds-card outlined ds-list" role="list">
             {onePerStory(p.stories).map((t) => {
@@ -441,7 +458,14 @@ function SystemPage({ lang, s }: { lang: Lang; s: System }) {
             })}
           </ul>
         </Section>
-      )}
+      )
+    ),
+  };
+  return (
+    <main id="main" className="ds-container ds-stack rvpn-page wide">
+      <p><Link href={newsUrl(lang, "systems")} className="rvpn-back">{w.systems}</Link></p>
+      <header className="rvpn-syshead">{s.pic && <Picture lang={lang} pic={s.pic} kind="portrait" />}<div><p className="ds-overline">{w.kind[kind]}</p><h1 className="ds-headline-large">{s.name[lang]}</h1></div></header>
+      {layoutFor(s).map((k) => <Fragment key={k}>{sec[k]}</Fragment>)}
     </main>
   );
 }
@@ -547,7 +571,7 @@ function Live({ lang, page }: Where) {
   );
   if (page === "home") return <NewsHome lang={lang} />;
   if (slug === null) return <SystemsIndex lang={lang} />;
-  if (s) return <SystemPage lang={lang} s={s} />;
+  if (s) return <SystemPage key={s.id} lang={lang} s={s} />; // a fresh page per system, so moving to another starts at the top
   if (h) return <StoryPage lang={lang} h={h} />;
   // A name the data doesn't have: "Page not found", and only once the data has loaded.
   return (

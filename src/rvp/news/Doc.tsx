@@ -81,3 +81,19 @@ export function DocCard({ lang, s, limit = 3 }: { lang: Lang; s: System; limit?:
   if (!d) return null;
   return <>{fields(d, limit).map(({ key, f, value }, i) => <Fragment key={key}>{i > 0 && " · "}{label(lang, f)}: {show(f["x-type"], { lang, v: value!.v, link: false })}</Fragment>)}</>;
 }
+
+/** At a glance (Batch 32): the top five fields with a value from the system's document, as stat tiles. Left out when it has none. */
+export function Glance({ lang, s }: { lang: Lang; s: System }) {
+  const d = docOf(s), tiles = d ? fields(d).filter((x) => x.value && (x.f["x-type"] as string) !== "image").sort((a, b) => a.f["x-priority"] - b.f["x-priority"]).slice(0, 5) : [];
+  if (!tiles.length) return null;
+  return (
+    <section className="ds-stack" aria-labelledby="glance">
+      <h2 className="ds-feed-title" id="glance">{words(lang).glance}</h2>
+      <div className="rvpn-tiles">
+        {tiles.map(({ key, f, value }) => (
+          <div key={key} className="ds-stat"><span className="ds-stat-label">{label(lang, f)}</span><span className="ds-stat-value rvpn-tile">{show(f["x-type"], { lang, v: value!.v, link: true })}</span></div>
+        ))}
+      </div>
+    </section>
+  );
+}

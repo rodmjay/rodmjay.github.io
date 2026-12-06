@@ -744,6 +744,7 @@
       "member": "{a} fue integrante de {b} hasta el {date}.",
       "part_of": "{a} fue parte de {b} hasta el {date}."
     },
+    "glance": "De un vistazo",
     "connections": "Conexiones",
     "connectionsSub": "Con quién está relacionado",
     "homeConnections": "La página de cada sistema muestra con quién está relacionado.",

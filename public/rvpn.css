@@ -184,6 +184,8 @@ a.rvpn-node:focus-visible rect { stroke: var(--md-sys-color-primary); stroke-wid
 .rvpn-fig { margin: 0; display: grid; gap: var(--space-1); }
 .rvpn-pic { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--md-sys-shape-corner-medium, 12px); background: var(--md-sys-color-surface-container); }
 .rvpn-pic.logo { object-fit: contain; padding: var(--space-2); box-sizing: border-box; }
+.rvpn-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: var(--space-3); }
+.rvpn-tile { font-size: var(--md-sys-typescale-title-medium-size); overflow-wrap: anywhere; }
 .rvpn-syshead { display: flex; gap: var(--space-4); align-items: center; }
 .rvpn-fig.portrait { flex: none; width: 120px; }
 .rvpn-pic.portrait { aspect-ratio: 1; object-position: top; }
