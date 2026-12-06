@@ -193,6 +193,13 @@ test("every story lands in exactly one place section; nothing is hidden", async 
   assert.deepEqual([...placesIn(STORIES).states].sort(), ["US-CA", "US-TX"]);
 });
 
+test("a system listed twice in one body fails the strict load (Batch 26: one row per system, roles aggregated)", () => {
+  const twice: Feed = structuredClone(feed);
+  twice.db.members.push({ ...twice.db.members[0] });
+  assert.throws(() => load(twice, true), /listed twice/);
+  load(feed, true);
+});
+
 // Rod 12/5: systems are never listed A to Z by default. Power first, unranked after by recent news; A to Z is a choice.
 test("systems sort: power by default, unranked after by recent news, recent and A to Z on request", () => {
   const slugs = (m: "power" | "mine" | "recent" | "az") => sortSystems(SYSTEMS, m, "en", null).map((s) => s.slug);
