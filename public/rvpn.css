@@ -23,6 +23,13 @@
 .rvpn-links a:hover { color: var(--md-sys-color-on-surface); }
 .rvpn-links a[aria-current="page"] { color: var(--md-sys-color-on-surface); border-bottom-color: var(--md-sys-color-primary); }
 @media (min-width: 600px) { .rvpn-links { order: 1; flex-basis: auto; margin-inline: 0; gap: var(--space-2); } }
+/* Search (Batch 31): beside the language menu from 600px, its own full row under the links below that. 48px tall for touch. */
+.rvpn-search { order: 2; flex: 0 1 16rem; }
+.rvpn-search input { width: 100%; min-height: 40px; padding: 0 var(--space-3); border: 1px solid var(--md-sys-color-outline); border-radius: var(--md-sys-shape-corner-full, 999px);
+  background: transparent; color: var(--md-sys-color-on-surface); font: inherit; }
+.rvpn-search input::placeholder { color: var(--md-sys-color-on-surface-variant); }
+.rvpn-search input:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: 2px; }
+@media (max-width: 599px) { .rvpn-search { order: 4; flex-basis: 100%; padding-bottom: var(--space-2); } .rvpn-search input { min-height: 44px; } }
 /* Under 600px the links stay on one row (Designer 12/6): label-large 14px, 8px sides, and "Test" for the test link. */
 .rvpn-short { display: none; }
 @media (max-width: 599px) {

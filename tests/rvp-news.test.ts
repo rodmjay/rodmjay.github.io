@@ -246,3 +246,22 @@ test("pictures (Batch 30): https only, the story's largest source picture leads,
   load(feed, true);
   assert.equal(hubPic(hubById(h.id)!), null);
 });
+
+test("Batch 31: search forgives accents and a typo, matches Spanish names and Wikidata ids; trending counts this week", async () => {
+  const { score, matchSystem, trending, norm } = await import("../src/rvp/news/find.ts");
+  assert.equal(norm("Gobernador de Califórnia"), "gobernador de california");
+  assert.equal(score("gav", "Gavin Newsom"), 3);
+  assert.equal(score("newsom", "Gavin Newsom"), 2);
+  assert.equal(score("newsum", "Gavin Newsom"), 1);
+  assert.equal(score("califronia", "State of California"), 1);
+  assert.equal(score("xyz", "Gavin Newsom"), 0);
+  assert.equal(score("ab", "Gavin Newsom"), 0); // under 4 letters: no typo allowed
+  const withQid = SYSTEMS.find((s) => s.qid)!;
+  assert.equal(matchSystem(withQid.qid!.toLowerCase(), withQid), 4);
+  const es = SYSTEMS.find((s) => s.name.es !== s.name.en);
+  if (es) assert.ok(matchSystem(es.name.es, es) >= 3);
+  const latest = Math.max(...STORIES.filter((t) => t.date).map((t) => Date.parse(`${t.date}T00:00:00Z`)));
+  const hot = trending(SYSTEMS, latest + 1);
+  assert.ok(hot.length > 0 && hot.length <= SYSTEMS.length);
+  assert.equal(trending(SYSTEMS, latest + 30 * 86_400_000).length, 0); // nothing this week a month later
+});

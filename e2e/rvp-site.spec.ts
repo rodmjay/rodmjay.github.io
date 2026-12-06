@@ -13,7 +13,7 @@ test("systems: power order by default, no score or rank shown, the sort choice i
   await go(page, "/systems/");
   const sort = page.locator("#systems-sort");
   await expect(sort).toHaveValue("power");
-  const first = () => page.locator('section[aria-labelledby^="g-"]').first().locator(".headline").allInnerTexts();
+  const first = () => page.locator('section[aria-labelledby="all"]').locator(".headline").allInnerTexts();
   await expect(page.locator("main")).not.toContainText(/\brank\b|\bscore\b/i);
   await sort.selectOption("az");
   await page.reload();
@@ -21,6 +21,27 @@ test("systems: power order by default, no score or rank shown, the sort choice i
   const az = await first();
   expect(az.length).toBeGreaterThan(1);
   expect(az).toEqual([...az].sort((x, y) => x.localeCompare(y, "en")));
+});
+
+// Batch 31 (Rod 12/6): find a system by search (typos forgiven), by kind chip, from the header on any page; 24 at a time.
+test("systems: search, kind chip and header search live in the address; the list pages 24 at a time", async ({ page }) => {
+  await go(page, "/systems/");
+  const all = page.locator('section[aria-labelledby="all"] li');
+  await expect(all).toHaveCount(24);
+  const more = page.getByRole("button", { name: "Load more" });
+  if (await more.count()) { await more.click(); await expect(all).toHaveCount(48); }
+  await page.locator("#systems-q").fill("newsum");
+  await expect(page).toHaveURL(/[?&]q=newsum/);
+  await expect(page.locator('section[aria-labelledby="all"] .headline').first()).toHaveText("Gavin Newsom");
+  await page.getByRole("button", { name: "Clear" }).click();
+  await page.getByRole("button", { name: "People", exact: true }).click();
+  await expect(page).toHaveURL(/[?&]kind=person/);
+  await expect(page.locator('section[aria-labelledby="all"] h2')).toHaveText("People");
+  await go(page, "/es/");
+  await page.getByRole("search").getByRole("searchbox").fill("gavin");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/es\/systems\/\?q=gavin/);
+  await expect(page.locator('section[aria-labelledby="all"] .headline').first()).toHaveText("Gavin Newsom");
 });
 
 test("rvp site: the news is the home, pages name this host, and nothing points back into the personal site's paths", async ({ page }) => {
@@ -38,7 +59,7 @@ test("rvp site: the news is the home, pages name this host, and nothing points b
   await page.evaluate(() => { (window as unknown as { __same: boolean }).__same = true; });
   await page.locator(".rvpn-links a", { hasText: "Systems" }).click();
   await expect(page).toHaveURL(/\/systems\/$/);
-  await page.locator(".ds-list-item", { hasText: "Gavin Newsom" }).click();
+  await page.locator(".ds-list-item", { hasText: "Gavin Newsom" }).first().click();
   await expect(page).toHaveURL(/\/systems\/\?s=gavin-newsom$/);
   await expect(page.locator("h1")).toHaveText("Gavin Newsom");
   expect(await page.evaluate(() => (window as unknown as { __same?: boolean }).__same === true)).toBe(true);
@@ -84,7 +105,8 @@ test("rvp site: a system that is only in the feed has its page; an old address f
   await expect(page.locator("h1")).toHaveText("Jane Example");
   await expect(page).toHaveTitle("Jane Example · RVP System");
   await page.locator(".rvpn-back").click();
-  await expect(page.locator(".ds-list-item", { hasText: "Jane Example" })).toBeVisible();
+  await page.locator("#systems-q").fill("Jane Example"); // the list shows 24 at a time (Batch 31)
+  await expect(page.locator(".ds-list-item", { hasText: "Jane Example" }).first()).toBeVisible();
   await expect(page).toHaveTitle("Systems · RVP System");
   // A name that isn't in the feed: the 404's words, in the page's frame.
   await go(page, "/es/systems/?s=nadie");

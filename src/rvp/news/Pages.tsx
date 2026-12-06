@@ -5,12 +5,13 @@
 // (Rod 12/6): outlet lead images are hot-linked and credited, never copied; system pictures carry their free license.
 import { orderFor } from "../account/order";
 import { Follow, useFollowed, useMyScores } from "@/rvp/account/slots";
-import { Suspense, useEffect, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
-import { FACET_TERMS, STORIES, SYSTEMS, belong, hubById, hubOf, hubPic, hubProfile, type Pic, storyUrl, type Hub, connections, sortSystems, type SystemSort, docOf, former, groupOf, newsUrl, profile, rolesIn, systemBySlug, systemUrl, type Claim, type Lang, type Pair, type Story, type System, type Tie } from "./data";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { FACET_TERMS, STORIES, SYSTEMS, belong, hubById, hubOf, hubPic, hubProfile, type Pic, storyUrl, type Hub, byPower, connections, known, sortSystems, storiesOf, type SystemSort, docOf, former, groupOf, newsUrl, profile, rolesIn, systemBySlug, systemUrl, type Claim, type Lang, type Pair, type Story, type System, type Tie } from "./data";
 import { loadPlace, placesIn, savePlace, sectionsFor, stateName, type Place } from "./place";
 import { DocCard, DocView, Ext } from "./Doc";
+import { firstSeen, matchStory, matchSystem, trending } from "./find";
 import { useFeed } from "./feed";
 import { setWords, words, type NewsWords } from "./words";
 import { Web } from "./Web";
@@ -57,7 +58,7 @@ function Picture({ lang, pic, from, kind }: { lang: Lang; pic: Pic; from?: Story
   return <figure className={`rvpn-fig ${kind}`}>{img}<figcaption className="ds-caption">{words(lang).photo}: {credit}</figcaption></figure>;
 }
 // shortcut: a list avatar has no room for a credit line, so only pictures whose license asks none (public domain, CC0)
-// show there; CC BY ones appear on the system page with their credit. Batch 31 redraws this list.
+// show there; CC BY ones appear on the system page with their credit.
 const freeOfCredit = (p?: Pic) => Boolean(p && !/^CC BY/.test(p.license ?? "CC BY"));
 
 /** One plain phrase where the source is weak; never a confidence number. */
@@ -67,6 +68,7 @@ function weak(lang: Lang, c: Claim) {
   return c.cat === "resource" ? w.estimate : c.story.roles.some((r) => r.system === c.story.author && r.role === "commentator") ? w.columnist : w.other;
 }
 const GROUPS = ["person", "party", "organization", "group", "place", "other", "source"] as const;
+type Group = (typeof GROUPS)[number];
 const ROLES = ["principal", "stakeholder", "commentator", "context"] as const;
 
 /** Up to two things a story showed: what its principal did or said first, then the rest, as recorded. */
@@ -238,38 +240,89 @@ function Belong({ lang }: { lang: Lang }) {
   );
 }
 
-const SORT_KEY = "rvp-systems-sort", SORTS: SystemSort[] = ["power", "mine", "recent", "az"];
-/** Power order unless the visitor chose another; the choice stays in this browser only. */
+const SORT_KEY = "rvp-systems-sort", SORTS: SystemSort[] = ["power", "mine", "recent", "az"], STEP = 24, SHORT = 8;
+/** One system as a list row: picture, name, then its kind, a line from its schema and how many stories it is in. */
+function Row({ lang, s, g }: { lang: Lang; s: System; g: Group }) {
+  const w = words(lang), n = storiesOf(s).length;
+  return <li><Link href={systemUrl(lang, s)} className="ds-list-item interactive"><span className="text"><span className="headline">{freeOfCredit(s.pic) && <Picture lang={lang} pic={s.pic!} kind="avatar" />}{s.name[lang]}</span><span className="supporting">{w.kind[g]} · <DocCard lang={lang} s={s} />{docOf(s) && " · "}{n === 0 ? null : n === 1 ? w.in1 : fill(w.inN, { n })}</span></span></Link></li>;
+}
+const Rows = ({ lang, list, groups }: { lang: Lang; list: System[]; groups: Map<System, Group> }) =>
+  <ul className="ds-card outlined ds-list" role="list">{list.map((s) => <Row key={s.id} lang={lang} s={s} g={groups.get(s)!} />)}</ul>;
+/**
+ * The systems page (Batch 31, Rod 12/6): a search, kind chips and a state menu, all kept in the address (?q=, kind=, state=)
+ * so a view can be shared. With nothing asked it opens on Trending, Most powerful and Recently added, then every system 24 at
+ * a time. Placeholder members with nothing known stay out of the lists and are found by search.
+ */
 function SystemsIndex({ lang }: { lang: Lang }) {
   const w = words(lang), scores = useMyScores(lang), canMine = !!scores && FACET_TERMS.length > 0;
+  const q = useSearchParams(), router = useRouter(), path = usePathname();
+  const ask = q.get("q") ?? "", kind = (q.get("kind") ?? "") as Group | "", state = q.get("state") ?? "";
+  const [text, setText] = useState(ask), [n, setN] = useState(STEP);
   const [sort, setSort] = useState<SystemSort>("power");
   useEffect(() => { try { const v = localStorage.getItem(SORT_KEY) as SystemSort; if (SORTS.includes(v)) setSort(v); } catch { /* private mode: keep the default */ } }, []);
+  useEffect(() => { setText(ask); setN(STEP); }, [ask, kind, state]);
   const mode = sort === "mine" && !canMine ? "power" : sort;
-  const pick = (v: SystemSort) => { setSort(v); try { localStorage.setItem(SORT_KEY, v); } catch { /* not saved */ } };
+  const pick = (v: SystemSort) => { setSort(v); setN(STEP); try { localStorage.setItem(SORT_KEY, v); } catch { /* not saved */ } };
+  // Each change rewrites the address in place: no new history entry per letter typed.
+  const go = (next: Record<string, string>) => {
+    const p = new URLSearchParams(q.toString());
+    for (const [k, v] of Object.entries(next)) { if (v) p.set(k, v); else p.delete(k); }
+    router.replace(p.size ? `${path}?${p}` : path, { scroll: false });
+  };
+  // Worked out once per feed read: the kind each system is listed as is the slow part (it scans every record).
+  const groups = useMemo(() => new Map(SYSTEMS.map((s) => [s, groupOf(s) as Group])), [SYSTEMS]);
+  const states = useMemo(() => [...new Set(SYSTEMS.map((s) => s.region).filter((r): r is string => !!r && r.startsWith("US-")))].sort((a, b) => stateName(a, lang).localeCompare(stateName(b, lang), lang)), [SYSTEMS, lang]);
+  const kinds = GROUPS.filter((g) => [...groups.values()].includes(g));
+  const term = text.trim();
+  const pool = SYSTEMS.filter((s) => (!kind || groups.get(s) === kind) && (!state || s.region === state) && (term || known(s)));
+  const hits = term ? pool.map((s) => ({ s, m: matchSystem(term, s) })).filter((x) => x.m > 0) : [];
+  const list = term ? hits.sort((a, b) => b.m - a.m || byPower(lang)(a.s, b.s)).map((x) => x.s) : sortSystems(pool, mode, lang, scores);
+  const stories = term ? STORIES.filter((t) => matchStory(term, t) > 0) : [];
+  const now = Date.now(), front = !term && !kind && !state;
+  const powerful = front ? kinds.map((g) => list.filter((s) => groups.get(s) === g && s.power !== null).slice(0, 3)).flat() : [];
+  const added = front ? pool.map((s) => ({ s, on: firstSeen(s) })).filter((x) => x.on).sort((a, b) => b.on!.localeCompare(a.on!)).slice(0, SHORT).map((x) => x.s) : [];
+  const hot = front ? trending(pool, now).slice(0, SHORT) : [];
   return (
     <main id="main" className="ds-container ds-stack rvpn-page">
       <h1 className="ds-headline-large">{w.systems}</h1>
-      <div className="ds-field rvpn-sort">
-        <label htmlFor="systems-sort">{w.sortLabel}</label>
-        <select id="systems-sort" className="ds-select" value={mode} onChange={(e) => pick(e.target.value as SystemSort)}>
-          <option value="power">{w.sortPower}</option>
-          {canMine && <option value="mine">{w.sortMine}</option>}
-          <option value="recent">{w.sortRecent}</option>
-          <option value="az">{w.sortAz}</option>
-        </select>
-      </div>
-      <Belong lang={lang} />
-      {GROUPS.map((g) => ({ g, list: sortSystems(SYSTEMS.filter((s) => groupOf(s) === g), mode, lang, scores) })).filter((x) => x.list.length).map(({ g, list }) => (
-        <section key={g} className="ds-stack" aria-labelledby={`g-${g}`}>
-          <h2 className="ds-feed-title" id={`g-${g}`}>{w.group[g]}</h2>
-          <ul className="ds-card outlined ds-list" role="list">
-            {list.map((s) => {
-              const n = profile(s).stories.length;
-              return <li key={s.id}><Link href={systemUrl(lang, s)} className="ds-list-item interactive"><span className="text"><span className="headline">{freeOfCredit(s.pic) && <Picture lang={lang} pic={s.pic!} kind="avatar" />}{s.name[lang]}</span><span className="supporting"><DocCard lang={lang} s={s} />{n > 0 && docOf(s) && " · "}{n === 0 ? null : n === 1 ? w.in1 : fill(w.inN, { n })}</span></span></Link></li>;
-            })}
-          </ul>
-        </section>
-      ))}
+      <form role="search" className="ds-stack rvpn-find" onSubmit={(e) => { e.preventDefault(); go({ q: term }); }}>
+        <div className="ds-field">
+          <label htmlFor="systems-q">{w.searchLabel}</label>
+          <input id="systems-q" type="search" className="ds-input" value={text} placeholder={w.searchPlaceholder} enterKeyHint="search" autoComplete="off"
+            onChange={(e) => { setText(e.target.value); setN(STEP); go({ q: e.target.value.trim() }); }} />
+        </div>
+        <div className="rvpn-chips" role="group" aria-label={w.kindFilter}>
+          {kinds.map((g) => <button key={g} type="button" className="ds-chip" aria-pressed={kind === g} onClick={() => go({ kind: kind === g ? "" : g })}>{w.group[g]}</button>)}
+        </div>
+        <div className="rvpn-filters">
+          {states.length > 0 && <div className="ds-field">
+            <label htmlFor="systems-state">{w.stateFilter}</label>
+            <select id="systems-state" className="ds-select" value={state} onChange={(e) => go({ state: e.target.value })}>
+              <option value="">{w.anyState}</option>
+              {states.map((r) => <option key={r} value={r}>{stateName(r, lang)}</option>)}
+            </select>
+          </div>}
+          {!term && <div className="ds-field">
+            <label htmlFor="systems-sort">{w.sortLabel}</label>
+            <select id="systems-sort" className="ds-select" value={mode} onChange={(e) => pick(e.target.value as SystemSort)}>
+              <option value="power">{w.sortPower}</option>
+              {canMine && <option value="mine">{w.sortMine}</option>}
+              <option value="recent">{w.sortRecent}</option>
+              <option value="az">{w.sortAz}</option>
+            </select>
+          </div>}
+          {(term || kind || state) && <button type="button" className="ds-btn text" onClick={() => { setText(""); go({ q: "", kind: "", state: "" }); }}>{w.clearFilters}</button>}
+        </div>
+      </form>
+      {hot.length > 0 && <Section id="trending" title={w.trending} sub={w.trendingSub}><Rows lang={lang} list={hot} groups={groups} /></Section>}
+      {powerful.length > 0 && <Section id="powerful" title={w.powerful} sub={w.powerfulSub}><Rows lang={lang} list={powerful} groups={groups} /></Section>}
+      {added.length > 0 && <Section id="added" title={w.added} sub={w.addedSub}><Rows lang={lang} list={added} groups={groups} /></Section>}
+      <Section id="all" title={term ? w.searchLabel : kind ? w.group[kind] : w.allSystems} sub={list.length ? fill(w.shownOf, { n: Math.min(n, list.length), total: list.length }) : undefined}>
+        {list.length ? <Rows lang={lang} list={list.slice(0, n)} groups={groups} /> : <p className="ds-body-medium" role="status">{w.noMatch}</p>}
+        {list.length > n && <button type="button" className="ds-btn tonal rvpn-more" onClick={() => setN(n + STEP)}>{w.loadMore}</button>}
+      </Section>
+      {stories.length > 0 && <StorySection id="found-stories" title={w.storiesFound} list={stories} lang={lang} />}
+      {front && <Belong lang={lang} />}
     </main>
   );
 }

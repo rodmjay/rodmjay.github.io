@@ -51,7 +51,7 @@ export function NewsLayout({ lang, children }: { lang: Lang; children: ReactNode
       <body className="ds rvpn">
         <a className="rvpn-skip" href="#main">{d.nav.skip}</a>
         <Header lang={lang} base={BASE} test={TEST[lang]} account={ACCOUNTS ? `${BASE[lang]}account/` : null}
-          w={{ name: w.name, home: w.home, label: w.label, news: w.news, systems: w.systems, test: w.test, testShort: w.testShort, account: w.account, language: d.nav.language }} />
+          w={{ name: w.name, home: w.home, label: w.label, news: w.news, systems: w.systems, test: w.test, testShort: w.testShort, account: w.account, language: d.nav.language, searchLabel: w.searchLabel, searchPlaceholder: w.searchPlaceholder }} />
         {children}
         <footer className="rvpn-foot">
           <p className="ds-title-small">{w.name}</p>
