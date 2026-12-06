@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { FORMER, HUBS, STORIES, SYSTEMS, TIES, belong, hubById, hubOf, hubPic, hubProfile, plain, byPower, connections, sortSystems, degree, docOf, fields, former, systemBySlug, load, onlySource, profile, type Feed } from "../src/rvp/news/data.ts";
+import { FORMER, HUBS, STORIES, SYSTEMS, TIES, belong, hubById, hubOf, hubPic, hubProfile, plain, byPower, connections, sortSystems, degree, docOf, fields, former, systemBySlug, load, layoutFor, PAGE_SECTIONS, onlySource, profile, type Feed } from "../src/rvp/news/data.ts";
 import { check, star, tabOrder } from "../src/rvp/news/weblayout.ts";
 
 const feed: Feed = JSON.parse(readFileSync(new URL("./fixtures/rvp-feed.json", import.meta.url), "utf8"));
@@ -264,4 +264,14 @@ test("Batch 31: search forgives accents and a typo, matches Spanish names and Wi
   const hot = trending(SYSTEMS, latest + 1);
   assert.ok(hot.length > 0 && hot.length <= SYSTEMS.length);
   assert.equal(trending(SYSTEMS, latest + 30 * 86_400_000).length, 0); // nothing this week a month later
+});
+
+test("page layout (rpv 0041): the feed's order wins, unknown keys drop, left-out sections follow, hidden ones go", () => {
+  const s = SYSTEMS[0];
+  assert.deepEqual(layoutFor(s), [...PAGE_SECTIONS], "no layouts in the feed: the built-in order");
+  load({ ...feed, layouts: { system: { sections: ["news", "bogus", "glance"], hidden: ["rank"] } } }, true);
+  const l = layoutFor(SYSTEMS[0]);
+  assert.deepEqual(l.slice(0, 2), ["news", "glance"]);
+  assert.ok(!l.includes("rank") && !l.includes("bogus" as never) && l.length === PAGE_SECTIONS.length - 1);
+  load(feed, true);
 });
