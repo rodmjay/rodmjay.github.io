@@ -25,6 +25,9 @@ concurrency:
 
 env:
   NEXT_TELEMETRY_DISABLED: "1"
+  # The test's accounts (docs/adr/0007): on in pull-request checks; on main only once Security, Compliance and Designer pass
+  # them and the repo variable RVP_ACCOUNTS=1 is set.
+  RVP_ACCOUNTS: ${{ (vars.RVP_ACCOUNTS == '1' || github.ref != 'refs/heads/main') && '1' || '' }}
 
 jobs:
   # Not named `build`: that is the required check on main, and it must stay azure-swa.yml's alone.

@@ -5,13 +5,14 @@
 // Every page answers X-Robots-Tag: noindex until Compliance's review is done and Rod says to index it (DECISIONS 12/4).
 import { cpSync, readdirSync, readFileSync, rmSync, writeFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
-import { RVP_FEED } from "../src/lib/rvp-feed.mjs";
+import { RVP_ACCOUNT_API, RVP_FEED } from "../src/lib/rvp-feed.mjs";
 
 const OUT = "out";
 // The pages (Next writes index.html and its .txt payloads at the top, in es/, systems/ and test/), their code, the design
 // system's files they link, the product's style sheet and the 404.
-const KEEP = new Set(["_next", "es", "systems", "test", "ds", "rvpn.css", "index.html", "index.txt", "404.html", "favicon.ico"]);
+const KEEP = new Set(["_next", "es", "systems", "test", "account", "terms", "rvp-account.css", "ds", "rvpn.css", "index.html", "index.txt", "404.html", "favicon.ico"]);
 const DS_KEEP = new Set(["design-system.css", "fonts.css", "fonts"]);
+if (process.env.RVP_ACCOUNTS !== "1") KEEP.delete("rvp-account.css"); // accounts off: not even its style sheet ships
 for (const name of readdirSync(OUT)) if (!KEEP.has(name) && !/^__next\..*\.txt$/.test(name)) rmSync(join(OUT, name), { recursive: true, force: true });
 for (const name of readdirSync(join(OUT, "ds"))) if (!DS_KEEP.has(name)) rmSync(join(OUT, "ds", name), { recursive: true, force: true });
 
@@ -23,8 +24,10 @@ const site = JSON.parse(readFileSync("public/staticwebapp.config.json", "utf8"))
 const headers = { ...site.globalHeaders, "X-Robots-Tag": "noindex" };
 // These pages call one address: the feed they read their data from (docs/adr/0006). No other host.
 if (!/^https:\/\/[a-z0-9.-]+\/[\w/.-]+$/.test(RVP_FEED)) throw new Error(`rvp-site: the feed address ${RVP_FEED} must be a plain https URL`);
-headers["Content-Security-Policy"] = headers["Content-Security-Policy"].replace(/connect-src [^;]*/, `connect-src 'self' ${RVP_FEED}`);
-if (/https?:\/\//.test(headers["Content-Security-Policy"].replace(RVP_FEED, ""))) throw new Error("rvp-site: the CSP names a host other than the feed");
+// With accounts on (ADR 0007) the account function is the one other address, named exactly.
+const CALLS = [RVP_FEED, ...(process.env.RVP_ACCOUNTS === "1" ? [RVP_ACCOUNT_API] : [])];
+headers["Content-Security-Policy"] = headers["Content-Security-Policy"].replace(/connect-src [^;]*/, `connect-src 'self' ${CALLS.join(" ")}`);
+if (/https?:\/\//.test(CALLS.reduce((c, u) => c.replace(u, ""), headers["Content-Security-Policy"]))) throw new Error("rvp-site: the CSP names a host other than the feed and the account function");
 writeFileSync(join(OUT, "staticwebapp.config.json"), `${JSON.stringify({ trailingSlash: "auto", responseOverrides: site.responseOverrides, globalHeaders: headers,
   mimeTypes: { ".woff2": "font/woff2" } }, null, 2)}\n`);
 // Crawlers may fetch the pages, so they see the noindex header; there is no sitemap while the pages aren't indexed.
