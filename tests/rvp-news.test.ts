@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { FORMER, STORIES, SYSTEMS, TIES, belong, connections, degree, docOf, fields, former, systemBySlug, load, onlySource, profile, type Feed } from "../src/rvp/news/data.ts";
+import { FORMER, STORIES, SYSTEMS, TIES, belong, byPower, connections, sortSystems, degree, docOf, fields, former, systemBySlug, load, onlySource, profile, type Feed } from "../src/rvp/news/data.ts";
 import { check, star, tabOrder } from "../src/rvp/news/weblayout.ts";
 
 const feed: Feed = JSON.parse(readFileSync(new URL("./fixtures/rvp-feed.json", import.meta.url), "utf8"));
@@ -43,7 +43,9 @@ test("connections: a drawn tie is a recorded relation or a sourced membership; s
   assert.equal(c.drawn.length, degree(newsom));
   // The 12/5 batch records Newsom criticizing his own party (2025-12-10), so that pair has two drawn ties.
   assert.deepEqual(c.drawn.find((d) => d.other.slug === "democratic-party")?.ties.map((t) => t.type), ["criticizes", "member"]);
-  assert.deepEqual(c.drawn.map((d) => d.other.name.en), c.drawn.map((d) => d.other.name.en).sort((a, b) => a.localeCompare(b)));
+  assert.deepEqual(c.drawn.map((d) => d.other.name.en), c.drawn.map((d) => d.other).sort(byPower("en")).map((o) => o.name.en));
+  // Power order: ranked systems first by rank (Democratic Party is 3rd), then by recent news.
+  assert.equal(c.drawn[0].other.slug, "democratic-party");
   assert.ok(c.shared.length > 0 && c.shared.every((x) => !c.drawn.some((d) => d.other === x.other)) && c.shared[0].n >= c.shared[c.shared.length - 1].n);
   for (const t of TIES) assert.ok(t.from !== t.to && t.story.url.startsWith("https://"), `${t.from.slug} ${t.type} ${t.to.slug}`);
   // A writer with no tie and no part in a story has no Connections section at all.
@@ -83,7 +85,7 @@ test("who belongs where: bodies with members by party, then each party's members
   {
     const senate = groups.find((g) => g.group.slug === "california-state-senate")!;
     assert.equal(senate.partOf?.slug, "california-state-legislature");
-    assert.deepEqual(senate.rows.map((r) => [r.party?.slug, r.members.map((m) => m.slug)]), [["democratic-party", ["mike-mcguire", "monique-limon"]], ["republican-party", ["brian-jones", "roger-niello"]]]);
+    assert.deepEqual(senate.rows.map((r) => [r.party?.slug, r.members.map((m) => m.slug)]), [["democratic-party", ["monique-limon", "mike-mcguire"]], ["republican-party", ["brian-jones", "roger-niello"]]]);
     assert.ok(groups.find((g) => g.group.slug === "u-s-house-of-representatives")!.rows.some((r) => r.party === null && r.members.some((m) => m.slug === "kevin-kiley")));
   }
 });
@@ -107,10 +109,10 @@ test("former ties: not drawn, not counted, read as past on both systems' pages",
       for (const wide of [false, true]) for (const l of star(s, "en", wide)?.lines ?? []) assert.ok(!(l.from === a && l.to === b));
     }
   }
-  // Kirk has only ended ties: no drawing, no count, three past rows A to Z. Turning Point USA keeps its five current ones.
+  // Kirk has only ended ties: no drawing, no count, three past rows in power order. Turning Point USA keeps its five current ones.
   const k = connections(kirk, "en");
   assert.deepEqual([degree(kirk), star(kirk, "en", true), k.drawn.length, k.former.map((d) => d.other.slug)], [0, null, 0, ["donald-trump", "gavin-newsom", "turning-point-usa"]]);
-  assert.deepEqual(connections(tpusa, "en").drawn.map((d) => d.other.slug), ["andrew-kolvet", "candace-owens", "donald-trump", "erika-kirk", "gavin-newsom"]);
+  assert.deepEqual(connections(tpusa, "en").drawn.map((d) => d.other.slug), ["donald-trump", "gavin-newsom", "andrew-kolvet", "candace-owens", "erika-kirk"]);
   // "Backed or opposed": the ended link is on both pages, after the current ones.
   assert.deepEqual([profile(kirk).links.length, profile(kirk).formerLinks.length, profile(trump).formerLinks.length], [0, 2, 1]);
   assert.deepEqual(profile(newsom).formerLinks.map((l) => [l.from, l.to, l.type, l.end]), [[kirk, newsom, "opposed", "2025-09-10"]]);
@@ -189,4 +191,18 @@ test("every story lands in exactly one place section; nothing is hidden", async 
   assert.deepEqual(n({ state: "US-CA", city: "" }), [0, 5, 4, STORIES.length - 9]);
   assert.deepEqual(n({ state: "US-CA", city: "Los Angeles" }), [2, 3, 4, STORIES.length - 9]);
   assert.deepEqual([...placesIn(STORIES).states].sort(), ["US-CA", "US-TX"]);
+});
+
+// Rod 12/5: systems are never listed A to Z by default. Power first, unranked after by recent news; A to Z is a choice.
+test("systems sort: power by default, unranked after by recent news, recent and A to Z on request", () => {
+  const slugs = (m: "power" | "mine" | "recent" | "az") => sortSystems(SYSTEMS, m, "en", null).map((s) => s.slug);
+  assert.deepEqual(slugs("power").slice(0, 3), ["donald-trump", "gavin-newsom", "democratic-party"]);
+  const rest = sortSystems(SYSTEMS, "power", "en", null).slice(3);
+  assert.ok(rest.every((s) => s.power === null));
+  assert.ok(rest.every((s, i) => i === 0 || !rest[i - 1].seen || !s.seen || rest[i - 1].seen! >= s.seen));
+  const az = sortSystems(SYSTEMS, "az", "en", null).map((s) => s.name.en);
+  assert.deepEqual(az, [...az].sort((a, b) => a.localeCompare(b, "en")));
+  const rec = sortSystems(SYSTEMS, "recent", "en", null).filter((s) => s.seen).map((s) => s.seen!);
+  assert.deepEqual(rec, [...rec].sort().reverse());
+  assert.deepEqual(slugs("mine"), slugs("power"));
 });

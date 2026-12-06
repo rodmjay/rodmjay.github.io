@@ -1,3 +1,4 @@
+import { match } from "../account/order.ts";
 // RVP System news: the stories the RPV classifier has read and a profile of each system in them (a system is a person,
 // organization, party or place; Rod 12/3: "news site ... with page for each system").
 // The data is read live (docs/adr/0006, Rod 12/5: "It has to be data driven"): the browser fetches one feed (feed.ts),
@@ -8,7 +9,7 @@
 export type Lang = "en" | "es";
 export type Text = { en: string; es: string };
 export type Role = "principal" | "stakeholder" | "commentator" | "context";
-export type System = { id: string; slug: string; name: Text; kind: string; qid: string | null; hasPage: boolean; article: { en?: string; es?: string }; plural: boolean };
+export type System = { id: string; slug: string; name: Text; kind: string; qid: string | null; power: number | null; seen: string | null; hasPage: boolean; article: { en?: string; es?: string }; plural: boolean };
 export type Story = { id: string; url: string; date: string | null; title: Text; outlet: System; author: System | null; roles: { system: System; role: Role }[]; claims: Claim[]; terms: string[]; place: { country: string | null; region: string | null; locality: string | null } };
 export type Claim = { id: string; system: System; about: System | null; cat: string; link: string | null; attr: string; text: Text; quote: string | null; speaker: System | null; story: Story; on: string | null };
 export type Pair = { system: System; winner: Text; loser: Text; kind: "stated" | "revealed"; event: Text | null; on: string | null; claim: Claim };
@@ -21,7 +22,7 @@ export type Gap = { held: number; reversed: number; untested: number; enough: bo
 
 export type Words = { headlines: Record<string, Partial<Text>>; names: Record<string, Text>; articles: Record<string, { en?: string; es?: string }>; plural: string[]; ownWords: Record<string, string>; claims: Record<string, string>; phrases: Record<string, string> };
 export type Db = {
-  systems: { id: string; name: string; kind: string; qid: string | null }[];
+  systems: { id: string; name: string; kind: string; qid: string | null; power_order?: number | null }[];
   sources: { id: string; url: string; outlet: string; author: string | null; date: string | null; roles: { s: string; r: string }[]; terms?: string[]; country?: string | null; region?: string | null; locality?: string | null }[];
   claims: { id: string; s: string; o: string | null; cat: string; attr: string; text: string; quote: string | null; src: string; on: string | null; link?: string }[];
   pairs: { s: string; w: string; l: string; kind: string; ev: string | null; on: string | null; c: string }[];
@@ -53,7 +54,7 @@ export let SYSTEMS: System[] = [];
 export let TIES: Tie[] = [];
 /** The ties that have ended: never drawn or counted, read as past sentences on both systems' pages. */
 export let FORMER: Tie[] = [];
-let DOCS = new Map<System, Doc>(), BY_ID = new Map<string, System>();
+let STORY_SYSTEMS = new Map<System, Story[]>(), DOCS = new Map<System, Doc>(), BY_ID = new Map<string, System>();
 export let SECTIONS: Docs["sections"] = [];
 let TODAY = "", claimById = new Map<string, Claim>(), PAIRS: Pair[] = [], EVENTS: Event[] = [], LINKS: Link[] = [], RELATIONS: Link[] = [], ABILITIES: Ability[] = [], MEMBERS: Member[] = [],
   GAPS = new Map<string, Gap>(), DEGREE = new Map<System, number>();
@@ -90,10 +91,10 @@ export function load({ db, words, docs, facets }: Feed, strict = false): string[
   const byId = new Map<string, System>();
   for (const s of db.systems) {
     const name = words.names[s.id] ?? { en: s.name, es: s.name };
-    byId.set(s.id, { id: s.id, slug: slugify(name.en), name, kind: s.kind, qid: s.qid, hasPage: false, article: words.articles[s.id] ?? {}, plural: words.plural.includes(s.id) });
+    byId.set(s.id, { id: s.id, slug: slugify(name.en), name, kind: s.kind, qid: s.qid, power: s.power_order ?? null, seen: null, hasPage: false, article: words.articles[s.id] ?? {}, plural: words.plural.includes(s.id) });
   }
   // Systems only a document names (offices, committees) come with the docs; their names are already the display names.
-  for (const s of docs?.systems ?? []) if (!byId.has(s.id)) byId.set(s.id, { id: s.id, slug: slugify(s.name), name: { en: s.name, es: s.es ?? s.name }, kind: s.kind, qid: null, hasPage: false, article: {}, plural: false });
+  for (const s of docs?.systems ?? []) if (!byId.has(s.id)) byId.set(s.id, { id: s.id, slug: slugify(s.name), name: { en: s.name, es: s.es ?? s.name }, kind: s.kind, qid: null, power: null, seen: null, hasPage: false, article: {}, plural: false });
   BY_ID = byId;
   const sys = (id: string | null, where: string): System => {
     const s = id ? byId.get(id) : undefined;
@@ -159,6 +160,13 @@ export function load({ db, words, docs, facets }: Feed, strict = false): string[
   for (const s of DOCS.keys()) s.hasPage = true;
   SECTIONS = docs?.sections ?? [];
   SYSTEMS = [...byId.values()].filter((s) => s.hasPage).sort((a, b) => a.name.en.localeCompare(b.name.en));
+  // The day a system last appeared in the news: its stories as outlet, writer, a named part or a claim's subject.
+  STORY_SYSTEMS = new Map();
+  for (const st of STORIES) for (const s of new Set([st.outlet, st.author, ...st.roles.map((r) => r.system), ...st.claims.flatMap((c) => [c.system, c.about])])) {
+    if (!s) continue;
+    STORY_SYSTEMS.set(s, [...(STORY_SYSTEMS.get(s) ?? []), st]);
+    if (st.date && (!s.seen || st.date > s.seen)) s.seen = st.date;
+  }
   {
     const seen = new Set<string>();
     for (const s of SYSTEMS) { if (!s.slug || seen.has(s.slug)) bad.push(`system ${s.id}: slug "${s.slug}" is empty or used twice`); seen.add(s.slug); }
@@ -187,12 +195,29 @@ const once = (ties: Tie[]) => ties.filter((t, i, all) => all.findIndex((x) => x.
 const other = (t: Tie, s: System) => (t.from === s ? t.to : t.from);
 export const degree = (s: System) => DEGREE.get(s) ?? 0;
 
+export type SystemSort = "power" | "mine" | "recent" | "az";
+/** Ranked systems first by the feed's power order, then the rest by the day they last made the news. Never exposes the number. */
+export const byPower = (lang: Lang) => (a: System, b: System) =>
+  (a.power === null ? 1 : 0) - (b.power === null ? 1 : 0) || (a.power ?? 0) - (b.power ?? 0) || recent(a, b) || a.name[lang].localeCompare(b.name[lang], lang);
+const recent = (a: System, b: System) => (a.seen && b.seen ? b.seen.localeCompare(a.seen) : a.seen ? -1 : b.seen ? 1 : 0);
+/** A systems list in the visitor's chosen order. "mine" ranks by the stories each system is in against the person's test values, and falls back to power. */
+export function sortSystems(list: System[], mode: SystemSort, lang: Lang, scores: Record<string, number> | null): System[] {
+  const pw = byPower(lang);
+  if (mode === "az") return [...list].sort((a, b) => a.name[lang].localeCompare(b.name[lang], lang));
+  if (mode === "recent") return [...list].sort((a, b) => recent(a, b) || pw(a, b));
+  if (mode === "mine" && scores && FACET_TERMS.length) {
+    const m = new Map(list.map((s) => [s, (STORY_SYSTEMS.get(s) ?? []).reduce((n, st) => n + match(st.terms, scores, FACET_TERMS), 0)]));
+    return [...list].sort((a, b) => (m.get(b) ?? 0) - (m.get(a) ?? 0) || pw(a, b));
+  }
+  return [...list].sort(pw);
+}
+
 /**
- * Who a system is connected to: its drawn ties grouped by the other system (A to Z, each row's ended ties after its
- * current ones), then the systems it has only ended ties with (A to Z), then the ones it only shares a story with (most shared first).
+ * Who a system is connected to: its drawn ties grouped by the other system (power order, each row's ended ties after its
+ * current ones), then the systems it has only ended ties with (power order), then the ones it only shares a story with (most shared first).
  */
 export function connections(s: System, lang: Lang) {
-  const az = (a: System, b: System) => a.name[lang].localeCompare(b.name[lang], lang);
+  const az = byPower(lang);
   const mine = [...TIES, ...FORMER].filter((t) => t.from === s || t.to === s);
   const rows = (ties: Tie[]) => [...new Set(ties.map((t) => other(t, s)))].sort(az).map((o) => ({ other: o, ties: mine.filter((t) => other(t, s) === o) }));
   const drawn = rows(mine.filter((t) => !former(t))), past = rows(mine).filter((r) => !drawn.some((d) => d.other === r.other));
@@ -202,10 +227,10 @@ export function connections(s: System, lang: Lang) {
 }
 /**
  * "Who belongs where" (design/specs/rvp-news.md): each body with its members by party, then each party's members who are in no body here.
- * A former member is in no party row and in no body: each card lists its own in `former`, A to Z, and a card with only those still shows.
+ * A former member is in no party row and in no body: each card lists its own in `former`, in power order, and a card with only those still shows.
  */
 export function belong(lang: Lang) {
-  const az = (a: System, b: System) => a.name[lang].localeCompare(b.name[lang], lang);
+  const az = byPower(lang);
   const members = (p: System) => MEMBERS.filter((m) => m.parent === p && m.kind === "member" && !former(m)).map((m) => m.member).sort(az);
   const was = (p: System) => MEMBERS.filter((m) => m.parent === p && m.kind === "member" && former(m)).map((m) => ({ member: m.member, end: m.end as string })).sort((a, b) => az(a.member, b.member));
   // What it is part of now; failing that, what it was part of, with the day that ended.

@@ -153,4 +153,5 @@ a.rvpn-node:focus-visible rect { stroke: var(--md-sys-color-primary); stroke-wid
 .rvpn-place-fields { display: flex; flex-wrap: wrap; gap: var(--space-4); }
 .rvpn-place-fields .ds-field { flex: 1 1 14rem; max-width: 22rem; }
 .rvpn-section { margin-block-start: var(--space-4); }
+.rvpn-sort { max-width: 20rem; }
 .rvpn-more { justify-self: start; min-height: 48px; }
