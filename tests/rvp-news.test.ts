@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { FORMER, HUBS, STORIES, SYSTEMS, TIES, belong, hubById, hubOf, hubProfile, plain, byPower, connections, sortSystems, degree, docOf, fields, former, systemBySlug, load, onlySource, profile, type Feed } from "../src/rvp/news/data.ts";
+import { FORMER, HUBS, STORIES, SYSTEMS, TIES, belong, hubById, hubOf, hubPic, hubProfile, plain, byPower, connections, sortSystems, degree, docOf, fields, former, systemBySlug, load, onlySource, profile, type Feed } from "../src/rvp/news/data.ts";
 import { check, star, tabOrder } from "../src/rvp/news/weblayout.ts";
 
 const feed: Feed = JSON.parse(readFileSync(new URL("./fixtures/rvp-feed.json", import.meta.url), "utf8"));
@@ -231,4 +231,18 @@ test("stories (rpv 0030): an ungrouped article is its own story; a grouped one s
   assert.equal(plain("Senate passes bill, Reuters reports"), "Senate passes bill");
   assert.equal(plain("El Senado aprueba, informa EFE"), "El Senado aprueba");
   load(feed, true);
+});
+
+test("pictures (Batch 30): https only, the story's largest source picture leads, a system gets its licensed one", () => {
+  const h = HUBS.find((x) => x.sources.length > 1) ?? HUBS[0], [a, b] = h.sources, sys = SYSTEMS[0];
+  const images = { sources: { [a.id]: { u: "https://a.example/s.jpg", w: 400, h: 300 }, ...(b ? { [b.id]: { u: "https://b.example/l.jpg", w: 1200, h: 675 } } : {}) },
+    systems: { [sys.id]: { u: "https://upload.wikimedia.org/x.jpg", license: "Public domain" }, [SYSTEMS[1].id]: { u: "http://insecure.example/x.jpg" } } };
+  load({ ...feed, images }, true);
+  const h2 = hubById(h.id)!, lead = hubPic(h2)!;
+  assert.equal(lead.pic.u, b ? "https://b.example/l.jpg" : "https://a.example/s.jpg");
+  assert.equal(lead.from.outlet.id, (b ?? a).outlet.id);
+  assert.equal(SYSTEMS.find((s) => s.id === sys.id)!.pic!.license, "Public domain");
+  assert.equal(SYSTEMS.find((s) => s.id === SYSTEMS[1].id)!.pic, undefined, "an http picture is dropped");
+  load(feed, true);
+  assert.equal(hubPic(hubById(h.id)!), null);
 });

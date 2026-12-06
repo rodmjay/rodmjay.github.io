@@ -1,13 +1,14 @@
 "use client";
 // RVP System's three pages (design/specs/rvp-news.md): the news home, the systems index and one page per system.
 // Rendered in the browser from the live feed (feed.ts, docs/adr/0006): the built page is only the frame. A section with nothing recorded is left out: no placeholders. Off these pages on purpose:
-// photos, article text, scores and confidence numbers, and any chart but the web of systems (Web.tsx).
+// article text, scores and confidence numbers, and any chart but the web of systems (Web.tsx). Pictures came in with Batch 30
+// (Rod 12/6): outlet lead images are hot-linked and credited, never copied; system pictures carry their free license.
 import { orderFor } from "../account/order";
 import { Follow, useFollowed, useMyScores } from "@/rvp/account/slots";
 import { Suspense, useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { FACET_TERMS, STORIES, SYSTEMS, belong, hubById, hubOf, hubProfile, storyUrl, type Hub, connections, sortSystems, type SystemSort, docOf, former, groupOf, newsUrl, profile, rolesIn, systemBySlug, systemUrl, type Claim, type Lang, type Pair, type Story, type System, type Tie } from "./data";
+import { FACET_TERMS, STORIES, SYSTEMS, belong, hubById, hubOf, hubPic, hubProfile, type Pic, storyUrl, type Hub, connections, sortSystems, type SystemSort, docOf, former, groupOf, newsUrl, profile, rolesIn, systemBySlug, systemUrl, type Claim, type Lang, type Pair, type Story, type System, type Tie } from "./data";
 import { loadPlace, placesIn, savePlace, sectionsFor, stateName, type Place } from "./place";
 import { DocCard, DocView, Ext } from "./Doc";
 import { useFeed } from "./feed";
@@ -42,6 +43,23 @@ const Source = ({ lang, story }: { lang: Lang; story: Story }) => <Ext className
 const Under = ({ lang, on, story, lead }: { lang: Lang; on: string | null; story: Story; lead?: string | null }) => (
   <span className="supporting">{lead ? <>{lead} · </> : null}{on ? <><When lang={lang} on={on} /> · </> : null}<Source lang={lang} story={story} /></span>
 );
+/** A picture in a fixed frame so nothing jumps; it hides itself if the host refuses it. An outlet's photo credits the
+ *  outlet and links its article; a licensed one shows its author and license and links the file's page (Batch 30). */
+function Picture({ lang, pic, from, kind }: { lang: Lang; pic: Pic; from?: Story; kind: "card" | "lead" | "portrait" | "avatar" }) {
+  const [gone, setGone] = useState(false);
+  if (gone) return null;
+  const img = <img src={pic.u} alt={pic.alt ?? ""} width={pic.w} height={pic.h} loading={kind === "card" || kind === "avatar" ? "lazy" : "eager"} decoding="async"
+    onError={() => setGone(true)} className={`rvpn-pic ${kind}${pic.role === "logo" ? " logo" : ""}`} />;
+  if (kind === "avatar") return img;
+  const credit = from
+    ? <>{pic.credit ? `${pic.credit} / ` : ""}<Ext href={from.url}>{from.outlet.name[lang]}</Ext></>
+    : <Ext href={pic.page ?? pic.u}>{[pic.attr ?? pic.author, pic.license].filter(Boolean).join(", ")}</Ext>;
+  return <figure className={`rvpn-fig ${kind}`}>{img}<figcaption className="ds-caption">{words(lang).photo}: {credit}</figcaption></figure>;
+}
+// shortcut: a list avatar has no room for a credit line, so only pictures whose license asks none (public domain, CC0)
+// show there; CC BY ones appear on the system page with their credit. Batch 31 redraws this list.
+const freeOfCredit = (p?: Pic) => Boolean(p && !/^CC BY/.test(p.license ?? "CC BY"));
+
 /** One plain phrase where the source is weak; never a confidence number. */
 function weak(lang: Lang, c: Claim) {
   if (c.attr !== "characterization") return null;
@@ -62,8 +80,8 @@ const Who = ({ h, lang }: { h: Hub; lang: Lang }) => <>{(["principal", "stakehol
 /** A story's outlet, or how many outlets told it, and its latest day. */
 const Meta = ({ h, lang }: { h: Hub; lang: Lang }) => <p className="ds-caption">{h.sources.length > 1 ? fill(words(lang).outletsN, { n: h.sources.length }) : h.sources[0].outlet.name[lang]} · <When lang={lang} on={h.to} /></p>;
 /** One card per story, the same for every story: outlet and day, title, who acted and who is affected. Under a section heading, so its title is an h3. */
-const Card = ({ t, lang }: { t: Story; lang: Lang }) => { const h = hubOf(t); return (
-  <li className="ds-card outlined rvpn-lead rvpn-story"><Meta h={h} lang={lang} /><h3 className="ds-title-large"><Link href={storyUrl(lang, h)}>{h.title[lang]}</Link></h3><Who h={h} lang={lang} /></li>
+const Card = ({ t, lang }: { t: Story; lang: Lang }) => { const h = hubOf(t), lead = hubPic(h); return (
+  <li className="ds-card outlined rvpn-lead rvpn-story">{lead && <Picture lang={lang} pic={lead.pic} from={lead.from} kind="card" />}<Meta h={h} lang={lang} /><h3 className="ds-title-large"><Link href={storyUrl(lang, h)}>{h.title[lang]}</Link></h3><Who h={h} lang={lang} /></li>
 ); };
 /** One entry per story: its first article in the list stands for it. */
 const onePerStory = (list: Story[]) => list.filter((t, i) => list.findIndex((x) => hubOf(x) === hubOf(t)) === i);
@@ -247,7 +265,7 @@ function SystemsIndex({ lang }: { lang: Lang }) {
           <ul className="ds-card outlined ds-list" role="list">
             {list.map((s) => {
               const n = profile(s).stories.length;
-              return <li key={s.id}><Link href={systemUrl(lang, s)} className="ds-list-item interactive"><span className="text"><span className="headline">{s.name[lang]}</span><span className="supporting"><DocCard lang={lang} s={s} />{n > 0 && docOf(s) && " · "}{n === 0 ? null : n === 1 ? w.in1 : fill(w.inN, { n })}</span></span></Link></li>;
+              return <li key={s.id}><Link href={systemUrl(lang, s)} className="ds-list-item interactive"><span className="text"><span className="headline">{freeOfCredit(s.pic) && <Picture lang={lang} pic={s.pic!} kind="avatar" />}{s.name[lang]}</span><span className="supporting"><DocCard lang={lang} s={s} />{n > 0 && docOf(s) && " · "}{n === 0 ? null : n === 1 ? w.in1 : fill(w.inN, { n })}</span></span></Link></li>;
             })}
           </ul>
         </section>
@@ -292,7 +310,7 @@ function SystemPage({ lang, s }: { lang: Lang; s: System }) {
     <main id="main" className="ds-container ds-stack rvpn-page wide">
       <p><Link href={newsUrl(lang, "systems")} className="rvpn-back">{w.systems}</Link></p>
       {/* A company reads "Public company" rather than "Organization" (Batch 23); other schemas are names of one body, so they keep the kind. */}
-      <header><p className="ds-overline">{docOf(s)?.schema.chain.includes("company") ? docOf(s)!.schema.title[lang] : w.kind[kind]}</p><h1 className="ds-headline-large">{s.name[lang]}</h1>{Follow && <Follow lang={lang} system={s.id} w={w} />}</header>
+      <header className="rvpn-syshead">{s.pic && <Picture lang={lang} pic={s.pic} kind="portrait" />}<div><p className="ds-overline">{docOf(s)?.schema.chain.includes("company") ? docOf(s)!.schema.title[lang] : w.kind[kind]}</p><h1 className="ds-headline-large">{s.name[lang]}</h1>{Follow && <Follow lang={lang} system={s.id} w={w} />}</div></header>
       <DocView lang={lang} s={s} />
       {p.resources.length > 0 && (
         <Section id="resources" title={w.resources} sub={w.resourcesSub}>
@@ -395,6 +413,7 @@ function StoryPage({ lang, h }: { lang: Lang; h: Hub }) {
         <h1 className="ds-headline-large">{h.title[lang]}</h1>
         <p className="ds-body-medium ds-variant"><When lang={lang} on={h.from} />{h.to && h.to !== h.from && <> – <When lang={lang} on={h.to} /></>}</p>
       </header>
+      {(() => { const lead = hubPic(h); return lead && <Picture lang={lang} pic={lead.pic} from={lead.from} kind="lead" />; })()}
       {roles.length > 0 && (
         <dl className="ds-card outlined rvpn-roles">
           {roles.map((r) => <div key={r}><dt className="ds-label-large">{w.role[r]}</dt><dd>{p.roles.get(r)!.map((s, i) => <span key={s.id}>{i > 0 && ", "}<Name lang={lang} s={s} /></span>)}</dd></div>)}
