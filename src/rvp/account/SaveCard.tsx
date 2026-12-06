@@ -1,7 +1,7 @@
 "use client";
 // "Keep this result" under the result on rvp.squared.pro (docs/adr/0007; Designer's rvp-accounts.md screens 1 and 2). The result
 // always shows first; this card only decides what sits under it, and changes in place.
-// - Signed out: email, "Email me a code". The same card swaps to "Already have an account? Sign in" (same fields). Either way the
+// - Signed out: email, "I'm 18 or older" (new accounts only; Rod 12/5: accounts are 18+), "Email me a code". The same card swaps to "Already have an account? Sign in" (same fields). Either way the
 //   code step sends this result with the code, and only then is anything stored (Rod 12/5: creating the account is when it's saved).
 // - Signed in: never an automatic save. One tap, "Keep this result", saves it to the account.
 // The email is kept in this tab's sessionStorage only while the card is open, so "Terms" and back finds it as it was.
@@ -18,7 +18,9 @@ export function SaveCard({ lang, s, accountHref, termsHref }: { lang: Lang; s: S
   const [view, setView] = useState<View>("loading");
   const [mode, setMode] = useState<"new" | "login">("new");
   const [email, setEmail] = useState("");
-  const [err, setErr] = useState<{ email?: string; banner?: string }>({});
+  const [adult, setAdult] = useState(false);
+  const [err, setErr] = useState<{ email?: string; age?: string; banner?: string }>({});
+  const ageBox = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const opened = useRef(Date.now());
   const fragment = useRef("");
@@ -46,6 +48,7 @@ export function SaveCard({ lang, s, accountHref, termsHref }: { lang: Lang; s: S
     e.preventDefault();
     if (busy) return;
     if (!emailOk(email.trim())) { setErr({ email: s.errEmail }); emailInput.current?.focus(); return; }
+    if (mode === "new" && !adult) { setErr({ age: s.errAge }); ageBox.current?.focus(); return; }
     setErr({}); setBusy(true);
     const hp = (e.currentTarget as HTMLFormElement).querySelector<HTMLInputElement>("input[name=website]")?.value ?? "";
     const r = await requestCode(mode === "new" ? "start" : "login", lang, email.trim(), hp, Date.now() - opened.current);
@@ -86,6 +89,17 @@ export function SaveCard({ lang, s, accountHref, termsHref }: { lang: Lang; s: S
               onChange={(e) => setEmail(e.target.value)} aria-invalid={err.email ? true : undefined} aria-describedby="acct-email-err" />
             <ErrorLine id="acct-email-err" text={err.email ?? ""} />
           </div>
+          {mode === "new" && (
+            <div className="acct-age">
+              <label className="acct-age-row" htmlFor="acct-age">
+                <input ref={ageBox} type="checkbox" id="acct-age" name="age" required aria-required="true" checked={adult}
+                  aria-invalid={err.age ? true : undefined} aria-describedby="acct-age-err"
+                  onChange={(e) => { setAdult(e.target.checked); if (e.target.checked) setErr((x) => ({ ...x, age: undefined })); }} />
+                <span className="ds-body-medium">{s.ageLabel}</span>
+              </label>
+              <ErrorLine id="acct-age-err" text={err.age ?? ""} />
+            </div>
+          )}
           <div className="hp" aria-hidden="true"><label htmlFor="acct-website">{s.honeypot}</label><input id="acct-website" name="website" type="text" tabIndex={-1} autoComplete="off" /></div>
           {err.banner ? say(err.banner) : null}
           <BusyButton busy={busy}>{s.sendCode}</BusyButton>

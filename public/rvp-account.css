@@ -48,3 +48,6 @@
 .acct-takes li:last-child { border-bottom: 1px solid var(--md-sys-color-outline-variant); }
 .acct-takes li .ds-btn { margin-left: auto; }
 .ds-btn.outlined.acct-danger { color: var(--md-sys-color-error); }
+/* The 18+ box (Rod 12/5): the whole label is the target, 48px tall. */
+.acct-age-row { display: flex; align-items: center; gap: var(--space-3); min-height: 48px; cursor: pointer; }
+.acct-age-row input { width: 20px; height: 20px; margin: 0; }

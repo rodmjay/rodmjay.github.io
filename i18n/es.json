@@ -671,7 +671,13 @@
     "inN": "En {n} noticias",
     "docNotFound": "No encontrado",
     "docChecked": "{source}, consultado el {date}",
-    "units": { "seats": "escaños", "years": "años", "Republican": "republicanos", "Democrat": "demócratas", "Independent": "independientes" },
+    "units": {
+      "seats": "escaños",
+      "years": "años",
+      "Republican": "republicanos",
+      "Democrat": "demócratas",
+      "Independent": "independientes"
+    },
     "showed": "Qué mostró",
     "role": {
       "principal": "Quién actuó",
@@ -852,12 +858,20 @@
     "backToNews": "Volver a las noticias",
     "freshTitle": "Confirme que es usted",
     "networkError": "No pudimos llegar a su cuenta. Revise su conexión e inténtelo de nuevo.",
-    "retry": "Intentar de nuevo"
+    "retry": "Intentar de nuevo",
+    "ageLabel": "Tengo 18 años o más.",
+    "errAge": "Confirme que tiene 18 años o más para crear una cuenta."
   },
   "rvpTerms": {
     "title": "Términos y privacidad",
     "updated": "Última actualización: 5 de diciembre de 2026.",
     "sections": [
+      {
+        "h": "Quién opera RVP System",
+        "p": [
+          "RVP System lo opera Pro Squared Holdings LLC."
+        ]
+      },
       {
         "h": "Qué es el test",
         "p": [
@@ -877,6 +891,12 @@
         ]
       },
       {
+        "h": "Quién puede crear una cuenta",
+        "p": [
+          "Cualquier persona puede hacer el test. Las cuentas son para personas de 18 años o más, y usted confirma su edad al crear una."
+        ]
+      },
+      {
         "h": "Para qué se usa su resultado",
         "p": [
           "Usamos su resultado más reciente solo para ordenar las noticias de la página Noticias, para que primero aparezcan las más afines a lo que le importa. Todas las noticias se siguen mostrando. El orden se calcula en su navegador, así que no sabemos qué noticias lee. No vendemos sus datos ni mostramos anuncios, y su resultado no se comparte con nadie."
@@ -891,7 +911,7 @@
       {
         "h": "Contacto",
         "p": [
-          "Preguntas sobre estos términos o sus datos: admin@squared.pro."
+          "Preguntas sobre estos términos o sus datos: privacy@squared.pro."
         ]
       }
     ],
