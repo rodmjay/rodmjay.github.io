@@ -9,8 +9,10 @@
 .rvpn-bar { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-6); min-height: 64px; padding: 0 var(--gutter);
   border-bottom: 1px solid var(--md-sys-color-outline-variant); background: var(--md-sys-color-surface); }
 .rvpn-lang { order: 2; }
-.rvpn-brand { display: inline-flex; align-items: center; min-height: 48px; margin-right: auto; text-decoration: none; color: var(--md-sys-color-on-surface);
+.rvpn-brand { display: inline-flex; align-items: center; gap: var(--space-3); min-height: 48px; margin-right: auto; text-decoration: none; color: var(--md-sys-color-on-surface);
   font: 700 var(--md-sys-typescale-title-large-size)/1 var(--md-ref-typeface-brand, var(--md-ref-typeface-plain)); }
+/* 320px: a smaller mark keeps the name and the language menu on one row. */
+@media (max-width: 359px) { .rvpn-brand { gap: var(--space-2); } .rvpn-brand img { width: 24px; height: 24px; } .rvpn-bar { column-gap: var(--space-3); } }
 .rvpn-links { display: flex; flex-wrap: wrap; order: 3; flex-basis: 100%; margin-inline: calc(-1 * var(--space-3)); }
 .rvpn-links a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 var(--space-3); text-decoration: none; white-space: nowrap;
   color: var(--md-sys-color-on-surface-variant); font-weight: 500; border-bottom: 3px solid transparent; }
@@ -94,3 +96,43 @@ a.rvpn-node:focus-visible rect { stroke: var(--md-sys-color-primary); stroke-wid
 .rvpn-belong dt { display: flex; align-items: center; min-height: 48px; }
 .rvpn-belong dt a { display: inline-flex; align-items: center; min-height: 48px; padding-block: 0; }
 .rvpn-belong p.rvpn-rel { line-height: 2rem; }
+
+/* The test (src/rvp, docs/adr/0007), moved from rodmjay.com's site.css on 12/5: the stage keeps its height while the browser-only parts load. */
+.rvp-page { --container: 40rem; }
+.rvp-page a.ds-btn.text { color: var(--md-sys-color-primary); }
+.rvp-page .quote-link-row > .ds-btn.text { margin-inline-start: calc(-1 * var(--space-3)); }
+.rvp-page { display: grid; gap: var(--space-4); }
+.rvp-stage { display: grid; gap: var(--space-4); min-height: 24rem; align-content: start; }
+.rvp-qa { max-width: 40rem; }
+.rvp-skeleton { height: 18rem; border-radius: var(--md-sys-shape-corner-medium); }
+.rvp-progress { width: 100%; height: 0.25rem; accent-color: var(--md-sys-color-primary); }
+.rvp-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.rvp-restart { margin-left: auto; }
+.rvp-card { max-width: 40rem; }
+.rvp-facts { display: grid; gap: var(--space-1) 0; margin: 0; }
+.rvp-facts dd { margin: 0 0 var(--space-3); }
+.rvp-pattern { margin: 0; padding-left: var(--space-5); }
+.rvp-page { padding-top: var(--space-12); }
+.rvp-group { display: grid; gap: var(--space-3); }
+.rvp-group h3 { margin: var(--space-4) 0 0; }
+.rvp-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); grid-template-columns: 1fr; }
+@media (min-width: 640px) { .rvp-grid { grid-template-columns: repeat(3, 1fr); } }
+.rvp-link { display: grid; gap: var(--space-1); min-height: 48px; padding: var(--space-3) var(--space-4); text-decoration: none; color: var(--md-sys-color-on-surface); }
+.rvp-link .ds-caption { margin: 0; color: var(--md-sys-color-on-surface-variant); }
+.rvp-section { display: grid; gap: var(--space-2); }
+.rvp-bullets { margin: 0; padding-left: var(--space-5); display: grid; gap: var(--space-1); }
+.rvp-days { margin: 0; padding-left: 0; list-style: none; display: grid; gap: var(--space-2); }
+.rvp-two { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+.rvp-details { border-top: 1px solid var(--md-sys-color-outline-variant); padding: var(--space-2) 0; }
+.rvp-details summary { cursor: pointer; }
+.rvp-print { display: none; }
+@media print {
+  body * { visibility: hidden; }
+  .rvp-print, .rvp-print * { visibility: visible; }
+  .rvp-print { display: block; position: absolute; inset: 0; padding: 2rem; }
+}
+.rvp-card h2 { margin: 0 0 var(--space-2); }
+.rvp-card p { margin: 0 0 var(--space-2); }
+.rvp-need { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-2) 0 0; }
+.rvp-qa fieldset:focus { outline: none; }
+.rvp-qa fieldset:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: 4px; }

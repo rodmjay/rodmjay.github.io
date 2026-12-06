@@ -10,9 +10,6 @@ import { loadQuotes } from "@/lib/quotes.mjs";
 import { Header } from "./Header";
 import { MotionToggle } from "@/components/living-hero/MotionToggle";
 const LIVING_HERO = process.env.LIVING_HERO === "1";
-import { Account } from "@/account/gate";
-// Accounts (ADR 0004/0005): the header's "Sign in" / "Dashboard" and its footer copy, only where ACCOUNTS_ON=1.
-const ACCOUNTS_ON = process.env.ACCOUNTS_ON === "1";
 
 type Lang = "en" | "es";
 
@@ -23,8 +20,7 @@ export async function RootLayout({ lang, children }: { lang: Lang; children: Rea
   const alt = await altMap();
   const hasQuotes = (await loadQuotes()).quotes.length > 0;
   const nav = { home: d.nav.home, language: d.nav.language };
-  const a = d.account, home = lang === "en" ? "/" : "/es/";
-  const words = ACCOUNTS_ON && Account ? { signIn: a.signIn, dashboard: a.dashboard, signInHref: `${home}signin/`, dashHref: `${home}dashboard/` } : null;
+  const home = lang === "en" ? "/" : "/es/";
   return (
     <html lang={HTML_LANG[lang]} translate="no" className="notranslate" data-brand="rod">
       <head>
@@ -39,7 +35,7 @@ export async function RootLayout({ lang, children }: { lang: Lang; children: Rea
       </head>
       <body className="ds">
         <a className="skip" href="#main">{d.nav.skip}</a>
-        <Header lang={lang} nav={nav} alt={alt} account={words && Account ? <><link rel="stylesheet" href={asset("account.css")} precedence="default" /><Account.AccountLink w={words} where="header" /></> : undefined} />
+        <Header lang={lang} nav={nav} alt={alt} />
         {children}
         {/* One line (design/specs/rodmjay-home.md 11/27): Resume · Contact · Quotes · Privacy, plus the removal-request link
             where it's live. No product links: the products are on the home. */}

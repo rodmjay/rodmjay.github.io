@@ -1,17 +1,17 @@
 // RVP System's own shell (design/specs/rvp-news.md; Rod 11/27: a product gets its own chrome): a root layout of its own
-// per language (app/(rvpn), app/(rvpn-es)), so the personal site's header, nav and footer never render here. Shared
-// with the site: the design system (brand `rod` for now), the fonts and the head script. Built only where RVP_NEWS_ON=1.
+// per language (app/(rvps), app/(rvps-es)), so the personal site's header, nav and footer never render here. Shared
+// with the site: the design system (brand `rod` for now), the fonts and the head script. Built only in the RVP site build (RVP_SITE=1).
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import { HTML_LANG, SITE, asset, dict } from "@/lib/site.mjs";
 import { LANG_SRC } from "@/lib/langscript.mjs";
 import { BASE as TEST } from "@/rvp/data";
 import { Header } from "./Header";
-import { BASE, RVP_SITE, newsUrl, type Lang } from "./data";
+import { BASE, newsUrl, type Lang } from "./data";
 import type { NewsWords } from "./words";
 
-// On its own host the pages name that host; the test and the privacy page stay on rodmjay.com.
-const ORIGIN = RVP_SITE ? "https://rvp.squared.pro" : SITE, HOME = RVP_SITE ? SITE : "";
+// The pages and the test name this host. The privacy link stays on rodmjay.com until rvp.squared.pro has its own terms (ADR 0007).
+const ORIGIN = "https://rvp.squared.pro", HOME = SITE;
 
 const FONTS = ["/ds/fonts/inter/inter-latin-wght-normal.woff2", "/ds/fonts/space-grotesk/space-grotesk-latin-wght-normal.woff2"];
 export const words = (lang: Lang) => dict(lang).rvpNews;
@@ -27,7 +27,10 @@ export function newsMeta(m: { lang: Lang; title: string; description: string; pa
     description: m.description,
     robots: { index: false },
     alternates: { canonical: `${ORIGIN}${m.path}`, languages: { [HTML_LANG[m.lang]]: `${ORIGIN}${m.path}`, [HTML_LANG[other]]: `${ORIGIN}${m.alt}`, "x-default": `${ORIGIN}${m.lang === "en" ? m.path : m.alt}` } },
-    openGraph: { siteName: name, title, description: m.description, type: "website", url: `${ORIGIN}${m.path}`, locale: m.lang === "en" ? "en_US" : "es_419" },
+    openGraph: { siteName: name, title, description: m.description, type: "website", url: `${ORIGIN}${m.path}`, locale: m.lang === "en" ? "en_US" : "es_419",
+      images: [{ url: `${ORIGIN}/brand/og${m.lang === "en" ? "" : "-es"}.png`, width: 1200, height: 630, alt: name }] },
+    twitter: { card: "summary_large_image" },
+    icons: { icon: [{ url: "/favicon.ico", sizes: "48x48" }, { url: "/brand/mark.svg", type: "image/svg+xml" }], apple: "/brand/apple-touch-icon.png" },
   };
 }
 
@@ -45,7 +48,7 @@ export function NewsLayout({ lang, children }: { lang: Lang; children: ReactNode
       </head>
       <body className="ds rvpn">
         <a className="rvpn-skip" href="#main">{d.nav.skip}</a>
-        <Header lang={lang} base={BASE} test={RVP_SITE || process.env.RVP_ON === "1" ? `${HOME}${TEST[lang]}` : null}
+        <Header lang={lang} base={BASE} test={TEST[lang]}
           w={{ name: w.name, home: w.home, label: w.label, news: w.news, systems: w.systems, test: w.test, language: d.nav.language }} />
         {children}
         <footer className="rvpn-foot">

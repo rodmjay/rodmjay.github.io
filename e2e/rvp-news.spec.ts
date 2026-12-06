@@ -3,17 +3,17 @@ import { expect, test } from "@playwright/test";
 import { go, serveFeed } from "./rvp-feed";
 
 // RVP System's news pages (src/rvp/news, design/specs/rvp-news.md): the news home, the systems index and a page per
-// system, in their own shell. Skipped where they aren't built (RVP_NEWS_ON off: production before Rod's yes).
-test.skip(!existsSync("out/rvp/systems/index.html"), "the RVP System news pages aren't built here (RVP_NEWS_ON off)");
+// system, in their own shell, on rvp.squared.pro (the RVP site build; docs/adr/0005, 0007).
+test.skip(!existsSync("out/systems/index.html") || existsSync("out/blog"), "not the RVP site build (RVP_SITE off)");
 test.beforeEach(({ page }) => serveFeed(page));
 
 test("rvp news: home to a system and back without a reload; the header never re-mounts", async ({ page }) => {
-  await go(page, "/rvp/");
+  await go(page, "/");
   await expect(page.locator("h1")).toHaveText("News");
   await expect(page.locator(".rvpn-story")).toHaveCount(43);
   await page.evaluate(() => { (window as unknown as { __same: boolean }).__same = true; (document.querySelector(".rvpn-bar") as HTMLElement).dataset.kept = "1"; });
   await page.locator(".rvpn-links a", { hasText: "Systems" }).click();
-  await expect(page).toHaveURL(/\/rvp\/systems\/$/);
+  await expect(page).toHaveURL(/\/systems\/$/);
   await expect(page.locator(".rvpn-links a[aria-current=page]")).toHaveText("Systems");
   await page.locator(".ds-list-item", { hasText: "Gavin Newsom" }).click();
   await expect(page.locator("h1")).toHaveText("Gavin Newsom");
@@ -23,13 +23,13 @@ test("rvp news: home to a system and back without a reload; the header never re-
   await expect(page.locator(".ds-banner")).toHaveText(/Not enough evidence yet\. No stated choice has been tested by an action\./);
   await expect(page.locator("main")).not.toContainText(/hypocri|undefined|0\.\d/i);
   await page.locator(".rvpn-links a", { hasText: "News" }).click();
-  await expect(page).toHaveURL(/\/rvp\/$/);
+  await expect(page).toHaveURL(/\/$/);
   expect(await page.evaluate(() => (window as unknown as { __same?: boolean }).__same === true && (document.querySelector(".rvpn-bar") as HTMLElement).dataset.kept === "1")).toBe(true);
 });
 
 test("rvp news: a thin system shows only what it has, in Spanish too, with no sideways scroll at 320", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
-  for (const [path, title] of [["/rvp/systems/?s=valero-energy", "Resources"], ["/es/rvp/systems/?s=valero-energy", "Recursos"]]) {
+  for (const [path, title] of [["/systems/?s=valero-energy", "Resources"], ["/es/systems/?s=valero-energy", "Recursos"]]) {
     await go(page, path);
     await expect(page.locator("main h2").first()).toHaveText(title);
     await expect(page.locator("main h2")).toHaveCount(3); // Resources, Connections (it only shares stories), Stories and sources
@@ -43,7 +43,7 @@ test("rvp news: a thin system shows only what it has, in Spanish too, with no si
 // opened the source under it). Every point of a link's own text has to hit that link.
 test("rvp news: no link's target covers another link's text", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
-  for (const path of ["/es/rvp/systems/?s=gavin-newsom", "/es/rvp/", "/rvp/systems/?s=gavin-newsom"]) {
+  for (const path of ["/es/systems/?s=gavin-newsom", "/es/", "/systems/?s=gavin-newsom"]) {
     await go(page, path);
     const stolen = await page.evaluate(() => {
       const lost: string[] = [];
@@ -69,16 +69,16 @@ test("rvp news: no link's target covers another link's text", async ({ page }) =
 // page to page with no reload. The home draws none and names no system (DECISIONS 12/5).
 test("rvp news: the web walks from node to node without a reload", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  await go(page, "/rvp/");
+  await go(page, "/");
   await page.evaluate(() => { (window as unknown as { __same: boolean }).__same = true; });
   await expect(page.locator(".rvpn-web")).toHaveCount(0);
   await page.locator(".rvpn-see", { hasText: "See who belongs where" }).click();
-  await expect(page).toHaveURL(/\/rvp\/systems\/#belong$/);
+  await expect(page).toHaveURL(/\/systems\/#belong$/);
   await expect(page.locator("#belong")).toHaveText("Who belongs where");
   await expect(page.locator(".rvpn-belong")).toContainText("Democratic Party");
   await page.goBack();
   await page.locator(".rvpn-see", { hasText: "All systems" }).click();
-  await expect(page).toHaveURL(/\/rvp\/systems\/$/);
+  await expect(page).toHaveURL(/\/systems\/$/);
   await page.locator(".ds-list-item", { hasText: "California State Legislature" }).first().click();
   await expect(page.locator("h1")).toHaveText("California State Legislature");
   // Its own small web: the page's system in the middle (not a link to itself), its ties around it, and the same ties in words.
@@ -92,19 +92,19 @@ test("rvp news: the web walks from node to node without a reload", async ({ page
   // A phone web that can't hold every tie says how many more are in the list under it.
   const left = 15;
   await page.setViewportSize({ width: 375, height: 812 });
-  await go(page, "/es/rvp/systems/?s=gavin-newsom");
+  await go(page, "/es/systems/?s=gavin-newsom");
   await expect(page.locator(".rvpn-web.phone")).toContainText(`${left} más en la lista`);
 });
 
 test("rvp news: every name fits its node, renders at 12px or more, and nothing scrolls sideways", async ({ page }) => {
   for (const [width, kind] of [[320, "phone"], [375, "phone"], [600, "mid"], [840, "mid"], [1280, "mid"]] as const) {
     await page.setViewportSize({ width, height: 900 });
-    for (const path of ["/rvp/", "/es/rvp/"]) {
+    for (const path of ["/", "/es/"]) {
       await go(page, path);
       await expect(page.locator(".rvpn-web"), path).toHaveCount(0);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${path} at ${width}`).toBe(true);
     }
-    for (const path of ["/rvp/systems/?s=gavin-newsom", "/es/rvp/systems/?s=california-state-legislature"]) {
+    for (const path of ["/systems/?s=gavin-newsom", "/es/systems/?s=california-state-legislature"]) {
       await go(page, path);
       await page.evaluate(() => document.fonts.ready);
       const report = await page.evaluate((k) => {
@@ -128,17 +128,9 @@ test("rvp news: every name fits its node, renders at 12px or more, and nothing s
   }
 });
 
-test("rvp news: the test's other old addresses still redirect", async ({ request }) => {
-  for (const [from, to] of [["/rvp/take/", "/personality-test/take/"], ["/es/rvp/result/", "/es/personality-test/result/"], ["/rvp/healer/", "/personality-test/healer/"]]) {
-    const r = await request.get(from, { maxRedirects: 0 });
-    expect(r.status()).toBe(301);
-    expect(r.headers().location).toBe(to);
-  }
-});
-
 // Who belongs where (Designer 12/4): in a card the party label sits above its members, and no name runs past the card.
 test("rvp news: in the belong cards no link passes its card, and a party label is a 48px link", async ({ page }) => {
-  for (const width of [375, 840, 1280]) for (const path of ["/rvp/systems/", "/es/rvp/systems/"]) {
+  for (const width of [375, 840, 1280]) for (const path of ["/systems/", "/es/systems/"]) {
     await page.setViewportSize({ width, height: 900 });
     await go(page, path);
     await page.evaluate(() => document.fonts.ready);
@@ -158,15 +150,15 @@ test("rvp news: in the belong cards no link passes its card, and a party label i
 // Former ties (design/specs/rvp-news.md "Former ties"; the 12/5 batch has the first): a past sentence on both systems'
 // pages, no node or line for it, and a last "Former members" row on the body's card.
 test("rvp news: a former tie reads in the past on both pages and is not drawn", async ({ page }) => {
-  await go(page, "/rvp/systems/?s=charlie-kirk");
+  await go(page, "/systems/?s=charlie-kirk");
   await expect(page.locator(".rvpn-web")).toHaveCount(0); // only ended ties: the list, no drawing
   await expect(page.locator("main")).toContainText("Charlie Kirk was a member of Turning Point USA until September 10, 2025.");
   await expect(page.locator("main")).toContainText("Charlie Kirk backed Donald Trump until September 10, 2025.");
-  await go(page, "/es/rvp/systems/?s=turning-point-usa");
+  await go(page, "/es/systems/?s=turning-point-usa");
   await expect(page.locator("main")).toContainText("Charlie Kirk fue integrante de Turning Point USA hasta el 10 de septiembre de 2025.");
   await expect(page.locator(".rvpn-web a.rvpn-node").first()).toBeAttached();
   await expect(page.locator('.rvpn-web [aria-label^="Charlie Kirk"]')).toHaveCount(0);
-  for (const [path, label, line] of [["/rvp/systems/", "Former members", "Tucker Carlson, until April 24, 2023"], ["/es/rvp/systems/", "Exintegrantes", "Tucker Carlson, hasta el 24 de abril de 2023"]]) {
+  for (const [path, label, line] of [["/systems/", "Former members", "Tucker Carlson, until April 24, 2023"], ["/es/systems/", "Exintegrantes", "Tucker Carlson, hasta el 24 de abril de 2023"]]) {
     await go(page, path);
     const row = page.locator(".rvpn-belong > .ds-card", { hasText: "Fox News" }).locator("dl > div").last();
     await expect(row.locator("dt")).toHaveText(label);
