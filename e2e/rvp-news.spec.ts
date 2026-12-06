@@ -15,7 +15,7 @@ test("rvp news: home to a system and back without a reload; the header never re-
   await page.locator(".rvpn-links a", { hasText: "Systems" }).click();
   await expect(page).toHaveURL(/\/systems\/$/);
   await expect(page.locator(".rvpn-links a[aria-current=page]")).toHaveText("Systems");
-  await page.locator(".ds-list-item", { hasText: "Gavin Newsom" }).click();
+  await page.locator(".ds-list-item", { hasText: "Gavin Newsom" }).first().click();
   await expect(page.locator("h1")).toHaveText("Gavin Newsom");
   // Said and shown are two labeled lists, and the comparison reads as words: no number, grade or score.
   await expect(page.getByRole("list", { name: "Said", exact: true }).locator("li")).toHaveCount(7);
@@ -75,6 +75,7 @@ test("rvp news: the web walks from node to node without a reload", async ({ page
   await page.locator(".rvpn-links a", { hasText: "Systems" }).click();
   await expect(page.locator("#belong")).toHaveText("Who belongs where");
   await expect(page.locator(".rvpn-belong")).toContainText("Democratic Party");
+  await page.locator("#systems-q").fill("California State Legislature"); // the list shows 24 at a time (Batch 31)
   await page.locator(".ds-list-item", { hasText: "California State Legislature" }).first().click();
   await expect(page.locator("h1")).toHaveText("California State Legislature");
   // Its own small web: the page's system in the middle (not a link to itself), its ties around it, and the same ties in words.

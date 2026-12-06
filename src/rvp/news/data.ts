@@ -11,7 +11,7 @@ export type Text = { en: string; es: string };
 export type Role = "principal" | "stakeholder" | "commentator" | "context";
 /** A picture: an outlet's lead image (hot-linked, credited) or a licensed one (Commons, with license and author). */
 export type Pic = { u: string; w?: number; h?: number; alt?: string; cap?: string; credit?: string; page?: string; license?: string; author?: string; attr?: string; role?: string };
-export type System = { pic?: Pic; id: string; slug: string; name: Text; kind: string; qid: string | null; power: number | null; seen: string | null; hasPage: boolean; article: { en?: string; es?: string }; plural: boolean };
+export type System = { pic?: Pic; id: string; slug: string; name: Text; kind: string; qid: string | null; power: number | null; seen: string | null; region?: string | null; hasPage: boolean; article: { en?: string; es?: string }; plural: boolean };
 export type Story = { pic?: Pic; id: string; url: string; date: string | null; title: Text; outlet: System; author: System | null; roles: { system: System; role: Role }[]; claims: Claim[]; terms: string[]; place: { country: string | null; region: string | null; locality: string | null } };
 export type Claim = { id: string; system: System; about: System | null; cat: string; link: string | null; attr: string; text: Text; quote: string | null; speaker: System | null; story: Story; on: string | null };
 export type Pair = { system: System; winner: Text; loser: Text; kind: "stated" | "revealed"; event: Text | null; on: string | null; claim: Claim };
@@ -24,7 +24,7 @@ export type Gap = { held: number; reversed: number; untested: number; enough: bo
 
 export type Words = { headlines: Record<string, Partial<Text>>; names: Record<string, Text>; articles: Record<string, { en?: string; es?: string }>; plural: string[]; ownWords: Record<string, string>; claims: Record<string, string>; phrases: Record<string, string> };
 export type Db = {
-  systems: { id: string; name: string; kind: string; qid: string | null; power_order?: number | null }[];
+  systems: { id: string; name: string; kind: string; qid: string | null; power_order?: number | null; region?: string | null }[];
   sources: { id: string; url: string; outlet: string; author: string | null; date: string | null; roles: { s: string; r: string }[]; terms?: string[]; country?: string | null; region?: string | null; locality?: string | null }[];
   claims: { id: string; s: string; o: string | null; cat: string; attr: string; text: string; quote: string | null; src: string; on: string | null; link?: string }[];
   pairs: { s: string; w: string; l: string; kind: string; ev: string | null; on: string | null; c: string }[];
@@ -63,7 +63,7 @@ export let SYSTEMS: System[] = [];
 export let TIES: Tie[] = [];
 /** The ties that have ended: never drawn or counted, read as past sentences on both systems' pages. */
 export let FORMER: Tie[] = [];
-let STORY_SYSTEMS = new Map<System, Story[]>(), DOCS = new Map<System, Doc>(), BY_ID = new Map<string, System>();
+let OWNERS = new Set<System>(), STORY_SYSTEMS = new Map<System, Story[]>(), DOCS = new Map<System, Doc>(), BY_ID = new Map<string, System>();
 export let SECTIONS: Docs["sections"] = [];
 let TODAY = "", claimById = new Map<string, Claim>(), PAIRS: Pair[] = [], EVENTS: Event[] = [], LINKS: Link[] = [], RELATIONS: Link[] = [], ABILITIES: Ability[] = [], MEMBERS: Member[] = [],
   GAPS = new Map<string, Gap>(), DEGREE = new Map<System, number>();
@@ -100,7 +100,7 @@ export function load({ db, words, docs, facets, stories, images }: Feed, strict 
   const byId = new Map<string, System>();
   for (const s of db.systems) {
     const name = words.names[s.id] ?? { en: s.name, es: s.name };
-    byId.set(s.id, { id: s.id, slug: slugify(name.en), name, kind: s.kind, qid: s.qid, power: s.power_order ?? null, seen: null, hasPage: false, article: words.articles[s.id] ?? {}, plural: words.plural.includes(s.id) });
+    byId.set(s.id, { id: s.id, slug: slugify(name.en), name, kind: s.kind, qid: s.qid, power: s.power_order ?? null, seen: null, region: s.region ?? null, hasPage: false, article: words.articles[s.id] ?? {}, plural: words.plural.includes(s.id) });
   }
   // Systems only a document names (offices, committees) come with the docs; their names are already the display names.
   for (const s of docs?.systems ?? []) if (!byId.has(s.id)) byId.set(s.id, { id: s.id, slug: slugify(s.name), name: { en: s.name, es: s.es ?? s.name }, kind: s.kind, qid: null, power: null, seen: null, hasPage: false, article: {}, plural: false });
@@ -180,6 +180,7 @@ export function load({ db, words, docs, facets, stories, images }: Feed, strict 
 
   // A system gets a page when something is recorded about it (a claim of its own, a part in a story, a link, an action) or it
   // published or wrote a story (design/specs/rvp-news.md). The untouched ones (the 50 states) have none.
+  OWNERS = new Set([...claimById.values()].map((c) => c.system));
   for (const c of claimById.values()) c.system.hasPage = true; // being only a claim's object gives no page: no page lists those claims
   for (const s of STORIES) { s.outlet.hasPage = true; if (s.author) s.author.hasPage = true; for (const r of s.roles) r.system.hasPage = true; }
   for (const l of LINKS) { l.from.hasPage = true; l.to.hasPage = true; }
@@ -228,6 +229,10 @@ export type SystemSort = "power" | "mine" | "recent" | "az";
 /** Ranked systems first by the feed's power order, then the rest by the day they last made the news. Never exposes the number. */
 export const byPower = (lang: Lang) => (a: System, b: System) =>
   (a.power === null ? 1 : 0) - (b.power === null ? 1 : 0) || (a.power ?? 0) - (b.power ?? 0) || recent(a, b) || a.name[lang].localeCompare(b.name[lang], lang);
+/** The stories a system is in (as outlet, writer, a named part or a claim's subject). */
+export const storiesOf = (s: System) => STORY_SYSTEMS.get(s) ?? [];
+/** Something is known beyond a seat: a story, a claim, a document or a rank. A placeholder member has none (Batch 31: kept out of the default systems view, found by search). */
+export const known = (s: System) => storiesOf(s).length > 0 || DOCS.has(s) || s.power !== null || OWNERS.has(s);
 const recent = (a: System, b: System) => (a.seen && b.seen ? b.seen.localeCompare(a.seen) : a.seen ? -1 : b.seen ? 1 : 0);
 /** A systems list in the visitor's chosen order. "mine" ranks by the stories each system is in against the person's test values, and falls back to power. */
 export function sortSystems(list: System[], mode: SystemSort, lang: Lang, scores: Record<string, number> | null): System[] {
