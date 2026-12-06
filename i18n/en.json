@@ -671,7 +671,13 @@
     "inN": "In {n} stories",
     "docNotFound": "Not found",
     "docChecked": "{source}, checked {date}",
-    "units": { "seats": "seats", "years": "years", "Republican": "Republicans", "Democrat": "Democrats", "Independent": "independents" },
+    "units": {
+      "seats": "seats",
+      "years": "years",
+      "Republican": "Republicans",
+      "Democrat": "Democrats",
+      "Independent": "independents"
+    },
     "showed": "What it showed",
     "role": {
       "principal": "Who acted",
@@ -852,12 +858,20 @@
     "backToNews": "Back to the news",
     "freshTitle": "Confirm it's you",
     "networkError": "We couldn't reach your account. Check your connection and try again.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "ageLabel": "I'm 18 or older.",
+    "errAge": "Confirm you're 18 or older to make an account."
   },
   "rvpTerms": {
     "title": "Terms and privacy",
     "updated": "Last updated December 5, 2026.",
     "sections": [
+      {
+        "h": "Who runs RVP System",
+        "p": [
+          "RVP System is run by Pro Squared Holdings LLC."
+        ]
+      },
       {
         "h": "What the test is",
         "p": [
@@ -877,6 +891,12 @@
         ]
       },
       {
+        "h": "Who can make an account",
+        "p": [
+          "Anyone can take the test. Accounts are for people 18 or older, and you confirm your age when you make one."
+        ]
+      },
+      {
         "h": "What your result is used for",
         "p": [
           "We use your latest result only to order the stories on the news page, so the ones closest to what you value come first. Every story is still shown. The ordering happens in your browser, so we don't learn which stories you read. We don't sell your data, show you ads or share your result with anyone."
@@ -891,7 +911,7 @@
       {
         "h": "Contact",
         "p": [
-          "Questions about these terms or your data: admin@squared.pro."
+          "Questions about these terms or your data: privacy@squared.pro."
         ]
       }
     ],
