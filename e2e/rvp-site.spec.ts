@@ -105,7 +105,7 @@ test("rvp site: a system that is only in the feed has its page; an old address f
   await go(page, "/es/");
   // The fixed text stays (design/specs/rvp-news.md "Live data states"); the sentence is announced.
   await expect(page.locator("h1")).toHaveText("Noticias");
-  await expect(page.locator(".rvpn-see").first()).toBeVisible();
+  await expect(page.locator(".rvpn-page > p").first()).toHaveText("Cada noticia, de quién trata y lo que mostró.");
   await expect(page.locator("main [role=alert]")).toHaveText("No se pudieron cargar las noticias.");
   const retry = page.getByRole("button", { name: "Intentar de nuevo" });
   expect((await retry.boundingBox())!.height).toBeGreaterThanOrEqual(48);
@@ -121,7 +121,7 @@ test("rvp site: under 600px the header's links sit on one row, the test link rea
     await go(page, path);
     const tops = await page.locator(".rvpn-links a").evaluateAll((as) => as.map((a) => Math.round(a.getBoundingClientRect().top)));
     expect(new Set(tops).size, `${path} at ${width}`).toBe(1);
-    const link = page.getByRole("link", { name: full });
+    const link = page.locator(".rvpn-links").getByRole("link", { name: full });
     await expect(link).toBeVisible();
     await expect(link.locator(".rvpn-short")).toHaveText(short);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${path} at ${width}`).toBe(true);
