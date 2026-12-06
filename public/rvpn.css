@@ -1,13 +1,17 @@
 /* RVP System's own stylesheet (design/specs/rvp-news.md). Linked only by its own root layout (src/rvp/news/Layout.tsx);
    the personal site's site.css never loads here. Layout only: every color, size and font is a design-system token. */
-[data-brand="rod"] body.rvpn { --gutter: 16px; margin: 0; background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); }
-@media (min-width: 600px) { [data-brand="rod"] body.rvpn { --gutter: 24px; } }
+[data-brand="rvp"] body.rvpn { --gutter: 16px; margin: 0; background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); }
+@media (min-width: 600px) { [data-brand="rvp"] body.rvpn { --gutter: 24px; } }
 .rvpn-skip { position: absolute; left: -9999px; }
 .rvpn-skip:focus { left: var(--space-4); top: var(--space-4); z-index: 10; }
 
 /* Header: wordmark, the three links, the language menu. Below 600px the links take a second row; no Menu button. */
-.rvpn-bar { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-6); min-height: 64px; padding: 0 var(--gutter);
-  border-bottom: 1px solid var(--md-sys-color-outline-variant); background: var(--md-sys-color-surface); }
+/* The bar is the mark's ink tile in both themes (Rod 12/5, design/specs/rvp-news.md): inside it the roles are remapped to the
+   mark's own ink and paper, so the links, the wordmark and the language menu need no colors of their own. */
+.rvpn-bar { --md-sys-color-surface: #1b1b21; --md-sys-color-on-surface: #fbf8ff; --md-sys-color-on-surface-variant: #c8c5d0;
+  --md-sys-color-outline: #7a7885; --md-sys-color-primary: #57d6f5;
+  display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-6); min-height: 64px; padding: 0 var(--gutter);
+  background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); color-scheme: dark; }
 .rvpn-lang { order: 2; }
 .rvpn-brand { display: inline-flex; align-items: center; gap: var(--space-3); min-height: 48px; margin-right: auto; text-decoration: none; color: var(--md-sys-color-on-surface);
   font: 700 var(--md-sys-typescale-title-large-size)/1 var(--md-ref-typeface-brand, var(--md-ref-typeface-plain)); }

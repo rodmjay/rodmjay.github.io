@@ -1,6 +1,6 @@
 // RVP System's own shell (design/specs/rvp-news.md; Rod 11/27: a product gets its own chrome): a root layout of its own
 // per language (app/(rvps), app/(rvps-es)), so the personal site's header, nav and footer never render here. Shared
-// with the site: the design system (brand `rod` for now), the fonts and the head script. Built only in the RVP site build (RVP_SITE=1).
+// with the site: the design system (brand `rvp`), the fonts and the head script. Built only in the RVP site build (RVP_SITE=1).
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import { HTML_LANG, SITE, asset, dict } from "@/lib/site.mjs";
@@ -38,13 +38,13 @@ export function newsMeta(m: { lang: Lang; title: string; description: string; pa
 export function NewsLayout({ lang, children }: { lang: Lang; children: ReactNode }) {
   const d = dict(lang), w = words(lang);
   return (
-    <html lang={HTML_LANG[lang]} translate="no" className="notranslate" data-brand="rod">
+    <html lang={HTML_LANG[lang]} translate="no" className="notranslate" data-brand="rvp">
       <head>
         <script src={LANG_SRC} />
         <meta name="google" content="notranslate" />
         {FONTS.map((f) => <link key={f} rel="preload" href={f} as="font" type="font/woff2" crossOrigin="anonymous" />)}
         <link rel="stylesheet" href="/ds/fonts.css" />
-        <link rel="stylesheet" href={asset("ds/design-system.css")} />
+        <link rel="stylesheet" href={asset("ds/rvp.css")} />
         <link rel="stylesheet" href={asset("rvpn.css")} />
         {ACCOUNTS ? <link rel="stylesheet" href={asset("rvp-account.css")} /> : null}
       </head>
