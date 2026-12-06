@@ -8,7 +8,8 @@
 export type Lang = "en" | "es";
 export type Text = { en: string; es: string };
 export type Role = "principal" | "stakeholder" | "commentator" | "context";
-export type System = { id: string; slug: string; name: Text; kind: string; qid: string | null; hasPage: boolean; article: { en?: string; es?: string }; plural: boolean };
+/** power: the database's power rank (1 = most), only for ordering; never shown until Rod decides (DECISIONS 12/5). Null when unscored. */
+export type System = { id: string; slug: string; name: Text; kind: string; qid: string | null; hasPage: boolean; article: { en?: string; es?: string }; plural: boolean; power: number | null };
 export type Story = { id: string; url: string; date: string | null; title: Text; outlet: System; author: System | null; roles: { system: System; role: Role }[]; claims: Claim[] };
 export type Claim = { id: string; system: System; about: System | null; cat: string; link: string | null; attr: string; text: Text; quote: string | null; speaker: System | null; story: Story; on: string | null };
 export type Pair = { system: System; winner: Text; loser: Text; kind: "stated" | "revealed"; event: Text | null; on: string | null; claim: Claim };
@@ -21,7 +22,7 @@ export type Gap = { held: number; reversed: number; untested: number; enough: bo
 
 export type Words = { headlines: Record<string, Partial<Text>>; names: Record<string, Text>; articles: Record<string, { en?: string; es?: string }>; plural: string[]; ownWords: Record<string, string>; claims: Record<string, string>; phrases: Record<string, string> };
 export type Db = {
-  systems: { id: string; name: string; kind: string; qid: string | null }[];
+  systems: { id: string; name: string; kind: string; qid: string | null; power_order?: number | null }[];
   sources: { id: string; url: string; outlet: string; author: string | null; date: string | null; roles: { s: string; r: string }[] }[];
   claims: { id: string; s: string; o: string | null; cat: string; attr: string; text: string; quote: string | null; src: string; on: string | null; link?: string }[];
   pairs: { s: string; w: string; l: string; kind: string; ev: string | null; on: string | null; c: string }[];
@@ -77,7 +78,8 @@ export function load({ db, words }: Feed, strict = false): string[] {
   const byId = new Map<string, System>();
   for (const s of db.systems) {
     const name = words.names[s.id] ?? { en: s.name, es: s.name };
-    byId.set(s.id, { id: s.id, slug: slugify(name.en), name, kind: s.kind, qid: s.qid, hasPage: false, article: words.articles[s.id] ?? {}, plural: words.plural.includes(s.id) });
+    byId.set(s.id, { id: s.id, slug: slugify(name.en), name, kind: s.kind, qid: s.qid, hasPage: false, article: words.articles[s.id] ?? {}, plural: words.plural.includes(s.id),
+      power: Number.isInteger(s.power_order) && (s.power_order as number) > 0 ? (s.power_order as number) : null });
   }
   const sys = (id: string | null, where: string): System => {
     const s = id ? byId.get(id) : undefined;
@@ -137,7 +139,7 @@ export function load({ db, words }: Feed, strict = false): string[] {
   for (const l of LINKS) { l.from.hasPage = true; l.to.hasPage = true; }
   for (const e of EVENTS) e.actor.hasPage = true;
   for (const m of MEMBERS) { m.member.hasPage = true; m.parent.hasPage = true; }
-  SYSTEMS = [...byId.values()].filter((s) => s.hasPage).sort((a, b) => a.name.en.localeCompare(b.name.en));
+  SYSTEMS = [...byId.values()].filter((s) => s.hasPage).sort(byPower("en"));
   {
     const seen = new Set<string>();
     for (const s of SYSTEMS) { if (!s.slug || seen.has(s.slug)) bad.push(`system ${s.id}: slug "${s.slug}" is empty or used twice`); seen.add(s.slug); }
@@ -198,6 +200,9 @@ export function belong(lang: Lang) {
   ].filter((g) => g.rows.length || g.former.length);
 }
 export const systemBySlug = (slug: string) => SYSTEMS.find((s) => s.slug === slug) ?? null;
+/** The default system order (DECISIONS 12/5): power rank first (1 = most), unscored systems after, then A to Z. */
+export const byPower = (lang: Lang) => (a: System, b: System) =>
+  (a.power ?? Infinity) - (b.power ?? Infinity) || a.name[lang].localeCompare(b.name[lang], lang);
 const byDate = <T extends { on: string | null }>(xs: T[]) => [...xs].sort((a, b) => (a.on && b.on ? a.on.localeCompare(b.on) : a.on ? -1 : b.on ? 1 : 0));
 
 /** Everything recorded about one system, in the order the page reads. Empty lists mean the section is left out. */
