@@ -9,11 +9,11 @@ export const metadata: Metadata = { title: `${dict("en").notFound.title} · ${di
 export default function NotFound() {
   const nf = (l: "en" | "es") => dict(l).notFound;
   return (
-    <html lang="en" translate="no" className="notranslate" data-brand="rod">
+    <html lang="en" translate="no" className="notranslate" data-brand="rvp">
       <head>
         <meta name="google" content="notranslate" />
         <link rel="stylesheet" href="/ds/fonts.css" />
-        <link rel="stylesheet" href={asset("ds/design-system.css")} />
+        <link rel="stylesheet" href={asset("ds/rvp.css")} />
         <link rel="stylesheet" href={asset("rvpn.css")} />
       </head>
       <body className="ds rvpn">
