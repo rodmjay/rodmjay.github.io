@@ -9,7 +9,7 @@ export type Lang = "en" | "es";
 export type Text = { en: string; es: string };
 export type Role = "principal" | "stakeholder" | "commentator" | "context";
 export type System = { id: string; slug: string; name: Text; kind: string; qid: string | null; hasPage: boolean; article: { en?: string; es?: string }; plural: boolean };
-export type Story = { id: string; url: string; date: string | null; title: Text; outlet: System; author: System | null; roles: { system: System; role: Role }[]; claims: Claim[]; terms: string[] };
+export type Story = { id: string; url: string; date: string | null; title: Text; outlet: System; author: System | null; roles: { system: System; role: Role }[]; claims: Claim[]; terms: string[]; place: { country: string | null; region: string | null; locality: string | null } };
 export type Claim = { id: string; system: System; about: System | null; cat: string; link: string | null; attr: string; text: Text; quote: string | null; speaker: System | null; story: Story; on: string | null };
 export type Pair = { system: System; winner: Text; loser: Text; kind: "stated" | "revealed"; event: Text | null; on: string | null; claim: Claim };
 export type Event = { actor: System; type: string; target: System | null; what: Text | null; on: string; claim: Claim };
@@ -22,7 +22,7 @@ export type Gap = { held: number; reversed: number; untested: number; enough: bo
 export type Words = { headlines: Record<string, Partial<Text>>; names: Record<string, Text>; articles: Record<string, { en?: string; es?: string }>; plural: string[]; ownWords: Record<string, string>; claims: Record<string, string>; phrases: Record<string, string> };
 export type Db = {
   systems: { id: string; name: string; kind: string; qid: string | null }[];
-  sources: { id: string; url: string; outlet: string; author: string | null; date: string | null; roles: { s: string; r: string }[]; terms?: string[] }[];
+  sources: { id: string; url: string; outlet: string; author: string | null; date: string | null; roles: { s: string; r: string }[]; terms?: string[]; country?: string | null; region?: string | null; locality?: string | null }[];
   claims: { id: string; s: string; o: string | null; cat: string; attr: string; text: string; quote: string | null; src: string; on: string | null; link?: string }[];
   pairs: { s: string; w: string; l: string; kind: string; ev: string | null; on: string | null; c: string }[];
   events: { a: string; type: string; t: string | null; tt: string | null; on: string; c: string }[];
@@ -108,7 +108,8 @@ export function load({ db, words, docs, facets }: Feed, strict = false): string[
     if (!/^https:\/\//.test(o.url)) skip(`story ${o.id}: the link must be https`);
     storyById.set(o.id, { id: o.id, url: o.url, date: o.date, title: { en, es: title?.es?.trim() || en }, outlet: sys(o.outlet, `story ${o.id} outlet`),
       author: o.author ? sys(o.author, `story ${o.id} author`) : null, roles: o.roles.map((r) => ({ system: sys(r.s, `story ${o.id} role`), role: r.r as Role })), claims: [],
-      terms: Array.isArray(o.terms) ? o.terms.filter((x) => typeof x === "string") : [] });
+      terms: Array.isArray(o.terms) ? o.terms.filter((x) => typeof x === "string") : [],
+      place: { country: o.country ?? null, region: o.region ?? null, locality: o.locality ?? null } });
   });
 
   claimById = new Map<string, Claim>();

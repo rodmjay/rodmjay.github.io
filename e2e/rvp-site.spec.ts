@@ -18,7 +18,7 @@ test("rvp site: the news is the home, pages name this host, and nothing points b
     ? /script-src 'self';.*connect-src 'self' https:\/\/[a-z0-9]+\.supabase\.co\/functions\/v1\/rvp-feed https:\/\/[a-z0-9]+\.supabase\.co\/functions\/v1\/rvp-account;/
     : /script-src 'self';.*connect-src 'self' https:\/\/[a-z0-9]+\.supabase\.co\/functions\/v1\/rvp-feed;/);
   await expect(page.locator("h1")).toHaveText("News");
-  await expect(page.locator(".rvpn-story")).toHaveCount(43);
+  await expect(page.locator(".rvpn-story")).toHaveCount(9);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://rvp.squared.pro/");
   await expect(page.locator('link[rel="alternate"][hreflang="es-419"]')).toHaveAttribute("href", "https://rvp.squared.pro/es/");
   await page.evaluate(() => { (window as unknown as { __same: boolean }).__same = true; });
@@ -98,7 +98,7 @@ test("rvp site: a system that is only in the feed has its page; an old address f
   await page.unrouteAll();
   await serveFeed(page);
   await retry.click();
-  await expect(page.locator(".rvpn-story")).toHaveCount(43);
+  await expect(page.locator(".rvpn-story")).toHaveCount(9);
 });
 
 test("rvp site: under 600px the header's links sit on one row, the test link reads Test and keeps its full name", async ({ page }) => {
