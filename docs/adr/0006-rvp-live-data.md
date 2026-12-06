@@ -60,3 +60,7 @@ sentence and "Try again"; a name that isn't in the feed, the 404's words.
 - shortcut: the function's limit is per instance, in memory. Put it behind a CDN or a real limiter if traffic grows.
 - Not done: the Held / Reversed / Untested rows. A system with a tested value pair shows no comparison line until they
   are built, and the publish check keeps such a pair out.
+- Power order (DECISIONS 2026-12-05; rpv 0011): each system in the feed carries `power_order`, its rank (1 = most power),
+  and the site uses it only as the default system order. power_order in the public feed lets anyone reading the feed
+  rebuild the power ranking, though not the score. This is accepted until Rod publishes the score; the score never enters
+  the feed.
