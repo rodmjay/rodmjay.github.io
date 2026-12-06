@@ -82,8 +82,8 @@ staging; Compliance reads the terms; then the paste and the switch. The rodmjay.
 
 ## Addendum A (2026-12-06): Google sign-in
 
-Status: proposed (Software Architect). Rod, 12/5 (voice chat, Batch 14): "test first, then Google sign-in". Builds after
-Rod's first email sign-up is verified. Security reviews it before the OAuth client is made.
+Status: accepted with Security's conditions (Security PASS on the design, 12/6). Rod, 12/5 (voice chat, Batch 14): "test
+first, then Google sign-in". Builds after Rod's first email sign-up is verified.
 
 **Decision.** Google becomes a second way to sign in to the same RVP accounts, on the same Supabase Auth.
 - **Existing accounts only.** Public sign-up stays off and anonymous sign-in stays off (Security's conditions for mode
@@ -110,3 +110,19 @@ Authentication > URL Configuration > Redirect URLs. No money.
 **Code:** `rvp-account` gains the `google` action (a redeploy in the next go-live paste); the site gains the button on
 the sign-in card and the account page and the callback handling, behind `RVP_GOOGLE` (on in pull-request builds, off on
 main until the steps above are done).
+
+**Security's conditions (12/6).**
+1. `rvp-account` doesn't lean on Supabase alone: after the exchange it requires `app_metadata.rvp` true,
+   `email_confirmed_at` set and the Google identity's `email_verified` true, or it revokes the session and refuses.
+2. `RVP_GOOGLE` stays off on main until the live check below passes and Security has read the rows.
+3. Redirect URLs are exactly the two account pages (no wildcards, no preview hosts); manual linking stays off; Google
+   scopes are openid, email and profile only.
+4. The code and the verifier go to `rvp-account` in a POST body under the same Origin check and are never logged; the page
+   strips `?code` from the address at once and drops the verifier after one use.
+5. Security reviews the function and site code at a commit before the deploy.
+
+**Live check before any code ships (Rod's clicks; Security reads `auth.users` after each).** First the negative case: a
+Google address of Rod's with no RVP account must leave 0 new `auth.users` rows. If one appears, the Google provider goes off
+again and the build stops. Then the positive case: Rod's own Google address, with his RVP account, signs in to that same
+user (same id, one more identity). Both are reached by opening Supabase's authorize address for Google directly; the site
+needs no change for this check.
