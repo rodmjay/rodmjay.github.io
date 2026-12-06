@@ -72,11 +72,14 @@ test("rvp account: the account page lists results, needs the typed word, and del
 test("rvp account: an old sign-in asks for a fresh code before deleting", async ({ page }) => {
   await signIn(page);
   let n = 0;
-  await account(page, { get delete() { return n++ === 0 ? { ok: false, error: "fresh" } : { ok: true }; } });
+  const sent = await account(page, { get delete() { return n++ === 0 ? { ok: false, error: "fresh" } : { ok: true }; } });
   await go(page, "/account/");
   await page.getByLabel("Type DELETE to confirm").fill("DELETE");
   await page.getByRole("button", { name: "Delete my account" }).click();
   await expect(page.getByText("To confirm it's you, we'll send a new code first.")).toBeVisible();
+  // The step asks for the code itself (Security 12/6): a login request for the signed-in email, before any code is typed.
+  await expect.poll(() => sent.filter((x) => x.action === "login").length).toBe(1);
+  expect(sent.find((x) => x.action === "login")).toMatchObject({ email: "sam@example.test" });
   await page.getByLabel("8-digit code").fill("12345678");
   await expect(page.locator("h1")).toHaveText("Your account is deleted");
 });

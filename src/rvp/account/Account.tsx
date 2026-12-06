@@ -41,10 +41,15 @@ export function Account({ lang, s, termsHref }: { lang: Lang; s: S; termsHref: s
     await requestCode("login", lang, email.trim(), hp, Date.now() - opened.current);
     setBusy(false); setView("code");
   }
+  /** The fresh-code step: it sends the code itself (Security 12/6), then delete or download runs again once it's typed. */
+  async function fresh() {
+    setView("fresh");
+    await requestCode("login", lang, m?.profile.email ?? "", "", Date.now() - opened.current);
+  }
   async function download() {
     after.current = "export";
     const r = await exportAccount(lang);
-    if (r.error === "fresh") { setView("fresh"); return; }
+    if (r.error === "fresh") { await fresh(); return; }
     if (!r.ok) { setErr({ banner: s.serverError }); return; }
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([JSON.stringify(r, null, 2)], { type: "application/json" }));
@@ -58,7 +63,7 @@ export function Account({ lang, s, termsHref }: { lang: Lang; s: S; termsHref: s
     const r = await deleteAccount(lang, word);
     setBusy(false);
     if (r === "ok") { setView("deleted"); focus(); return; }
-    if (r === "fresh") { setView("fresh"); return; }
+    if (r === "fresh") { await fresh(); return; }
     setErr({ banner: s.serverError });
   }
   const say = (t: string) => <div className="ds-banner error" role="alert"><p>{t}</p></div>;
