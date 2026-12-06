@@ -54,54 +54,47 @@ const ROLES = ["principal", "stakeholder", "commentator", "context"] as const;
 /** Up to two things a story showed: what its principal did or said first, then the rest, as recorded. */
 const showed = (t: Story) => { const lead = t.roles.find((r) => r.role === "principal")?.system; return [...t.claims.filter((c) => c.system === lead), ...t.claims.filter((c) => c.system !== lead)].slice(0, 2); };
 
-/** One story card. Under a section heading, so its title is an h3. */
-function StoryCard({ t, lang }: { t: Story; lang: Lang }) {
-  const w = words(lang);
-  return (
-    <article className="ds-card outlined ds-stack rvpn-story">
-      <p className="ds-caption">{t.outlet.name[lang]} · <When lang={lang} on={t.date} /></p>
-      <h3 className="ds-title-large"><a href={t.url}><Out text={t.title[lang]} /></a></h3>
-      <dl className="rvpn-roles">
-        {ROLES.filter((r) => t.roles.some((x) => x.role === r)).map((r) => (
-          <div key={r}>
-            <dt className="ds-label-large">{w.role[r]}</dt>
-            <dd>{t.roles.filter((x) => x.role === r).map((x, i) => <span key={x.system.id}>{i > 0 && ", "}<Name lang={lang} s={x.system} /></span>)}</dd>
-          </div>
-        ))}
-      </dl>
-      {t.claims.length > 0 && (
-        <>
-          <h4 className="ds-label-large">{w.showed}</h4>
-          <ul className="rvpn-plain">{showed(t).map((c) => <li key={c.id}>{c.text[lang]}</li>)}</ul>
-        </>
-      )}
-    </article>
-  );
-}
+/** Who a story is about as acted: its principals, linked. */
+const Who = ({ t, lang }: { t: Story; lang: Lang }) => {
+  const who = t.roles.filter((x) => x.role === "principal");
+  return who.length ? <p className="rvpn-who">{words(lang).role.principal}: {who.map((x, i) => <span key={x.system.id}>{i > 0 && ", "}<Name lang={lang} s={x.system} /></span>)}</p> : null;
+};
+const Meta = ({ t, lang }: { t: Story; lang: Lang }) => <p className="ds-caption">{t.outlet.name[lang]} · <When lang={lang} on={t.date} /></p>;
+/** A section's first story: a card with who acted. Under a section heading, so its title is an h3. */
+const Lead = ({ t, lang }: { t: Story; lang: Lang }) => (
+  <article className="ds-card outlined rvpn-lead rvpn-story"><Meta t={t} lang={lang} /><h3 className="ds-title-large"><a href={t.url}><Out text={t.title[lang]} /></a></h3><Who t={t} lang={lang} /></article>
+);
+const Row = ({ t, lang }: { t: Story; lang: Lang }) => <li className="rvpn-story"><Meta t={t} lang={lang} /><h3 className="ds-title-medium"><a href={t.url}><Out text={t.title[lang]} /></a></h3></li>;
 
 const PAGE = 5;
-/** A section of the home: its first few stories and an in-place More. A section with nothing is left out. */
-function StorySection({ id, title, list, lang }: { id: string; title: string; list: Story[]; lang: Lang }) {
+/** A section of the home: a lead card, plain rows and an in-place More. A section with nothing is left out. */
+function StorySection({ id, title, sub, list, lang }: { id: string; title: string; sub?: string; list: Story[]; lang: Lang }) {
   const w = words(lang), [n, setN] = useState(PAGE);
   if (!list.length) return null;
+  const rest = list.slice(1, n);
   return (
-    <section className="ds-stack rvpn-section" aria-labelledby={id}>
-      <h2 id={id} className="ds-headline-small">{title}</h2>
-      {list.slice(0, n).map((t) => <StoryCard key={t.id} t={t} lang={lang} />)}
-      {list.length > n && <button type="button" className="ds-btn tonal rvpn-more" onClick={() => setN(n + PAGE * 2)}>{w.moreStories.replace("{n}", String(list.length - n))}</button>}
+    <section className="rvpn-section" aria-labelledby={id}>
+      <div className="rvpn-shead"><h2 id={id} className="ds-title-large">{title}</h2>{sub && <p className="ds-body-medium ds-variant">{sub}</p>}</div>
+      <Lead t={list[0]} lang={lang} />
+      {rest.length > 0 && <ul className="rvpn-rows" role="list">{rest.map((t) => <Row key={t.id} t={t} lang={lang} />)}</ul>}
+      {list.length > n && <button type="button" className="ds-btn text rvpn-more" onClick={() => setN(n + PAGE * 2)}>{w.moreStories.replace("{n}", String(list.length - n))}</button>}
     </section>
   );
 }
 
 /** The visitor's state and city, saved only in this browser. Offers only places that have a story. */
 function PlaceBar({ lang, place, onChange }: { lang: Lang; place: Place | null; onChange: (p: Place | null) => void }) {
-  const w = words(lang), { states, cities } = placesIn(STORIES);
+  const w = words(lang), { states, cities } = placesIn(STORIES), [open, setOpen] = useState(false);
   const byName = [...states].sort((a, b) => stateName(a, lang).localeCompare(stateName(b, lang), lang));
   const cityList = place ? [...(cities.get(place.state) ?? [])].sort((a, b) => a.localeCompare(b)) : [];
+  const where = place ? [place.city, stateName(place.state, lang)].filter(Boolean).join(", ") : w.placeTitle;
   return (
     <section className="rvpn-place" aria-labelledby="place-h">
-      <h2 id="place-h" className="ds-title-medium">{w.placeTitle}</h2>
-      <div className="rvpn-place-fields">
+      <div className="rvpn-place-bar">
+        <div><h2 id="place-h" className="ds-title-medium">{where}</h2><p className="ds-caption">{w.placeNote}</p></div>
+        <button type="button" className="ds-btn outlined" aria-expanded={open} aria-controls="place-fields" onClick={() => setOpen(!open)}>{w.placeChange}</button>
+      </div>
+      <div id="place-fields" className="rvpn-place-fields" hidden={!open}>
         <div className="ds-field">
           <label htmlFor="place-state">{w.placeState}</label>
           <select id="place-state" className="ds-select" value={place?.state ?? ""} onChange={(e) => onChange(e.target.value ? { state: e.target.value, city: "" } : null)}>
@@ -119,7 +112,6 @@ function PlaceBar({ lang, place, onChange }: { lang: Lang; place: Place | null; 
           </div>
         )}
       </div>
-      <p className="ds-body-small ds-variant">{w.placeNote}</p>
     </section>
   );
 }
@@ -135,37 +127,33 @@ function NewsHome({ lang, busy, children }: { lang: Lang; busy?: boolean; childr
   const mine = !!scores && FACET_TERMS.length > 0 && !newest;
   const sec = sectionsFor(STORIES, place), ord = (l: Story[]) => (mine ? orderFor(l, scores, FACET_TERMS) : l);
   const state = place ? stateName(place.state, lang) : "";
+  const shown = [
+    { key: `l${place?.state}${place?.city}`, id: "sec-local", title: w.secLocal, sub: place?.city, list: ord(sec.local) },
+    { key: `s${place?.state}`, id: "sec-state", title: w.secState, sub: state, list: ord(sec.state) },
+    { key: "c", id: "sec-country", title: w.secCountry, sub: undefined, list: ord(sec.country) },
+    { key: "o", id: "sec-other", title: w.secOther, sub: undefined, list: ord(sec.other) },
+  ];
   return (
-    <main id="main" className="ds-container ds-stack rvpn-page" aria-busy={busy || undefined}>
+    <main id="main" className="ds-container ds-stack rvpn-page home" aria-busy={busy || undefined}>
       <h1 className="ds-headline-large">{mine ? w.forYou : w.news}</h1>
       <p className="ds-body-large ds-variant">{w.newsLede}</p>
       {!children && <PlaceBar lang={lang} place={place} onChange={pick} />}
-      <HomeConnections lang={lang} />
       {scores && FACET_TERMS.length > 0 && !children ? (
         <p className="ds-body-medium ds-variant rvpn-order" role="status">{mine ? w.orderedMine : w.orderedNewest}{" "}
           <button type="button" className="ds-btn text" onClick={() => setNewest(!newest)}>{mine ? w.showNewest : w.showMine}</button></p>
+      ) : !children && !scores ? (
+        <p className="rvpn-invite">{w.inviteText} <Link href={newsUrl(lang, "test")}>{w.test}</Link></p>
       ) : null}
       {children ?? (
         <>
-          <StorySection key={`l${place?.state}${place?.city}`} id="sec-local" title={`${w.secLocal}: ${place?.city}`} list={ord(sec.local)} lang={lang} />
-          <StorySection key={`s${place?.state}`} id="sec-state" title={`${w.secState}: ${state}`} list={ord(sec.state)} lang={lang} />
-          <StorySection id="sec-country" title={w.secCountry} list={ord(sec.country)} lang={lang} />
-          <StorySection id="sec-other" title={w.secOther} list={ord(sec.other)} lang={lang} />
+          <nav className="rvpn-jump" aria-label={w.jumpLabel}>{shown.filter((x) => x.list.length).map((x) => <a key={x.id} className="ds-chip" href={`#${x.id}`}>{x.title}</a>)}</nav>
+          <div className="rvpn-grid">
+            <div className="rvpn-col">{shown.slice(0, 2).map((x) => <StorySection key={x.key} id={x.id} title={x.title} sub={x.sub} list={x.list} lang={lang} />)}</div>
+            <div className="rvpn-col">{shown.slice(2).map((x) => <StorySection key={x.key} id={x.id} title={x.title} sub={x.sub} list={x.list} lang={lang} />)}</div>
+          </div>
         </>
       )}
     </main>
-  );
-}
-
-/** The news home's way into the webs. No drawing and no named system: whichever has the most records would sit in the middle (Rod 12/5). */
-function HomeConnections({ lang }: { lang: Lang }) {
-  const w = words(lang), to = newsUrl(lang, "systems");
-  return (
-    <section className="ds-stack rvpn-home-connections" aria-labelledby="connections">
-      <h2 className="ds-feed-title" id="connections">{w.connections}</h2>
-      <p className="ds-body-medium ds-variant">{w.homeConnections}</p>
-      <p className="rvpn-ways"><Link href={to} className="rvpn-see">{w.allSystems}</Link><Link href={`${to}#belong`} className="rvpn-see">{w.seeBelong}</Link></p>
-    </section>
   );
 }
 

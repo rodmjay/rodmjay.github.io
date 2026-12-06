@@ -148,10 +148,28 @@ a.rvpn-node:focus-visible rect { stroke: var(--md-sys-color-primary); stroke-wid
 .rvp-qa fieldset:focus { outline: none; }
 .rvp-qa fieldset:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: 4px; }
 
-/* Local, State, Country (design/specs/rvp-news.md): the place pickers and the sections. */
-.rvpn-place { display: grid; gap: var(--space-2); }
+/* The news home (approved mockup 12/5): a 1040px page, a place strip, jump chips, and Local + State beside Country. */
+.rvpn-page.home { --container: 65rem; }
+.rvpn-place { display: grid; gap: var(--space-3); background: var(--md-sys-color-surface-container); border-radius: var(--md-sys-shape-corner-medium); padding: var(--space-3) var(--space-4); }
+.rvpn-page > .rvpn-place { margin-top: var(--space-4); }
+.rvpn-place-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .rvpn-place-fields { display: flex; flex-wrap: wrap; gap: var(--space-4); }
+.rvpn-place-fields[hidden] { display: none; }
 .rvpn-place-fields .ds-field { flex: 1 1 14rem; max-width: 22rem; }
-.rvpn-section { margin-block-start: var(--space-4); }
-.rvpn-sort { max-width: 20rem; }
+.rvpn-invite { background: var(--md-sys-color-tertiary-container); color: var(--md-sys-color-on-tertiary-container); border-radius: var(--md-sys-shape-corner-medium); padding: var(--space-3) var(--space-4); }
+.rvpn-page .rvpn-invite a { color: inherit; font-weight: 600; }
+.rvpn-jump { display: flex; gap: var(--space-2); overflow-x: auto; padding-block: var(--space-1); }
+.rvpn-jump .ds-chip { flex: none; text-decoration: none; min-height: 40px; }
+.rvpn-grid { display: grid; gap: var(--space-8); }
+.rvpn-col { display: grid; gap: var(--space-8); align-content: start; }
+@media (min-width: 880px) { .rvpn-grid { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); } }
+.rvpn-section { display: grid; gap: var(--space-3); scroll-margin-top: var(--space-6); }
+.rvpn-shead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-3); border-bottom: 3px solid var(--md-sys-color-primary); padding-bottom: var(--space-2); }
+.rvpn-lead { background: var(--md-sys-color-surface-container-lowest); padding: var(--space-4); display: grid; gap: var(--space-2); }
+.rvpn-who { font: var(--md-sys-typescale-body-medium); color: var(--md-sys-color-on-surface-variant); }
+.rvpn-rows { list-style: none; margin: 0; padding: 0; }
+.rvpn-rows li { display: grid; gap: var(--space-1); padding-block: var(--space-3); border-bottom: 1px solid var(--md-sys-color-outline-variant); }
+.rvpn-order { max-width: none; }
 .rvpn-more { justify-self: start; min-height: 48px; }
+.rvpn-page :is(.rvpn-lead, .rvpn-rows) h3 a { text-decoration: none; }
+.rvpn-page :is(.rvpn-lead, .rvpn-rows) h3 a:hover { text-decoration: underline; }
