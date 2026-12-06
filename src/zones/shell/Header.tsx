@@ -6,7 +6,6 @@
 // closes it; Esc returns focus to the button. Without script the same list is in a <noscript>, so it stays reachable.
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
 
 type Nav = Record<"home" | "language", string>;
 const NAMES = { en: "English", es: "Español" } as const;
@@ -22,10 +21,10 @@ function otherPath(path: string, lang: "en" | "es", alt: Record<string, string>)
   return to === "es" ? "/es/" : "/";
 }
 
-// `account` is the "Sign in" / "Dashboard" slot after the language menu (only where accounts are on). No section links
+// No section links
 // (design/specs/rodmjay-home.md, Rod 11/27: the home is "just core of me and then list of my projects"): the products
 // have their own chrome, and the rest is reached from the home and the footer.
-export function Header({ lang, nav, alt, account }: { lang: "en" | "es"; nav: Nav; alt: Record<string, string>; account?: ReactNode }) {
+export function Header({ lang, nav, alt }: { lang: "en" | "es"; nav: Nav; alt: Record<string, string> }) {
   const path = usePathname() || "/";
   const home = lang === "en" ? "/" : "/es/";
   const onLang = (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -44,7 +43,6 @@ export function Header({ lang, nav, alt, account }: { lang: "en" | "es"; nav: Na
           </select>
         </label>
       </span>
-      {account}
     </header>
   );
 }

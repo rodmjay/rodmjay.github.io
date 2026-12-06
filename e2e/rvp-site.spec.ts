@@ -24,8 +24,8 @@ test("rvp site: the news is the home, pages name this host, and nothing points b
   await expect(page).toHaveURL(/\/systems\/\?s=gavin-newsom$/);
   await expect(page.locator("h1")).toHaveText("Gavin Newsom");
   expect(await page.evaluate(() => (window as unknown as { __same?: boolean }).__same === true)).toBe(true);
-  // The test and the privacy page live on rodmjay.com; every other link stays on this host and off /rvp/.
-  await expect(page.locator(".rvpn-links a", { hasText: "Take the test" })).toHaveAttribute("href", "https://rodmjay.com/personality-test/");
+  // The test is on this host (docs/adr/0007); the privacy page is still rodmjay.com's until this host has its own terms.
+  await expect(page.locator(".rvpn-links a", { hasText: "Take the test" })).toHaveAttribute("href", "/test/");
   await expect(page.locator(".rvpn-foot a")).toHaveAttribute("href", "https://rodmjay.com/privacy/");
   expect(await page.locator('a[href^="/rvp"], a[href^="/es/rvp"]').count()).toBe(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);

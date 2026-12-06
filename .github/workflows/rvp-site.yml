@@ -1,4 +1,4 @@
-# RVP System's own site (docs/adr/0005): builds the news pages alone (npm run build:rvp-site), tests them, and deploys
+# RVP System's own site (docs/adr/0005, 0007): builds the news pages and the test alone (npm run build:rvp-site), tests them, and deploys
 # them to their own Azure Static Web App (Free) at rvp.squared.pro. Nothing of the personal site is in the upload.
 # Only main deploys, to production; pull requests and manual runs elsewhere build and test only. There is no staging
 # environment here: staging for these pages is rodmjay.com's (azure-swa.yml, /rvp/ on the `next` preview).
@@ -40,6 +40,8 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: RVP System news data (the fixture loads strictly; a damaged feed is left out, not drawn)
         run: npm run test:rvp-news
+      - name: RVP test engine (scoring, links, all 27 archetypes)
+        run: npm run test:rvp
       # The pages are only a frame around the live feed (docs/adr/0006). Before production gets a new frame, the feed must
       # answer: a deploy while it is down would publish pages that can only say "could not be loaded". A feed that
       # answers but has a record the pages would leave out is a warning for Database Administrator, not a stop.
@@ -50,10 +52,10 @@ jobs:
       # headers) and scripts/postbuild.mjs (no inline script, nothing the CSP would block).
       - name: Build the RVP site
         run: npm run build:rvp-site
-      - name: Browser tests (links stay on this host, 404, Spanish, accessibility)
+      - name: Browser tests (the news, the test, links stay on this host, 404, Spanish, accessibility)
         run: |
           npx playwright install --with-deps chromium
-          CI=1 npx playwright test e2e/rvp-site.spec.ts
+          CI=1 npx playwright test e2e/rvp-site.spec.ts e2e/rvp-news.spec.ts e2e/rvp.spec.ts
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: rvp-site
