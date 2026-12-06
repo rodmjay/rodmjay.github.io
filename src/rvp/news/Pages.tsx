@@ -5,7 +5,7 @@
 import { Suspense, useEffect, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { STORIES, SYSTEMS, belong, connections, former, groupOf, newsUrl, profile, systemBySlug, systemUrl, type Claim, type Lang, type Pair, type Story, type System, type Tie } from "./data";
+import { STORIES, SYSTEMS, belong, byPower, connections, former, groupOf, newsUrl, profile, systemBySlug, systemUrl, type Claim, type Lang, type Pair, type Story, type System, type Tie } from "./data";
 import { useFeed } from "./feed";
 import { setWords, words, type NewsWords } from "./words";
 import { Web } from "./Web";
@@ -156,7 +156,7 @@ function SystemsIndex({ lang }: { lang: Lang }) {
     <main id="main" className="ds-container ds-stack rvpn-page">
       <h1 className="ds-headline-large">{w.systems}</h1>
       <Belong lang={lang} />
-      {GROUPS.map((g) => ({ g, list: SYSTEMS.filter((s) => groupOf(s) === g).sort((a, b) => a.name[lang].localeCompare(b.name[lang], lang)) })).filter((x) => x.list.length).map(({ g, list }) => (
+      {GROUPS.map((g) => ({ g, list: SYSTEMS.filter((s) => groupOf(s) === g).sort(byPower(lang)) })).filter((x) => x.list.length).map(({ g, list }) => (
         <section key={g} className="ds-stack" aria-labelledby={`g-${g}`}>
           <h2 className="ds-feed-title" id={`g-${g}`}>{w.group[g]}</h2>
           <ul className="ds-card outlined ds-list" role="list">

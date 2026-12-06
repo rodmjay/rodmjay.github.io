@@ -169,3 +169,17 @@ test("a damaged feed: what can't be resolved is left out and reported; a strict 
     assert.deepEqual(load(feed, true), []);
   }
 });
+
+test("systems are in power order, ranked first (1 = most), unscored after A to Z; the rank is never in a name", () => {
+  const f: Feed = JSON.parse(JSON.stringify(feed));
+  const shown = SYSTEMS.map((s) => s.id);
+  const [a, b] = [shown[shown.length - 1], shown[shown.length - 2]];
+  for (const s of f.db.systems) if (s.id === a) s.power_order = 1; else if (s.id === b) s.power_order = 2; else if (s.id === shown[0]) s.power_order = 0;
+  load(f, true);
+  assert.deepEqual(SYSTEMS.slice(0, 2).map((s) => s.id), [a, b]);
+  const rest = SYSTEMS.slice(2);
+  assert.ok(rest.every((s) => s.power === null), "a rank of 0 or none is unscored");
+  assert.deepEqual(rest.map((s) => s.name.en), [...rest.map((s) => s.name.en)].sort((x, y) => x.localeCompare(y)));
+  load(feed, true);
+  assert.deepEqual(SYSTEMS.map((s) => s.id), [...shown], "all unscored: A to Z, as before");
+});
