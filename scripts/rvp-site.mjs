@@ -11,7 +11,7 @@ const OUT = "out";
 // The pages (Next writes index.html and its .txt payloads at the top, in es/, systems/ and test/), their code, the design
 // system's files they link, the product's style sheet and the 404.
 const KEEP = new Set(["_next", "es", "systems", "test", "ds", "rvpn.css", "index.html", "index.txt", "404.html", "favicon.ico"]);
-const DS_KEEP = new Set(["design-system.css", "fonts.css", "fonts"]);
+const DS_KEEP = new Set(["rvp.css", "fonts.css", "fonts"]);
 for (const name of readdirSync(OUT)) if (!KEEP.has(name) && !/^__next\..*\.txt$/.test(name)) rmSync(join(OUT, name), { recursive: true, force: true });
 for (const name of readdirSync(join(OUT, "ds"))) if (!DS_KEEP.has(name)) rmSync(join(OUT, "ds", name), { recursive: true, force: true });
 
