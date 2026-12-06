@@ -167,9 +167,8 @@ a.rvpn-node:focus-visible rect { stroke: var(--md-sys-color-primary); stroke-wid
 .rvpn-shead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-3); border-bottom: 3px solid var(--md-sys-color-primary); padding-bottom: var(--space-2); }
 .rvpn-lead { background: var(--md-sys-color-surface-container-lowest); padding: var(--space-4); display: grid; gap: var(--space-2); }
 .rvpn-who { font: var(--md-sys-typescale-body-medium); color: var(--md-sys-color-on-surface-variant); }
-.rvpn-rows { list-style: none; margin: 0; padding: 0; }
-.rvpn-rows li { display: grid; gap: var(--space-1); padding-block: var(--space-3); border-bottom: 1px solid var(--md-sys-color-outline-variant); }
+.rvpn-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
 .rvpn-order { max-width: none; }
 .rvpn-more { justify-self: start; min-height: 48px; }
-.rvpn-page :is(.rvpn-lead, .rvpn-rows) h3 a { text-decoration: none; }
-.rvpn-page :is(.rvpn-lead, .rvpn-rows) h3 a:hover { text-decoration: underline; }
+.rvpn-page  .rvpn-lead h3 a { text-decoration: none; }
+.rvpn-page  .rvpn-lead h3 a:hover { text-decoration: underline; }
