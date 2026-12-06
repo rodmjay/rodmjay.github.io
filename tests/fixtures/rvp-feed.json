@@ -2,7 +2,7 @@
   "v": 1,
   "db": {
     "systems": [
-      {"id":"7ef83d41","name":"Gavin Newsom","kind":"person","qid":"Q461391"},
+      {"id":"7ef83d41","power_order":2,"name":"Gavin Newsom","kind":"person","qid":"Q461391"},
       {"id":"69ce39d9","name":"Arnold Schwarzenegger","kind":"person","qid":"Q2685"},
       {"id":"5fb4441c","name":"California Citizens Redistricting Commission","kind":"organization","qid":"Q5020315"},
       {"id":"29317924","name":"California Governor's Office","kind":"organization","qid":"Q139551831"},
@@ -14,7 +14,7 @@
       {"id":"01848074","name":"Center for Biological Diversity","kind":"organization","qid":"Q3196675"},
       {"id":"eb1e5346","name":"Charles Munger Jr.","kind":"person","qid":"Q136359074"},
       {"id":"092ebffd","name":"Dan Walters (CalMatters columnist)","kind":"person","qid":null},
-      {"id":"4d5328d3","name":"Democratic Party","kind":"party","qid":"Q29552"},
+      {"id":"4d5328d3","power_order":3,"name":"Democratic Party","kind":"party","qid":"Q29552"},
       {"id":"1bb8499f","name":"Earthjustice","kind":"organization","qid":"Q3046469"},
       {"id":"22f65ea1","name":"Environmental groups opposing the CEQA bills","kind":"group","qid":null},
       {"id":"75a36d79","name":"Fox News","kind":"organization","qid":"Q186068"},
@@ -34,7 +34,7 @@
       {"id":"2fb42ed0","name":"Carlos E. Castañeda","kind":"person","qid":null},
       {"id":"68a896bb","name":"CBS News","kind":"organization","qid":"Q861764"},
       {"id":"d8ba0801","name":"Consumer Watchdog","kind":"organization","qid":null},
-      {"id":"8f0fb5f0","name":"Donald Trump","kind":"person","qid":"Q22686"},
+      {"id":"8f0fb5f0","power_order":1,"name":"Donald Trump","kind":"person","qid":"Q22686"},
       {"id":"dbb3594c","name":"GKN Aerospace","kind":"organization","qid":null},
       {"id":"7dde625b","name":"Joe Biden","kind":"person","qid":"Q6279"},
       {"id":"58306efd","name":"Katie Porter","kind":"person","qid":"Q58754391"},

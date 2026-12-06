@@ -807,6 +807,11 @@
     "moreStories": "Más ({n} restantes)",
     "orderedNewest": "Las más recientes primero.",
     "showNewest": "Ver las más recientes primero",
+    "sortLabel": "Ordenar por",
+    "sortPower": "Poder",
+    "sortMine": "Para usted",
+    "sortRecent": "Recientes",
+    "sortAz": "De la A a la Z",
     "showMine": "Ordenar según mi resultado",
     "account": "Cuenta",
     "testShort": "Prueba"

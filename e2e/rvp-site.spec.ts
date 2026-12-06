@@ -9,6 +9,20 @@ test.skip(!existsSync("out/systems/index.html") || existsSync("out/blog"), "not 
 test.beforeEach(({ page }) => serveFeed(page));
 const ACCOUNTS = existsSync("out/account/index.html");
 
+test("systems: power order by default, no score or rank shown, the sort choice is remembered", async ({ page }) => {
+  await go(page, "/systems/");
+  const sort = page.locator("#systems-sort");
+  await expect(sort).toHaveValue("power");
+  const first = () => page.locator('section[aria-labelledby^="g-"]').first().locator(".headline").allInnerTexts();
+  await expect(page.locator("main")).not.toContainText(/\brank\b|\bscore\b/i);
+  await sort.selectOption("az");
+  await page.reload();
+  await expect(page.locator("#systems-sort")).toHaveValue("az");
+  const az = await first();
+  expect(az.length).toBeGreaterThan(1);
+  expect(az).toEqual([...az].sort((x, y) => x.localeCompare(y, "en")));
+});
+
 test("rvp site: the news is the home, pages name this host, and nothing points back into the personal site's paths", async ({ page }) => {
   const res = await go(page, "/");
   expect(res?.headers()["x-robots-tag"]).toBe("noindex");
