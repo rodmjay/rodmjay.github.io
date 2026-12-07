@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { FORMER, STORIES, SYSTEMS, TIES, belong, byPower, connections, sortSystems, degree, docOf, fields, former, systemBySlug, load, onlySource, profile, type Feed } from "../src/rvp/news/data.ts";
+import { FORMER, HUBS, STORIES, SYSTEMS, TIES, belong, hubById, hubOf, hubProfile, plain, byPower, connections, sortSystems, degree, docOf, fields, former, systemBySlug, load, onlySource, profile, type Feed } from "../src/rvp/news/data.ts";
 import { check, star, tabOrder } from "../src/rvp/news/weblayout.ts";
 
 const feed: Feed = JSON.parse(readFileSync(new URL("./fixtures/rvp-feed.json", import.meta.url), "utf8"));
@@ -212,4 +212,23 @@ test("systems sort: power by default, unranked after by recent news, recent and 
   const rec = sortSystems(SYSTEMS, "recent", "en", null).filter((s) => s.seen).map((s) => s.seen!);
   assert.deepEqual(rec, [...rec].sort().reverse());
   assert.deepEqual(slugs("mine"), slugs("power"));
+});
+
+test("stories (rpv 0030): an ungrouped article is its own story; a grouped one shares a page with notes to each article", () => {
+  load(feed, true);
+  assert.equal(HUBS.length, STORIES.length);
+  assert.ok(STORIES.every((t) => hubOf(t).sources[0] === t));
+  const [a, b] = STORIES.filter((t) => t.date).slice(0, 2);
+  load({ ...feed, stories: { list: [{ id: a.id, sources: [a.id, b.id, "nope"] }], titles: { [a.id]: { en: "Hand title" } } } }, true);
+  const h = hubById(a.id)!;
+  assert.equal(HUBS.length, STORIES.length - 1);
+  assert.equal(h.sources.length, 2);
+  assert.equal(h.title.en, "Hand title");
+  assert.equal(h.title.es, plain(h.sources[0].title.es));
+  assert.ok(h.from! <= h.to!);
+  const facts = hubProfile(h).facts;
+  assert.equal(facts.length, new Set(h.sources.flatMap((t) => t.claims.map((c) => c.text.en.trim().toLowerCase()))).size);
+  assert.equal(plain("Senate passes bill, Reuters reports"), "Senate passes bill");
+  assert.equal(plain("El Senado aprueba, informa EFE"), "El Senado aprueba");
+  load(feed, true);
 });

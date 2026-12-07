@@ -826,7 +826,14 @@
     "testShort": "Test",
     "placeChange": "Change location",
     "inviteText": "Take the test to put the stories closest to your values first.",
-    "jumpLabel": "Sections"
+    "jumpLabel": "Sections",
+    "story": "Story",
+    "outletsN": "{n} outlets",
+    "happened": "What happened",
+    "facts": "The facts",
+    "factsSub": "Each fact once, with the articles that report it. Where articles differ, each version is listed.",
+    "sourceList": "Sources",
+    "storyDescription": "One news story, with every outlet that reported it."
   },
   "rvpAccount": {
     "saveTitle": "Keep this result",
