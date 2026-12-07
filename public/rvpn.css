@@ -38,7 +38,7 @@
 .rvpn-page :is(h1, h2, h3, p, dl, dd, figure, blockquote) { margin: 0; }
 .rvpn-page a { color: var(--md-sys-color-primary); text-underline-offset: 3px; }
 /* A filled button in the page (the 404) keeps its own label color, not the link color. */
-.rvpn-page a.ds-btn:not(.tonal) { color: var(--md-sys-color-on-primary); }
+.rvpn-page a.ds-btn:not(.tonal, .outlined, .text) { color: var(--md-sys-color-on-primary); }
 .rvpn-page .ds-btn { min-height: 48px; }
 .rvpn-page .ds-list-item.interactive { color: inherit; }
 .rvpn-sub { margin-top: var(--space-1); }

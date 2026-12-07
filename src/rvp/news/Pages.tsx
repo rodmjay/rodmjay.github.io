@@ -3,7 +3,7 @@
 // Rendered in the browser from the live feed (feed.ts, docs/adr/0006): the built page is only the frame. A section with nothing recorded is left out: no placeholders. Off these pages on purpose:
 // photos, article text, scores and confidence numbers, and any chart but the web of systems (Web.tsx).
 import { orderFor } from "../account/order";
-import { useMyScores } from "@/rvp/account/slots";
+import { Follow, useFollowed, useMyScores } from "@/rvp/account/slots";
 import { Suspense, useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
@@ -123,13 +123,15 @@ function PlaceBar({ lang, place, onChange }: { lang: Lang; place: Place | null; 
 function NewsHome({ lang, busy, children }: { lang: Lang; busy?: boolean; children?: ReactNode }) {
   const w = words(lang);
   // Signed in with a saved result (docs/adr/0007): best match first inside each section, never hidden, and one tap back to newest first.
-  const scores = useMyScores(lang), [newest, setNewest] = useState(false);
+  const scores = useMyScores(lang), [newest, setNewest] = useState(false), followed = useFollowed(lang);
   const [place, setPlace] = useState<Place | null>(null);
   useEffect(() => setPlace(loadPlace()), []);
   const pick = (p: Place | null) => { setPlace(p); savePlace(p); };
   const mine = !!scores && FACET_TERMS.length > 0 && !newest;
   const sec = sectionsFor(STORIES, place), ord = (l: Story[]) => (mine ? orderFor(l, scores, FACET_TERMS) : l);
   const state = place ? stateName(place.state, lang) : "";
+  // Batch 27 "For you": stories with a followed system in them or a followed topic among their terms. Attention, not agreement.
+  const yours = followed?.length ? ord(STORIES.filter((t) => t.roles.some((r) => followed.includes(r.system.id)) || t.terms.some((k) => followed.includes(k)))) : [];
   const shown = [
     { key: `l${place?.state}${place?.city}`, id: "sec-local", title: w.secLocal, sub: place?.city, list: ord(sec.local) },
     { key: `s${place?.state}`, id: "sec-state", title: w.secState, sub: state, list: ord(sec.state) },
@@ -149,6 +151,8 @@ function NewsHome({ lang, busy, children }: { lang: Lang; busy?: boolean; childr
       ) : null}
       {children ?? (
         <>
+          {followed && !followed.length && <p className="rvpn-invite">{w.followEmpty} <Link href={newsUrl(lang, "systems")}>{w.followBrowse}</Link></p>}
+          <StorySection id="sec-following" title={w.secFollowing} list={yours} lang={lang} />
           <nav className="rvpn-jump" aria-label={w.jumpLabel}>{shown.filter((x) => x.list.length).map((x) => <a key={x.id} className="ds-chip" href={`#${x.id}`}>{x.title}</a>)}</nav>
           <div className="rvpn-grid">
             <div className="rvpn-col">{shown.slice(0, 2).map((x) => <StorySection key={x.key} id={x.id} title={x.title} sub={x.sub} list={x.list} lang={lang} />)}</div>
@@ -291,7 +295,7 @@ function SystemPage({ lang, s }: { lang: Lang; s: System }) {
     <main id="main" className="ds-container ds-stack rvpn-page wide">
       <p><Link href={newsUrl(lang, "systems")} className="rvpn-back">{w.systems}</Link></p>
       {/* A company reads "Public company" rather than "Organization" (Batch 23); other schemas are names of one body, so they keep the kind. */}
-      <header><p className="ds-overline">{docOf(s)?.schema.chain.includes("company") ? docOf(s)!.schema.title[lang] : w.kind[kind]}</p><h1 className="ds-headline-large">{s.name[lang]}</h1></header>
+      <header><p className="ds-overline">{docOf(s)?.schema.chain.includes("company") ? docOf(s)!.schema.title[lang] : w.kind[kind]}</p><h1 className="ds-headline-large">{s.name[lang]}</h1>{Follow && <Follow lang={lang} system={s.id} w={w} />}</header>
       <DocView lang={lang} s={s} />
       {p.resources.length > 0 && (
         <Section id="resources" title={w.resources} sub={w.resourcesSub}>

@@ -10,7 +10,7 @@ export default {
   poweredByHeader: false,
   reactStrictMode: true,
   // RVP System's pages run in the browser (docs/adr/0006): they need the feed's address and which host they are built for.
-  env: { NEXT_PUBLIC_RVP_FEED: RVP_FEED, RVP_SITE: process.env.RVP_SITE ?? "", RVP_ACCOUNTS: process.env.RVP_ACCOUNTS === "1" ? "1" : "" },
+  env: { NEXT_PUBLIC_RVP_FEED: RVP_FEED, RVP_SITE: process.env.RVP_SITE ?? "", RVP_ACCOUNTS: process.env.RVP_ACCOUNTS === "1" ? "1" : "", RVP_SIGNUP: process.env.RVP_SIGNUP === "1" ? "1" : "" },
   // One 404 for both languages, outside the two root layouts (app/global-not-found.tsx).
   experimental: { globalNotFound: true },
   // SITE_BUILD_ID pins Next's build id (it's random otherwise), so two builds of the same content are byte-identical:
