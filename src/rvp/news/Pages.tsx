@@ -275,7 +275,7 @@ const Rows = ({ lang, list, groups }: { lang: Lang; list: System[]; groups: Map<
   <ul className="ds-card outlined ds-list" role="list">{list.map((s) => <Row key={s.id} lang={lang} s={s} g={groups.get(s)!} />)}</ul>;
 /**
  * The systems page (Batch 31, Rod 12/6): a search, kind chips and a state menu, all kept in the address (?q=, kind=, state=)
- * so a view can be shared. With nothing asked it opens on Trending, Most powerful and Recently added, then every system 24 at
+ * so a view can be shared. With nothing asked it opens on Trending and Recently added, then every system 24 at
  * a time. Placeholder members with nothing known stay out of the lists and are found by search.
  */
 function SystemsIndex({ lang }: { lang: Lang }) {
@@ -304,7 +304,6 @@ function SystemsIndex({ lang }: { lang: Lang }) {
   const list = term ? hits.sort((a, b) => b.m - a.m || byPower(lang)(a.s, b.s)).map((x) => x.s) : sortSystems(pool, mode, lang, scores);
   const stories = term ? STORIES.filter((t) => matchStory(term, t) > 0) : [];
   const now = Date.now(), front = !term && !kind && !state;
-  const powerful = front ? kinds.map((g) => list.filter((s) => groups.get(s) === g && s.power !== null).slice(0, 3)).flat() : [];
   const added = front ? pool.map((s) => ({ s, on: firstSeen(s) })).filter((x) => x.on).sort((a, b) => b.on!.localeCompare(a.on!)).slice(0, SHORT).map((x) => x.s) : [];
   const hot = front ? trending(pool, now).slice(0, SHORT) : [];
   return (
@@ -340,7 +339,6 @@ function SystemsIndex({ lang }: { lang: Lang }) {
         </div>
       </form>
       {hot.length > 0 && <Section id="trending" title={w.trending} sub={w.trendingSub}><Rows lang={lang} list={hot} groups={groups} /></Section>}
-      {powerful.length > 0 && <Section id="powerful" title={w.powerful} sub={w.powerfulSub}><Rows lang={lang} list={powerful} groups={groups} /></Section>}
       {added.length > 0 && <Section id="added" title={w.added} sub={w.addedSub}><Rows lang={lang} list={added} groups={groups} /></Section>}
       <Section id="all" title={term ? w.searchLabel : kind ? w.group[kind] : w.allSystems} sub={list.length ? fill(w.shownOf, { n: Math.min(n, list.length), total: list.length }) : undefined}>
         {list.length ? <Rows lang={lang} list={list.slice(0, n)} groups={groups} /> : <p className="ds-body-medium" role="status">{w.noMatch}</p>}
