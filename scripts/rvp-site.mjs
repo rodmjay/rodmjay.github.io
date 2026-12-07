@@ -28,6 +28,11 @@ if (!/^https:\/\/[a-z0-9.-]+\/[\w/.-]+$/.test(RVP_FEED)) throw new Error(`rvp-si
 const CALLS = [RVP_FEED, ...(process.env.RVP_ACCOUNTS === "1" ? [RVP_ACCOUNT_API] : [])];
 headers["Content-Security-Policy"] = headers["Content-Security-Policy"].replace(/connect-src [^;]*/, `connect-src 'self' ${CALLS.join(" ")}`);
 if (/https?:\/\//.test(CALLS.reduce((c, u) => c.replace(u, ""), headers["Content-Security-Policy"]))) throw new Error("rvp-site: the CSP names a host other than the feed and the account function");
+// Pictures are hot-linked, never copied (rpv 0040): Commons portraits and each outlet's own preview image, from hosts that
+// change every ingest, so img-src takes any https image (Security 12/7). Images run no code; scripts, calls and frames
+// stay self-only. No referrer, so an outlet sees a picture load, not which page of ours asked for it.
+headers["Content-Security-Policy"] = headers["Content-Security-Policy"].replace(/img-src [^;]*/, "img-src 'self' data: https:");
+headers["Referrer-Policy"] = "no-referrer";
 writeFileSync(join(OUT, "staticwebapp.config.json"), `${JSON.stringify({ trailingSlash: "auto", responseOverrides: site.responseOverrides, globalHeaders: headers,
   mimeTypes: { ".woff2": "font/woff2" } }, null, 2)}\n`);
 // Crawlers may fetch the pages, so they see the noindex header; there is no sitemap while the pages aren't indexed.
