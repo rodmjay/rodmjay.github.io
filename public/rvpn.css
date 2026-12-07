@@ -205,3 +205,6 @@ a.rvpn-node:focus-visible rect { stroke: var(--md-sys-color-primary); stroke-wid
 .rvpn-tie.strong { stroke-width: 3; stroke-opacity: 1; }
 .rvpn-relkey { margin: var(--space-3) 0; }
 .rvpn-relkey .rvpn-key { margin-top: var(--space-1); }
+
+/* Footnote numbers: a bigger tap area with no change to the text. */
+.rvpn-page sup a { padding: 6px; margin: 0 -6px; }
