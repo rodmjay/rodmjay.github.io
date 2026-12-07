@@ -41,7 +41,7 @@ export type Feed = { v: 1; db: Db; words: Words; docs?: Docs; facets?: FacetTerm
 /** A story: the articles (each a `Story` above, one outlet's piece) that tell the same news, earliest first. */
 export type Hub = { id: string; title: Text; from: string | null; to: string | null; sources: Story[] };
 /** Batch 17 (rpv 0017): a system's structured document and its effective JSON Schema; field types and sections are fixed. */
-export type FieldType = "text" | "amount" | "date" | "rule" | "system" | "holders" | "systems" | "choice";
+export type FieldType = "text" | "amount" | "date" | "rule" | "system" | "holders" | "systems" | "choice" | "series";
 export type Field = { title: string; "x-title-es": string; "x-type": FieldType; "x-section": string; "x-priority": number };
 export type Schema = { key: string; version: number; title: Text; chain: string[]; properties: Record<string, Field> };
 export type Value = { v: unknown; src?: string; on?: string };

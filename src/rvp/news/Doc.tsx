@@ -36,7 +36,33 @@ export const FIELD: Record<FieldType, (p: P) => ReactNode> = {
     return <ul className="rvpn-plain rvpn-holders">{offices.map((o) => <li key={o.office}><Ref lang={lang} id={o.office} link={false} />: {who(o)}</li>)}</ul>;
   },
   choice: ({ lang, v }) => (words(lang).kind as Record<string, string>)[v] ?? v,
+  series: (p) => <Series {...p} />,
 };
+
+// A series (rpv 0034): figures over time from the system's own filings. The card shows the latest figure; the page adds
+// a small line chart whose label reads every point, so the chart adds nothing a screen reader misses.
+type Pt = { on: string; n: number };
+const money = (lang: Lang, unit: string, n: number) =>
+  new Intl.NumberFormat(lang === "es" ? "es-419" : "en-US", unit === "USD" ? { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 1 } : { notation: "compact", maximumFractionDigits: 1 }).format(n);
+function Series({ lang, v, link }: P) {
+  const pts: Pt[] = v?.points ?? [];
+  if (!pts.length) return null;
+  const fmtN = (n: number) => money(lang, v.unit, n), last = pts[pts.length - 1];
+  const latest = `${fmtN(last.n)} (${day(lang, last.on)})`;
+  if (!link || pts.length < 2) return latest;
+  const W = 160, H = 40, lo = Math.min(0, ...pts.map((x) => x.n)), hi = Math.max(...pts.map((x) => x.n)) || 1;
+  const xy = pts.map((x, i) => [(i / (pts.length - 1)) * (W - 8) + 4, H - 4 - ((x.n - lo) / (hi - lo)) * (H - 8)]);
+  return (
+    <>
+      {latest}
+      <br />
+      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={pts.map((x) => `${day(lang, x.on)}: ${fmtN(x.n)}`).join("; ")} style={{ color: "var(--md-sys-color-primary)" }}>
+        <polyline points={xy.map((p) => p.join(",")).join(" ")} fill="none" stroke="currentColor" strokeWidth={2} />
+        {xy.map(([x, y], i) => <circle key={i} cx={x} cy={y} r={2.5} fill="currentColor" />)}
+      </svg>
+    </>
+  );
+}
 
 // A field type with no component yet shows its value as plain text, so a schema change never breaks a page (Batch 21).
 const plain = (v: unknown): string => (v == null ? "" : typeof v === "object" ? (Array.isArray(v) ? v.map(plain).join(", ") : Object.values(v).map(plain).filter(Boolean).join(" · ")) : String(v));
