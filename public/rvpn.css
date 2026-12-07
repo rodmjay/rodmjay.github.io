@@ -114,8 +114,8 @@ a.rvpn-node:focus-visible rect { stroke: var(--md-sys-color-primary); stroke-wid
 .rvpn-belong .rvpn-roles > div { display: block; }
 .rvpn-belong dt { display: flex; align-items: center; min-height: 48px; }
 .rvpn-belong dt a { display: inline-flex; align-items: center; min-height: 48px; padding-block: 0; }
-/* Name links in a card are 40px targets on 2.5rem lines, and the first of them sits close under the body's name (Designer 12/7). */
-.rvpn-belong :is(dd, p.rvpn-rel) { line-height: 2.5rem; }
+/* Name links in a card are 40px targets on 2rem lines, and the first of them sits close under the body's name (Designer 12/7). */
+.rvpn-belong :is(dd, p.rvpn-rel) { line-height: 2rem; }
 .rvpn-belong :is(dd, p) a { padding-block: 0.6875rem; }
 .rvpn-belong > .ds-card { gap: 0; }
 .rvpn-belong h3 a { align-items: flex-end; }
