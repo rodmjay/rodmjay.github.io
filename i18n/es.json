@@ -778,6 +778,17 @@
     "sameStories": "En las mismas noticias",
     "same1": "En la misma noticia",
     "sameN": "En {n} noticias en común",
+    "rel": {
+      "cooperates_with": "Coopera con",
+      "conflicts_with": "En conflicto con",
+      "coerces": "Coacciona a",
+      "is_coerced_by": "Recibe coacción de",
+      "mixed": "Mixta",
+      "unclear": "Incierta"
+    },
+    "relCount": "{k} de {n} interacciones",
+    "relSince": "desde el {date}",
+    "relKey": "Relación, calculada a partir de sus interacciones",
     "key": {
       "allied": "Apoyó",
       "opposed": "Se opuso",

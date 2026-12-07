@@ -8,7 +8,7 @@ import { Follow, useFollowed, useMyScores } from "@/rvp/account/slots";
 import { Fragment, Suspense, useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { FACET_TERMS, STORIES, SYSTEMS, belong, hubById, hubOf, hubPic, hubProfile, type Pic, storyUrl, type Hub, byPower, connections, known, sortSystems, storiesOf, type SystemSort, docOf, former, groupOf, layoutFor, type PageSection, newsUrl, profile, rolesIn, systemBySlug, systemUrl, type Claim, type Lang, type Pair, type Story, type System, type Tie } from "./data";
+import { FACET_TERMS, STORIES, SYSTEMS, belong, hubById, hubOf, hubPic, hubProfile, type Pic, storyUrl, type Hub, byPower, connections, known, sortSystems, storiesOf, type SystemSort, docOf, former, groupOf, layoutFor, type PageSection, newsUrl, profile, relClass, relOf, rolesIn, type Rel, type RelLabel, systemBySlug, systemUrl, type Claim, type Lang, type Pair, type Story, type System, type Tie } from "./data";
 import { loadPlace, placesIn, savePlace, sectionsFor, stateName, type Place } from "./place";
 import { DocCard, DocView, Ext, Glance } from "./Doc";
 import { firstSeen, matchStory, matchSystem, trending } from "./find";
@@ -181,13 +181,37 @@ function NewsHome({ lang, busy, children }: { lang: Lang; busy?: boolean; childr
   );
 }
 
+// Batch 32 item G: a relationship's color never carries meaning alone; each chip also has a glyph, the label in words,
+// the count behind it and the day it last changed, so it reads in grayscale and to a screen reader with nothing hidden.
+const REL_GLYPH: Record<RelLabel, string> = { cooperates_with: "⇄", conflicts_with: "✕", coerces: "→", is_coerced_by: "←", mixed: "~", unclear: "?" };
+function RelChip({ lang, r }: { lang: Lang; r: Rel }) {
+  const w = words(lang);
+  return (
+    <span className={`rvpn-relchip ${relClass(r.l)}${r.n >= 6 ? " strong" : ""}`}>
+      <span aria-hidden="true">{REL_GLYPH[r.l]}</span> {w.rel[r.l]} · {fill(w.relCount, { k: r.k, n: r.n })}{r.since && <> · {fill(w.relSince, { date: day(lang, r.since) })}</>}
+    </span>
+  );
+}
+/** One small legend wherever the relationship colors appear: only the labels present. */
+function RelKey({ lang, labels }: { lang: Lang; labels: RelLabel[] }) {
+  const w = words(lang), shown = (Object.keys(REL_GLYPH) as RelLabel[]).filter((l) => labels.includes(l));
+  return (
+    <div className="rvpn-relkey ds-body-small">
+      <p className="ds-label-medium">{w.relKey}</p>
+      <ul className="rvpn-key" role="list">{shown.map((l) => <li key={l}><span className={`rvpn-relchip ${relClass(l)}`}><span aria-hidden="true">{REL_GLYPH[l]}</span> {w.rel[l]}</span></li>)}</ul>
+    </div>
+  );
+}
+
 /** A system's ties: its small web, each drawn tie in words (ended ones after, in the past tense, never drawn), then the systems it only shares a story with. */
 function Connections({ lang, s }: { lang: Lang; s: System }) {
   const w = words(lang), c = connections(s, lang), phone = star(s, lang, false), wide = star(s, lang, true), label = `${w.connections}: ${s.name[lang]}`;
   if (!c.drawn.length && !c.former.length && !c.shared.length) return null;
-  const row = (o: System, under: string) => (
-    <li key={o.id}><Link href={systemUrl(lang, o)} className="ds-list-item interactive"><span className="text"><span className="headline">{o.name[lang]}</span><span className="supporting">{under}</span></span></Link></li>
-  );
+  const rels = [...c.drawn, ...c.former, ...c.shared].map((x) => relOf(s, x.other)).filter((r): r is Rel => r !== null);
+  const row = (o: System, under: string) => {
+    const r = relOf(s, o);
+    return <li key={o.id}><Link href={systemUrl(lang, o)} className="ds-list-item interactive"><span className="text"><span className="headline">{o.name[lang]}</span>{r && <RelChip lang={lang} r={r} />}<span className="supporting">{under}</span></span></Link></li>;
+  };
   return (
     <Section id="connections" title={w.connections} sub={w.connectionsSub}>
       {phone && wide && (
@@ -196,6 +220,7 @@ function Connections({ lang, s }: { lang: Lang; s: System }) {
           <Web lang={lang} d={wide} label={label} here={s.id} className="mid" />
         </div>
       )}
+      {rels.length > 0 && <RelKey lang={lang} labels={rels.map((r) => r.l)} />}
       {c.drawn.length + c.former.length > 0 && <ul className="ds-card outlined ds-list" role="list">{[...c.drawn, ...c.former].map((d) => row(d.other, d.ties.map((t) => sentence(lang, t)).join(" ")))}</ul>}
       {c.shared.length > 0 && (
         <>

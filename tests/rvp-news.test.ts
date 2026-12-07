@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { FORMER, HUBS, STORIES, SYSTEMS, TIES, belong, hubById, hubOf, hubPic, hubProfile, plain, byPower, connections, sortSystems, degree, docOf, fields, former, systemBySlug, load, layoutFor, PAGE_SECTIONS, onlySource, profile, type Feed } from "../src/rvp/news/data.ts";
+import { FORMER, HUBS, STORIES, SYSTEMS, TIES, belong, hubById, hubOf, hubPic, hubProfile, plain, byPower, connections, sortSystems, degree, docOf, fields, former, systemBySlug, load, layoutFor, PAGE_SECTIONS, onlySource, profile, relClass, relOf, type Feed } from "../src/rvp/news/data.ts";
 import { check, star, tabOrder } from "../src/rvp/news/weblayout.ts";
 
 const feed: Feed = JSON.parse(readFileSync(new URL("./fixtures/rvp-feed.json", import.meta.url), "utf8"));
@@ -273,5 +273,21 @@ test("page layout (rpv 0041): the feed's order wins, unknown keys drop, left-out
   const l = layoutFor(SYSTEMS[0]);
   assert.deepEqual(l.slice(0, 2), ["news", "glance"]);
   assert.ok(!l.includes("rank") && !l.includes("bogus" as never) && l.length === PAGE_SECTIONS.length - 1);
+  load(feed, true);
+});
+
+test("relationships (rpv 0043, Batch 32 item G): read from each side, unknown labels dropped, one color family per label", () => {
+  const [a, b, c] = SYSTEMS;
+  assert.equal(relOf(a, b), null, "no relationships in the feed: no chip, no color");
+  load({ ...feed, relationships: [
+    { a: a.id, b: b.id, l: "coerces", n: 9, k: 7, since: "2026-03-01", last: "2026-11-30" },
+    { a: b.id, b: a.id, l: "is_coerced_by", n: 9, k: 7, since: "2026-03-01", last: "2026-11-30" },
+    { a: a.id, b: c.id, l: "frenemies" as never, n: 4, k: 2, since: null, last: null },
+  ] }, true);
+  assert.equal(relOf(a, b)?.l, "coerces");
+  assert.equal(relOf(b, a)?.l, "is_coerced_by");
+  assert.equal(relOf(a, c), null, "an unknown label is never guessed into a color");
+  assert.equal(relClass("coerces"), relClass("is_coerced_by"));
+  assert.deepEqual(["cooperates_with", "conflicts_with", "coerces", "mixed", "unclear"].map((l) => relClass(l as never)), ["coop", "conflict", "coerce", "neutral", "neutral"]);
   load(feed, true);
 });

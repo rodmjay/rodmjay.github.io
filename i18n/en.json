@@ -778,6 +778,17 @@
     "sameStories": "In the same stories",
     "same1": "In the same story",
     "sameN": "In {n} of the same stories",
+    "rel": {
+      "cooperates_with": "Cooperates with",
+      "conflicts_with": "Conflicts with",
+      "coerces": "Coerces",
+      "is_coerced_by": "Is coerced by",
+      "mixed": "Mixed",
+      "unclear": "Unclear"
+    },
+    "relCount": "{k} of {n} interactions",
+    "relSince": "since {date}",
+    "relKey": "Relationship, worked out from their interactions",
     "key": {
       "allied": "Backed",
       "opposed": "Opposed",
