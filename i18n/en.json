@@ -834,7 +834,14 @@
     "testShort": "Test",
     "placeChange": "Change location",
     "inviteText": "Take the test to put the stories closest to your values first.",
-    "jumpLabel": "Sections"
+    "jumpLabel": "Sections",
+    "story": "Story",
+    "outletsN": "{n} outlets",
+    "happened": "What happened",
+    "facts": "The facts",
+    "factsSub": "Each fact once, with the articles that report it. Where articles differ, each version is listed.",
+    "sourceList": "Sources",
+    "storyDescription": "One news story, with every outlet that reported it."
   },
   "rvpAccount": {
     "signupClosed": "Sign-up isn't open yet, so no email or code will arrive for a new account. It opens soon.",

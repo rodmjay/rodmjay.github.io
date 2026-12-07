@@ -35,7 +35,11 @@ export type Db = {
 /** What the feed function answers (rpv/functions/rvp-feed in the personal repo; the SQL is Database Administrator's). */
 /** facets: the reviewed map from the test's nine facets to story topics (ADR 0007), used only to order a signed-in person's stories. */
 export type FacetTerm = { facet: string; term: string; weight: number };
-export type Feed = { v: 1; db: Db; words: Words; docs?: Docs; facets?: FacetTerm[] };
+/** rpv 0030 (Batch 29): the articles grouped into stories by rule; `titles` is a hand-set title or the first headline. */
+export type StoryFeed = { list: { id: string; from?: string; to?: string; sources: string[] }[]; titles: Record<string, Partial<Text>> };
+export type Feed = { v: 1; db: Db; words: Words; docs?: Docs; facets?: FacetTerm[]; stories?: StoryFeed };
+/** A story: the articles (each a `Story` above, one outlet's piece) that tell the same news, earliest first. */
+export type Hub = { id: string; title: Text; from: string | null; to: string | null; sources: Story[] };
 /** Batch 17 (rpv 0017): a system's structured document and its effective JSON Schema; field types and sections are fixed. */
 export type FieldType = "text" | "amount" | "date" | "rule" | "system" | "holders" | "systems" | "choice" | "series";
 export type Field = { title: string; "x-title-es": string; "x-type": FieldType; "x-section": string; "x-priority": number };
@@ -49,6 +53,9 @@ type Member = { member: System; parent: System; kind: string; story: Story; end:
 /** Stories, newest first; the ones with no recorded date go last, in the feed's order. */
 export let STORIES: Story[] = [];
 export let FACET_TERMS: FacetTerm[] = [];
+/** The stories, newest first; every article is in exactly one. */
+export let HUBS: Hub[] = [];
+let HUB_OF = new Map<Story, Hub>();
 export let SYSTEMS: System[] = [];
 /** Every drawn tie, once per pair, direction and kind: current ones only. Appearing in the same story is not one (design/specs/rvp-news.md). */
 export let TIES: Tie[] = [];
@@ -66,7 +73,7 @@ class Skip extends Error {}
 const keep = <T, U>(rows: T[], f: (row: T) => U): U[] => rows.flatMap((row) => { try { return [f(row)]; } catch (e) { if (e instanceof Skip) return []; throw e; } });
 
 /** Reads a feed into the bindings above and returns what was wrong with it (nothing, for a clean feed). */
-export function load({ db, words, docs, facets }: Feed, strict = false): string[] {
+export function load({ db, words, docs, facets, stories }: Feed, strict = false): string[] {
   FACET_TERMS = Array.isArray(facets) ? facets.filter((f) => typeof f?.facet === "string" && typeof f.term === "string" && typeof f.weight === "number") : [];
   const bad: string[] = [];
   const skip = (why: string): never => { bad.push(why); throw new Skip(why); };
@@ -151,6 +158,20 @@ export function load({ db, words, docs, facets }: Feed, strict = false): string[
   GAPS = new Map(db.gaps.map((g) => [g.s, { held: g.held, reversed: g.reversed, untested: g.untested, enough: g.enough } as Gap]));
 
   STORIES = [...storyById.values()].sort((a, b) => (a.date && b.date ? b.date.localeCompare(a.date) : a.date ? -1 : b.date ? 1 : 0));
+  // Before rpv 0030 (or for an article it hasn't grouped yet) an article is a story of its own.
+  HUB_OF = new Map();
+  const hub = (id: string, list: Story[], title?: Partial<Text>) => {
+    const sources = [...list].sort((a, b) => (a.date ?? "9").localeCompare(b.date ?? "9")), first = sources[0], dates = sources.map((t) => t.date).filter((d): d is string => !!d);
+    const h: Hub = { id, title: { en: title?.en?.trim() || plain(first.title.en), es: title?.es?.trim() || plain(first.title.es) }, from: dates[0] ?? null, to: dates.at(-1) ?? null, sources };
+    for (const t of list) HUB_OF.set(t, h);
+    return h;
+  };
+  for (const g of stories?.list ?? []) {
+    const list = g.sources.map((id) => storyById.get(id)).filter((t): t is Story => !!t && !HUB_OF.has(t));
+    if (list.length) hub(g.id, list, stories?.titles[g.id]);
+  }
+  for (const t of STORIES) if (!HUB_OF.has(t)) hub(t.id, [t]);
+  HUBS = [...new Set(HUB_OF.values())].sort((a, b) => (a.to && b.to ? b.to.localeCompare(a.to) : a.to ? -1 : b.to ? 1 : 0));
 
   // A system gets a page when something is recorded about it (a claim of its own, a part in a story, a link, an action) or it
   // published or wrote a story (design/specs/rvp-news.md). The untouched ones (the 50 states) have none.
@@ -274,6 +295,27 @@ export const BASE: Record<Lang, string> = { en: "/", es: "/es/" }; // rvp.square
 export const newsUrl = (lang: Lang, page = "") => `${BASE[lang]}${page ? `${page}/` : ""}`;
 /** One built page serves every system (docs/adr/0006), so a system added to the database has its page at once. */
 export const systemUrl = (lang: Lang, s: System) => `${newsUrl(lang, "systems")}?s=${s.slug}`;
+
+/** A story's address: one built page serves every story (docs/adr/0006), like systems. */
+export const storyUrl = (lang: Lang, h: Hub) => `${newsUrl(lang, "story")}?id=${h.id}`;
+export const hubOf = (t: Story) => HUB_OF.get(t) as Hub;
+export const hubById = (id: string) => HUBS.find((h) => h.id === id) ?? null;
+/** A headline without the outlet's tail (", Reuters reports", ", per AP", ", informa EFE"), so it reads as the story's, not one outlet's. */
+export const plain = (h: string) => h.replace(/,\s*(per [^,]+|informa [^,]+|según [^,]+|[^,]+ reports?)$/i, "").trim();
+/**
+ * What one story's page reads: who took part (across all its articles), what happened, the values it showed, and its facts.
+ * A fact said the same way by several articles is listed once with each of them as its sources; differing wordings each stand.
+ */
+export function hubProfile(h: Hub) {
+  const inHub = (c: Claim) => h.sources.includes(c.story), roles = new Map<Role, System[]>();
+  for (const t of h.sources) for (const r of t.roles) if (!roles.get(r.role)?.includes(r.system)) roles.set(r.role, [...(roles.get(r.role) ?? []), r.system]);
+  const facts = new Map<string, { claim: Claim; sources: Story[] }>();
+  for (const t of h.sources) for (const c of t.claims) {
+    const k = c.text.en.trim().toLowerCase(), f = facts.get(k);
+    if (!f) facts.set(k, { claim: c, sources: [t] }); else if (!f.sources.includes(t)) f.sources.push(t);
+  }
+  return { hub: h, roles, events: byDate(EVENTS.filter((e) => inHub(e.claim))), pairs: byDate(PAIRS.filter((p) => inHub(p.claim))), facts: [...facts.values()] };
+}
 
 /** A system's structured document, if it has one, and a system a document names (by its 8-character id). */
 export const docOf = (s: System) => DOCS.get(s) ?? null;

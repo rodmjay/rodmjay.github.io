@@ -834,7 +834,14 @@
     "testShort": "Prueba",
     "placeChange": "Cambiar ubicación",
     "inviteText": "Haga la prueba para ver primero las noticias más cercanas a sus valores.",
-    "jumpLabel": "Secciones"
+    "jumpLabel": "Secciones",
+    "story": "Noticia",
+    "outletsN": "{n} medios",
+    "happened": "Qué pasó",
+    "facts": "Los hechos",
+    "factsSub": "Cada hecho una vez, con los artículos que lo informan. Si los artículos difieren, se muestra cada versión.",
+    "sourceList": "Fuentes",
+    "storyDescription": "Una noticia, con cada medio que la informó."
   },
   "rvpAccount": {
     "signupClosed": "El registro aún no está abierto, así que no llegará ningún correo ni código para una cuenta nueva. Abrirá pronto.",
