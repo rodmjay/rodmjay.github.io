@@ -120,11 +120,11 @@ export function RvpResult({ lang, s, fragment, children }: { lang: Lang; s: S; f
         <h2 className="ds-headline-medium">{main.name[lang]}</h2>
         <p className="ds-body-large">{main.role[lang]}</p>
         <p className="ds-body-medium ds-variant">{main.examples[lang]}</p>
-        <p className="ds-card-actions"><Link href={rvpUrl(lang, main.slug)} className="ds-btn text">{fill(s.moreAbout, { name: main.name[lang] })}</Link></p>
+        <p className="rvp-actions"><Link href={rvpUrl(lang, main.slug)} className="ds-btn text">{fill(s.moreAbout, { name: main.name[lang] })}</Link></p>
       </article>
 
       <div className="rvp-actions">
-        <button type="button" className="ds-btn" onClick={save}>{s.downloadCard}</button>
+        <button type="button" className="ds-btn outlined" onClick={save}>{s.downloadCard}</button>
         <button type="button" className="ds-btn outlined" onClick={copy}>{s.copyLink}</button>
         <button type="button" className="ds-btn text" onClick={() => window.print()}>{s.printCard}</button>
       </div>

@@ -13,6 +13,7 @@
   display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-6); min-height: 64px; padding: 0 var(--gutter);
   background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); color-scheme: dark; }
 .rvpn-lang { order: 2; }
+.rvpn-lang select { min-height: 40px; }
 .rvpn-brand { display: inline-flex; align-items: center; gap: var(--space-3); min-height: 48px; margin-right: auto; text-decoration: none; color: var(--md-sys-color-on-surface);
   font: 700 var(--md-sys-typescale-title-large-size)/1 var(--md-ref-typeface-brand, var(--md-ref-typeface-plain)); }
 /* 320px: a smaller mark keeps the name and the language menu on one row. */
@@ -113,7 +114,14 @@ a.rvpn-node:focus-visible rect { stroke: var(--md-sys-color-primary); stroke-wid
 .rvpn-belong .rvpn-roles > div { display: block; }
 .rvpn-belong dt { display: flex; align-items: center; min-height: 48px; }
 .rvpn-belong dt a { display: inline-flex; align-items: center; min-height: 48px; padding-block: 0; }
-.rvpn-belong p.rvpn-rel { line-height: 2rem; }
+/* Name links in a card are 40px targets on 2rem lines, and the first of them sits close under the body's name (Designer 12/7). */
+.rvpn-belong :is(dd, p.rvpn-rel) { line-height: 2rem; }
+.rvpn-belong :is(dd, p) a { padding-block: 0.6875rem; }
+.rvpn-belong > .ds-card { gap: 0; }
+.rvpn-belong h3 a { align-items: flex-end; }
+.rvpn-syshead h1 + p { margin-top: var(--space-3); }
+.rvpn-filters .ds-field { max-width: 20rem; }
+.rvp-index > h2 { margin-top: var(--space-8); }
 
 /* The test (src/rvp, docs/adr/0007), moved from rodmjay.com's site.css on 12/5: the stage keeps its height while the browser-only parts load. */
 .rvp-page { --container: 40rem; }

@@ -26,7 +26,7 @@ export function Header({ lang, w, test, account, base: BASE }: { lang: Lang; w: 
       <nav aria-label={w.label} className="rvpn-links">
         <Link href={BASE[lang]} aria-current={here === BASE[lang] ? "page" : undefined}>{w.news}</Link>
         <Link href={systems} aria-current={here.startsWith(systems) ? "page" : undefined}>{w.systems}</Link>
-        {test && <Link href={test} aria-label={w.test}><span className="rvpn-full">{w.test}</span><span className="rvpn-short">{w.testShort}</span></Link>}
+        {test && <Link href={test} aria-current={here.startsWith(test) ? "page" : undefined} aria-label={w.test}><span className="rvpn-full">{w.test}</span><span className="rvpn-short">{w.testShort}</span></Link>}
         {account && <Link href={account} aria-current={here === account ? "page" : undefined}>{w.account}</Link>}
       </nav>
       {/* Batch 31: a plain GET form to the systems page, which reads ?q= and finds systems and stories. */}
