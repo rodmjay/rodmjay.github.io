@@ -155,6 +155,9 @@ function NewsHome({ lang, busy, children }: { lang: Lang; busy?: boolean; childr
     { key: "c", id: "sec-country", title: w.secCountry, sub: undefined, list: ord(sec.country) },
     { key: "o", id: "sec-other", title: w.secOther, sub: undefined, list: ord(sec.other) },
   ];
+  // Two columns from the sections that have stories: near-you on the left, and with no place picked Country | Other places.
+  const full = shown.filter((x) => x.list.length), near = shown.slice(0, 2).filter((x) => x.list.length);
+  const cols = near.length ? [near, full.filter((x) => !near.includes(x))] : [full.slice(0, 1), full.slice(1)];
   return (
     <main id="main" className="ds-container ds-stack rvpn-page home" aria-busy={busy || undefined}>
       <h1 className="ds-headline-large">{mine ? w.forYou : w.news}</h1>
@@ -172,8 +175,7 @@ function NewsHome({ lang, busy, children }: { lang: Lang; busy?: boolean; childr
           <StorySection id="sec-following" title={w.secFollowing} list={yours} lang={lang} />
           <nav className="rvpn-jump" aria-label={w.jumpLabel}>{shown.filter((x) => x.list.length).map((x) => <a key={x.id} className="ds-chip" href={`#${x.id}`}>{x.title}</a>)}</nav>
           <div className="rvpn-grid">
-            <div className="rvpn-col">{shown.slice(0, 2).map((x) => <StorySection key={x.key} id={x.id} title={x.title} sub={x.sub} list={x.list} lang={lang} />)}</div>
-            <div className="rvpn-col">{shown.slice(2).map((x) => <StorySection key={x.key} id={x.id} title={x.title} sub={x.sub} list={x.list} lang={lang} />)}</div>
+            {cols.map((col, i) => <div key={i} className="rvpn-col">{col.map((x) => <StorySection key={x.key} id={x.id} title={x.title} sub={x.sub} list={x.list} lang={lang} />)}</div>)}
           </div>
         </>
       )}
@@ -235,6 +237,7 @@ function Connections({ lang, s }: { lang: Lang; s: System }) {
 /** Who belongs where: a card per body with its members by party, then per party for members in no body here; former members last, one to a line. No counts, colors or icons. */
 function Belong({ lang }: { lang: Lang }) {
   const w = words(lang), groups = belong(lang);
+  const [n, setN] = useState(10);
   // A body's card says each member's roles once ("Satya Nadella, CEO and chair"); "legislator" is every seat in a legislature, so it goes unsaid.
   const roles = (s: System, body?: System) => { const r = body ? rolesIn(s, body).filter((x) => x !== "legislator").map((x) => w.roles[x as keyof typeof w.roles] ?? x) : []; return r.length ? ` (${new Intl.ListFormat(lang, { type: "conjunction" }).format(r)})` : ""; };
   const names = (list: System[], body?: System) => list.map((s, i) => <span key={s.id}>{i > 0 && ", "}<Name lang={lang} s={s} />{roles(s, body)}</span>);
@@ -247,7 +250,7 @@ function Belong({ lang }: { lang: Lang }) {
       <h2 className="ds-feed-title" id="belong">{w.belongTitle}</h2>
       <p className="ds-body-medium ds-variant">{w.belongLede}</p>
       <div className="rvpn-belong">
-        {groups.map((g) => (
+        {groups.slice(0, n).map((g) => (
           <div key={g.group.id} className="ds-card outlined ds-stack">
             <h3 className="ds-title-medium"><Link href={systemUrl(lang, g.group)}>{g.group.name[lang]}</Link></h3>
             {g.partOf && <p className="ds-caption">{fill(g.partOfEnd ? w.wasPartOf : w.partOf, { name: the(lang, g.partOf) + g.partOf.name[lang], date: g.partOfEnd ? day(lang, g.partOfEnd) : "" })}</p>}
@@ -261,6 +264,7 @@ function Belong({ lang }: { lang: Lang }) {
           </div>
         ))}
       </div>
+      {groups.length > n && <button type="button" className="ds-btn text rvpn-more" onClick={() => setN(n + 20)}>{w.moreStories.replace("{n}", String(groups.length - n))}</button>}
     </section>
   );
 }

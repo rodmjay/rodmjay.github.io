@@ -180,3 +180,13 @@ test("rvp news: a chosen place makes Local and State sections, is remembered, an
   await page.locator("#place-state").selectOption("");
   await expect(page.getByRole("heading", { level: 2, name: "Local" })).toHaveCount(0);
 });
+
+test("rvp news: no home column is empty with no place picked, and who belongs where opens ten bodies at a time", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".rvpn-col").first().locator("h2").first()).toBeVisible();
+  expect(await page.locator(".rvpn-col:empty").count()).toBeLessThan(2);
+  await expect(page.locator(".rvpn-col").first()).not.toBeEmpty();
+  await page.goto("/systems/");
+  await expect(page.locator(".rvpn-belong > .ds-card").first()).toBeVisible();
+  expect(await page.locator(".rvpn-belong > .ds-card").count()).toBeLessThanOrEqual(10);
+});
