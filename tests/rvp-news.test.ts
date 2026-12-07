@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { FORMER, HUBS, STORIES, SYSTEMS, TIES, belong, hubById, hubOf, hubProfile, plain, byPower, connections, sortSystems, degree, docOf, fields, former, systemBySlug, load, onlySource, profile, type Feed } from "../src/rvp/news/data.ts";
+import { FORMER, HUBS, STORIES, SYSTEMS, TIES, belong, hubById, hubOf, hubPic, hubProfile, plain, byPower, connections, sortSystems, degree, docOf, fields, former, systemBySlug, load, layoutFor, PAGE_SECTIONS, onlySource, profile, relClass, relOf, type Feed } from "../src/rvp/news/data.ts";
 import { check, star, tabOrder } from "../src/rvp/news/weblayout.ts";
 
 const feed: Feed = JSON.parse(readFileSync(new URL("./fixtures/rvp-feed.json", import.meta.url), "utf8"));
@@ -230,5 +230,64 @@ test("stories (rpv 0030): an ungrouped article is its own story; a grouped one s
   assert.equal(facts.length, new Set(h.sources.flatMap((t) => t.claims.map((c) => c.text.en.trim().toLowerCase()))).size);
   assert.equal(plain("Senate passes bill, Reuters reports"), "Senate passes bill");
   assert.equal(plain("El Senado aprueba, informa EFE"), "El Senado aprueba");
+  load(feed, true);
+});
+
+test("pictures (Batch 30): https only, the story's largest source picture leads, a system gets its licensed one", () => {
+  const h = HUBS.find((x) => x.sources.length > 1) ?? HUBS[0], [a, b] = h.sources, sys = SYSTEMS[0];
+  const images = { sources: { [a.id]: { u: "https://a.example/s.jpg", w: 400, h: 300 }, ...(b ? { [b.id]: { u: "https://b.example/l.jpg", w: 1200, h: 675 } } : {}) },
+    systems: { [sys.id]: { u: "https://upload.wikimedia.org/x.jpg", license: "Public domain" }, [SYSTEMS[1].id]: { u: "http://insecure.example/x.jpg" } } };
+  load({ ...feed, images }, true);
+  const h2 = hubById(h.id)!, lead = hubPic(h2)!;
+  assert.equal(lead.pic.u, b ? "https://b.example/l.jpg" : "https://a.example/s.jpg");
+  assert.equal(lead.from.outlet.id, (b ?? a).outlet.id);
+  assert.equal(SYSTEMS.find((s) => s.id === sys.id)!.pic!.license, "Public domain");
+  assert.equal(SYSTEMS.find((s) => s.id === SYSTEMS[1].id)!.pic, undefined, "an http picture is dropped");
+  load(feed, true);
+  assert.equal(hubPic(hubById(h.id)!), null);
+});
+
+test("Batch 31: search forgives accents and a typo, matches Spanish names and Wikidata ids; trending counts this week", async () => {
+  const { score, matchSystem, trending, norm } = await import("../src/rvp/news/find.ts");
+  assert.equal(norm("Gobernador de Califórnia"), "gobernador de california");
+  assert.equal(score("gav", "Gavin Newsom"), 3);
+  assert.equal(score("newsom", "Gavin Newsom"), 2);
+  assert.equal(score("newsum", "Gavin Newsom"), 1);
+  assert.equal(score("califronia", "State of California"), 1);
+  assert.equal(score("xyz", "Gavin Newsom"), 0);
+  assert.equal(score("ab", "Gavin Newsom"), 0); // under 4 letters: no typo allowed
+  const withQid = SYSTEMS.find((s) => s.qid)!;
+  assert.equal(matchSystem(withQid.qid!.toLowerCase(), withQid), 4);
+  const es = SYSTEMS.find((s) => s.name.es !== s.name.en);
+  if (es) assert.ok(matchSystem(es.name.es, es) >= 3);
+  const latest = Math.max(...STORIES.filter((t) => t.date).map((t) => Date.parse(`${t.date}T00:00:00Z`)));
+  const hot = trending(SYSTEMS, latest + 1);
+  assert.ok(hot.length > 0 && hot.length <= SYSTEMS.length);
+  assert.equal(trending(SYSTEMS, latest + 30 * 86_400_000).length, 0); // nothing this week a month later
+});
+
+test("page layout (rpv 0041): the feed's order wins, unknown keys drop, left-out sections follow, hidden ones go", () => {
+  const s = SYSTEMS[0];
+  assert.deepEqual(layoutFor(s), [...PAGE_SECTIONS], "no layouts in the feed: the built-in order");
+  load({ ...feed, layouts: { system: { sections: ["news", "bogus", "glance"], hidden: ["rank"] } } }, true);
+  const l = layoutFor(SYSTEMS[0]);
+  assert.deepEqual(l.slice(0, 2), ["news", "glance"]);
+  assert.ok(!l.includes("rank") && !l.includes("bogus" as never) && l.length === PAGE_SECTIONS.length - 1);
+  load(feed, true);
+});
+
+test("relationships (rpv 0043, Batch 32 item G): read from each side, unknown labels dropped, one color family per label", () => {
+  const [a, b, c] = SYSTEMS;
+  assert.equal(relOf(a, b), null, "no relationships in the feed: no chip, no color");
+  load({ ...feed, relationships: [
+    { a: a.id, b: b.id, l: "coerces", n: 9, k: 7, since: "2026-03-01", last: "2026-11-30" },
+    { a: b.id, b: a.id, l: "is_coerced_by", n: 9, k: 7, since: "2026-03-01", last: "2026-11-30" },
+    { a: a.id, b: c.id, l: "frenemies" as never, n: 4, k: 2, since: null, last: null },
+  ] }, true);
+  assert.equal(relOf(a, b)?.l, "coerces");
+  assert.equal(relOf(b, a)?.l, "is_coerced_by");
+  assert.equal(relOf(a, c), null, "an unknown label is never guessed into a color");
+  assert.equal(relClass("coerces"), relClass("is_coerced_by"));
+  assert.deepEqual(["cooperates_with", "conflicts_with", "coerces", "mixed", "unclear"].map((l) => relClass(l as never)), ["coop", "conflict", "coerce", "neutral", "neutral"]);
   load(feed, true);
 });

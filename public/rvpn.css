@@ -23,6 +23,13 @@
 .rvpn-links a:hover { color: var(--md-sys-color-on-surface); }
 .rvpn-links a[aria-current="page"] { color: var(--md-sys-color-on-surface); border-bottom-color: var(--md-sys-color-primary); }
 @media (min-width: 600px) { .rvpn-links { order: 1; flex-basis: auto; margin-inline: 0; gap: var(--space-2); } }
+/* Search (Batch 31): beside the language menu from 600px, its own full row under the links below that. 48px tall for touch. */
+.rvpn-search { order: 2; flex: 0 1 16rem; }
+.rvpn-search input { width: 100%; min-height: 40px; padding: 0 var(--space-3); border: 1px solid var(--md-sys-color-outline); border-radius: var(--md-sys-shape-corner-full, 999px);
+  background: transparent; color: var(--md-sys-color-on-surface); font: inherit; }
+.rvpn-search input::placeholder { color: var(--md-sys-color-on-surface-variant); }
+.rvpn-search input:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: 2px; }
+@media (max-width: 599px) { .rvpn-search { order: 4; flex-basis: 100%; padding-bottom: var(--space-2); } .rvpn-search input { min-height: 44px; } }
 /* Under 600px the links stay on one row (Designer 12/6): label-large 14px, 8px sides, and "Test" for the test link. */
 .rvpn-short { display: none; }
 @media (max-width: 599px) {
@@ -167,9 +174,34 @@ a.rvpn-node:focus-visible rect { stroke: var(--md-sys-color-primary); stroke-wid
 .rvpn-shead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-3); border-bottom: 3px solid var(--md-sys-color-primary); padding-bottom: var(--space-2); }
 .rvpn-lead { background: var(--md-sys-color-surface-container-lowest); padding: var(--space-4); display: grid; gap: var(--space-2); }
 .rvpn-who { font: var(--md-sys-typescale-body-medium); color: var(--md-sys-color-on-surface-variant); }
-.rvpn-rows { list-style: none; margin: 0; padding: 0; }
-.rvpn-rows li { display: grid; gap: var(--space-1); padding-block: var(--space-3); border-bottom: 1px solid var(--md-sys-color-outline-variant); }
+.rvpn-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
 .rvpn-order { max-width: none; }
 .rvpn-more { justify-self: start; min-height: 48px; }
-.rvpn-page :is(.rvpn-lead, .rvpn-rows) h3 a { text-decoration: none; }
-.rvpn-page :is(.rvpn-lead, .rvpn-rows) h3 a:hover { text-decoration: underline; }
+.rvpn-page  .rvpn-lead h3 a { text-decoration: none; }
+.rvpn-page  .rvpn-lead h3 a:hover { text-decoration: underline; }
+
+/* Batch 30 pictures: fixed frames so cards never jump; logos sit whole on a plain ground. */
+.rvpn-fig { margin: 0; display: grid; gap: var(--space-1); }
+.rvpn-pic { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--md-sys-shape-corner-medium, 12px); background: var(--md-sys-color-surface-container); }
+.rvpn-pic.logo { object-fit: contain; padding: var(--space-2); box-sizing: border-box; }
+.rvpn-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: var(--space-3); }
+.rvpn-tile { font-size: var(--md-sys-typescale-title-medium-size); overflow-wrap: anywhere; }
+.rvpn-syshead { display: flex; gap: var(--space-4); align-items: center; }
+.rvpn-fig.portrait { flex: none; width: 120px; }
+.rvpn-pic.portrait { aspect-ratio: 1; object-position: top; }
+.rvpn-pic.avatar { display: inline-block; width: 32px; aspect-ratio: 1; border-radius: 50%; vertical-align: middle; margin-inline-end: var(--space-2); object-position: top; }
+.rvpn-pic.avatar.logo { padding: 2px; }
+
+/* Batch 32 item G: relationship colors. Not party red or blue; each passes 3:1 on the surface in light and dark.
+   Color never stands alone: chips carry a glyph and words, and the list beside the web says every tie. */
+.rvpn-relchip, .rvpn-tie { --rel: var(--md-sys-color-on-surface-variant); }
+.coop, .rel-coop { --rel: light-dark(#1b7a4f, #4cc38a); }
+.conflict, .rel-conflict { --rel: light-dark(#a15c00, #f0a030); }
+.coerce, .rel-coerce { --rel: light-dark(#7a3fb0, #c39af0); }
+.rvpn-relchip { display: inline-flex; align-items: center; gap: var(--space-1); width: fit-content; margin: var(--space-1) 0; padding: 0 var(--space-2);
+  border: 1px solid var(--rel); border-left-width: 4px; border-radius: var(--md-sys-shape-corner-small); color: var(--md-sys-color-on-surface); font-size: .875rem; line-height: 1.5rem; }
+.rvpn-relchip.strong { border-left-width: 6px; }
+.rvpn-tie[class*="rel-"] { stroke: var(--rel); stroke-opacity: .7; }
+.rvpn-tie.strong { stroke-width: 3; stroke-opacity: 1; }
+.rvpn-relkey { margin: var(--space-3) 0; }
+.rvpn-relkey .rvpn-key { margin-top: var(--space-1); }

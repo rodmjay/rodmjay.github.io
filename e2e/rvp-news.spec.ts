@@ -15,7 +15,7 @@ test("rvp news: home to a system and back without a reload; the header never re-
   await page.locator(".rvpn-links a", { hasText: "Systems" }).click();
   await expect(page).toHaveURL(/\/systems\/$/);
   await expect(page.locator(".rvpn-links a[aria-current=page]")).toHaveText("Systems");
-  await page.locator(".ds-list-item", { hasText: "Gavin Newsom" }).click();
+  await page.locator(".ds-list-item", { hasText: "Gavin Newsom" }).first().click();
   await expect(page.locator("h1")).toHaveText("Gavin Newsom");
   // Said and shown are two labeled lists, and the comparison reads as words: no number, grade or score.
   await expect(page.getByRole("list", { name: "Said", exact: true }).locator("li")).toHaveCount(7);
@@ -29,10 +29,10 @@ test("rvp news: home to a system and back without a reload; the header never re-
 
 test("rvp news: a thin system shows only what it has, in Spanish too, with no sideways scroll at 320", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
-  for (const [path, title] of [["/systems/?s=valero-energy", "Resources"], ["/es/systems/?s=valero-energy", "Recursos"]]) {
+  for (const [path, title] of [["/systems/?s=valero-energy", "Connections"], ["/es/systems/?s=valero-energy", "Conexiones"]]) {
     await go(page, path);
     await expect(page.locator("main h2").first()).toHaveText(title);
-    await expect(page.locator("main h2")).toHaveCount(3); // Resources, Connections (it only shares stories), Stories and sources
+    await expect(page.locator("main h2")).toHaveCount(3); // Batch 32 order: Connections (it only shares stories), Stories and sources, Resources
     for (const s of await page.locator("main section").all()) expect(await s.locator("li, blockquote").count()).toBeGreaterThan(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   }
@@ -75,6 +75,7 @@ test("rvp news: the web walks from node to node without a reload", async ({ page
   await page.locator(".rvpn-links a", { hasText: "Systems" }).click();
   await expect(page.locator("#belong")).toHaveText("Who belongs where");
   await expect(page.locator(".rvpn-belong")).toContainText("Democratic Party");
+  await page.locator("#systems-q").fill("California State Legislature"); // the list shows 24 at a time (Batch 31)
   await page.locator(".ds-list-item", { hasText: "California State Legislature" }).first().click();
   await expect(page.locator("h1")).toHaveText("California State Legislature");
   // Its own small web: the page's system in the middle (not a link to itself), its ties around it, and the same ties in words.

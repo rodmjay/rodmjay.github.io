@@ -9,8 +9,10 @@ import { match } from "../account/order.ts";
 export type Lang = "en" | "es";
 export type Text = { en: string; es: string };
 export type Role = "principal" | "stakeholder" | "commentator" | "context";
-export type System = { id: string; slug: string; name: Text; kind: string; qid: string | null; power: number | null; seen: string | null; hasPage: boolean; article: { en?: string; es?: string }; plural: boolean };
-export type Story = { id: string; url: string; date: string | null; title: Text; outlet: System; author: System | null; roles: { system: System; role: Role }[]; claims: Claim[]; terms: string[]; place: { country: string | null; region: string | null; locality: string | null } };
+/** A picture: an outlet's lead image (hot-linked, credited) or a licensed one (Commons, with license and author). */
+export type Pic = { u: string; w?: number; h?: number; alt?: string; cap?: string; credit?: string; page?: string; license?: string; author?: string; attr?: string; role?: string };
+export type System = { pic?: Pic; id: string; slug: string; name: Text; kind: string; qid: string | null; power: number | null; seen: string | null; region?: string | null; hasPage: boolean; article: { en?: string; es?: string }; plural: boolean };
+export type Story = { pic?: Pic; id: string; url: string; date: string | null; title: Text; outlet: System; author: System | null; roles: { system: System; role: Role }[]; claims: Claim[]; terms: string[]; place: { country: string | null; region: string | null; locality: string | null } };
 export type Claim = { id: string; system: System; about: System | null; cat: string; link: string | null; attr: string; text: Text; quote: string | null; speaker: System | null; story: Story; on: string | null };
 export type Pair = { system: System; winner: Text; loser: Text; kind: "stated" | "revealed"; event: Text | null; on: string | null; claim: Claim };
 export type Event = { actor: System; type: string; target: System | null; what: Text | null; on: string; claim: Claim };
@@ -22,7 +24,7 @@ export type Gap = { held: number; reversed: number; untested: number; enough: bo
 
 export type Words = { headlines: Record<string, Partial<Text>>; names: Record<string, Text>; articles: Record<string, { en?: string; es?: string }>; plural: string[]; ownWords: Record<string, string>; claims: Record<string, string>; phrases: Record<string, string> };
 export type Db = {
-  systems: { id: string; name: string; kind: string; qid: string | null; power_order?: number | null }[];
+  systems: { id: string; name: string; kind: string; qid: string | null; power_order?: number | null; region?: string | null }[];
   sources: { id: string; url: string; outlet: string; author: string | null; date: string | null; roles: { s: string; r: string }[]; terms?: string[]; country?: string | null; region?: string | null; locality?: string | null }[];
   claims: { id: string; s: string; o: string | null; cat: string; attr: string; text: string; quote: string | null; src: string; on: string | null; link?: string }[];
   pairs: { s: string; w: string; l: string; kind: string; ev: string | null; on: string | null; c: string }[];
@@ -37,7 +39,14 @@ export type Db = {
 export type FacetTerm = { facet: string; term: string; weight: number };
 /** rpv 0030 (Batch 29): the articles grouped into stories by rule; `titles` is a hand-set title or the first headline. */
 export type StoryFeed = { list: { id: string; from?: string; to?: string; sources: string[] }[]; titles: Record<string, Partial<Text>> };
-export type Feed = { v: 1; db: Db; words: Words; docs?: Docs; facets?: FacetTerm[]; stories?: StoryFeed };
+export type Feed = { v: 1; db: Db; words: Words; docs?: Docs; facets?: FacetTerm[]; stories?: StoryFeed; images?: { sources?: Record<string, Pic>; systems?: Record<string, Pic> }; layouts?: Record<string, Layout>; relationships?: RelRow[] };
+/** rpv 0043 (Batch 32 item G): a pair's derived relationship label, read from a's side; "k of n interactions", since the last flip. */
+export type RelLabel = "cooperates_with" | "conflicts_with" | "coerces" | "is_coerced_by" | "mixed" | "unclear";
+type RelRow = { a: string; b: string; l: RelLabel; n: number; k: number; since: string | null; last: string | null };
+export type Rel = { l: RelLabel; n: number; k: number; since: string | null; last: string | null };
+const REL_LABELS: RelLabel[] = ["cooperates_with", "conflicts_with", "coerces", "is_coerced_by", "mixed", "unclear"];
+/** rpv 0041 (Batch 32): a system page's section order and hidden sections, one row per schema; configuration, not code. */
+export type Layout = { sections: string[]; hidden?: string[] };
 /** A story: the articles (each a `Story` above, one outlet's piece) that tell the same news, earliest first. */
 export type Hub = { id: string; title: Text; from: string | null; to: string | null; sources: Story[] };
 /** Batch 17 (rpv 0017): a system's structured document and its effective JSON Schema; field types and sections are fixed. */
@@ -61,8 +70,9 @@ export let SYSTEMS: System[] = [];
 export let TIES: Tie[] = [];
 /** The ties that have ended: never drawn or counted, read as past sentences on both systems' pages. */
 export let FORMER: Tie[] = [];
-let STORY_SYSTEMS = new Map<System, Story[]>(), DOCS = new Map<System, Doc>(), BY_ID = new Map<string, System>();
+let OWNERS = new Set<System>(), STORY_SYSTEMS = new Map<System, Story[]>(), DOCS = new Map<System, Doc>(), BY_ID = new Map<string, System>();
 export let SECTIONS: Docs["sections"] = [];
+let LAYOUTS: Record<string, Layout> = {}, RELS = new Map<string, Rel>();
 let TODAY = "", claimById = new Map<string, Claim>(), PAIRS: Pair[] = [], EVENTS: Event[] = [], LINKS: Link[] = [], RELATIONS: Link[] = [], ABILITIES: Ability[] = [], MEMBERS: Member[] = [],
   GAPS = new Map<string, Gap>(), DEGREE = new Map<System, number>();
 
@@ -73,7 +83,11 @@ class Skip extends Error {}
 const keep = <T, U>(rows: T[], f: (row: T) => U): U[] => rows.flatMap((row) => { try { return [f(row)]; } catch (e) { if (e instanceof Skip) return []; throw e; } });
 
 /** Reads a feed into the bindings above and returns what was wrong with it (nothing, for a clean feed). */
-export function load({ db, words, docs, facets, stories }: Feed, strict = false): string[] {
+export function load({ db, words, docs, facets, stories, images, layouts, relationships }: Feed, strict = false): string[] {
+  LAYOUTS = layouts && typeof layouts === "object" ? layouts : {};
+  // Unknown labels are dropped, never guessed into a color.
+  RELS = new Map((Array.isArray(relationships) ? relationships : []).filter((r) => REL_LABELS.includes(r?.l) && typeof r.n === "number")
+    .map((r) => [`${r.a}|${r.b}`, { l: r.l, n: r.n, k: r.k, since: r.since ?? null, last: r.last ?? null }]));
   FACET_TERMS = Array.isArray(facets) ? facets.filter((f) => typeof f?.facet === "string" && typeof f.term === "string" && typeof f.weight === "number") : [];
   const bad: string[] = [];
   const skip = (why: string): never => { bad.push(why); throw new Skip(why); };
@@ -98,11 +112,14 @@ export function load({ db, words, docs, facets, stories }: Feed, strict = false)
   const byId = new Map<string, System>();
   for (const s of db.systems) {
     const name = words.names[s.id] ?? { en: s.name, es: s.name };
-    byId.set(s.id, { id: s.id, slug: slugify(name.en), name, kind: s.kind, qid: s.qid, power: s.power_order ?? null, seen: null, hasPage: false, article: words.articles[s.id] ?? {}, plural: words.plural.includes(s.id) });
+    byId.set(s.id, { id: s.id, slug: slugify(name.en), name, kind: s.kind, qid: s.qid, power: s.power_order ?? null, seen: null, region: s.region ?? null, hasPage: false, article: words.articles[s.id] ?? {}, plural: words.plural.includes(s.id) });
   }
   // Systems only a document names (offices, committees) come with the docs; their names are already the display names.
   for (const s of docs?.systems ?? []) if (!byId.has(s.id)) byId.set(s.id, { id: s.id, slug: slugify(s.name), name: { en: s.name, es: s.es ?? s.name }, kind: s.kind, qid: null, power: null, seen: null, hasPage: false, article: {}, plural: false });
   BY_ID = byId;
+  // Batch 30: only https pictures; anything else is dropped, never shown.
+  const pic = (p: Pic | undefined) => (p && typeof p.u === "string" && /^https:\/\//.test(p.u) ? p : undefined);
+  for (const [id, p] of Object.entries(images?.systems ?? {})) { const s = byId.get(id); if (s) s.pic = pic(p); }
   const sys = (id: string | null, where: string): System => {
     const s = id ? byId.get(id) : undefined;
     if (!s) return skip(`${where}: unknown system ${id}`);
@@ -117,7 +134,7 @@ export function load({ db, words, docs, facets, stories }: Feed, strict = false)
     storyById.set(o.id, { id: o.id, url: o.url, date: o.date, title: { en, es: title?.es?.trim() || en }, outlet: sys(o.outlet, `story ${o.id} outlet`),
       author: o.author ? sys(o.author, `story ${o.id} author`) : null, roles: o.roles.map((r) => ({ system: sys(r.s, `story ${o.id} role`), role: r.r as Role })), claims: [],
       terms: Array.isArray(o.terms) ? o.terms.filter((x) => typeof x === "string") : [],
-      place: { country: o.country ?? null, region: o.region ?? null, locality: o.locality ?? null } });
+      place: { country: o.country ?? null, region: o.region ?? null, locality: o.locality ?? null }, pic: pic(images?.sources?.[o.id]) });
   });
 
   claimById = new Map<string, Claim>();
@@ -175,6 +192,7 @@ export function load({ db, words, docs, facets, stories }: Feed, strict = false)
 
   // A system gets a page when something is recorded about it (a claim of its own, a part in a story, a link, an action) or it
   // published or wrote a story (design/specs/rvp-news.md). The untouched ones (the 50 states) have none.
+  OWNERS = new Set([...claimById.values()].map((c) => c.system));
   for (const c of claimById.values()) c.system.hasPage = true; // being only a claim's object gives no page: no page lists those claims
   for (const s of STORIES) { s.outlet.hasPage = true; if (s.author) s.author.hasPage = true; for (const r of s.roles) r.system.hasPage = true; }
   for (const l of LINKS) { l.from.hasPage = true; l.to.hasPage = true; }
@@ -223,6 +241,10 @@ export type SystemSort = "power" | "mine" | "recent" | "az";
 /** Ranked systems first by the feed's power order, then the rest by the day they last made the news. Never exposes the number. */
 export const byPower = (lang: Lang) => (a: System, b: System) =>
   (a.power === null ? 1 : 0) - (b.power === null ? 1 : 0) || (a.power ?? 0) - (b.power ?? 0) || recent(a, b) || a.name[lang].localeCompare(b.name[lang], lang);
+/** The stories a system is in (as outlet, writer, a named part or a claim's subject). */
+export const storiesOf = (s: System) => STORY_SYSTEMS.get(s) ?? [];
+/** Something is known beyond a seat: a story, a claim, a document or a rank. A placeholder member has none (Batch 31: kept out of the default systems view, found by search). */
+export const known = (s: System) => storiesOf(s).length > 0 || DOCS.has(s) || s.power !== null || OWNERS.has(s);
 const recent = (a: System, b: System) => (a.seen && b.seen ? b.seen.localeCompare(a.seen) : a.seen ? -1 : b.seen ? 1 : 0);
 /** A systems list in the visitor's chosen order. "mine" ranks by the stories each system is in against the person's test values, and falls back to power. */
 export function sortSystems(list: System[], mode: SystemSort, lang: Lang, scores: Record<string, number> | null): System[] {
@@ -299,6 +321,9 @@ export const systemUrl = (lang: Lang, s: System) => `${newsUrl(lang, "systems")}
 /** A story's address: one built page serves every story (docs/adr/0006), like systems. */
 export const storyUrl = (lang: Lang, h: Hub) => `${newsUrl(lang, "story")}?id=${h.id}`;
 export const hubOf = (t: Story) => HUB_OF.get(t) as Hub;
+/** A story's lead picture: the largest one among its sources (Batch 30), with the source it came from for the credit. */
+export const hubPic = (h: Hub): { pic: Pic; from: Story } | null =>
+  h.sources.filter((t) => t.pic).map((t) => ({ pic: t.pic as Pic, from: t })).sort((a, b) => (b.pic.w ?? 0) * (b.pic.h ?? 0) - (a.pic.w ?? 0) * (a.pic.h ?? 0))[0] ?? null;
 export const hubById = (id: string) => HUBS.find((h) => h.id === id) ?? null;
 /** A headline without the outlet's tail (", Reuters reports", ", per AP", ", informa EFE"), so it reads as the story's, not one outlet's. */
 export const plain = (h: string) => h.replace(/,\s*(per [^,]+|informa [^,]+|según [^,]+|[^,]+ reports?)$/i, "").trim();
@@ -320,6 +345,10 @@ export function hubProfile(h: Hub) {
 /** A system's structured document, if it has one, and a system a document names (by its 8-character id). */
 export const docOf = (s: System) => DOCS.get(s) ?? null;
 export const systemById = (id: string) => BY_ID.get(id) ?? null;
+/** The relationship of `a` to `b` (from a's side: a coerces b), or null when no interaction is counted. */
+export const relOf = (a: System, b: System) => RELS.get(`${a.id}|${b.id}`) ?? null;
+/** The color family of a label: one hue each for cooperation, conflict and coercion (both directions), grey otherwise. */
+export const relClass = (l: RelLabel) => (l === "cooperates_with" ? "coop" : l === "conflicts_with" ? "conflict" : l === "coerces" || l === "is_coerced_by" ? "coerce" : "neutral");
 /**
  * The fields to show, in the fixed section order and by priority within each: every field the schema has on the page
  * (an empty one reads "not found"), or, with `limit`, only the top `limit` fields that have a value (a card).
@@ -329,4 +358,17 @@ export function fields(d: Doc, limit?: number) {
   let list = Object.entries(d.schema.properties).map(([key, f]) => ({ key, f, value: d.doc[key] ?? null })).sort((a, b) => a.f["x-priority"] - b.f["x-priority"]);
   if (limit !== undefined) list = list.filter((x) => x.value).slice(0, limit);
   return list.sort((a, b) => order(a.f["x-section"]) - order(b.f["x-section"]) || a.f["x-priority"] - b.f["x-priority"]);
+}
+
+/** The system page's sections in the order the built page knows (Batch 32): the six standard ones, then the rest. */
+export const PAGE_SECTIONS = ["glance", "rank", "values", "connections", "timeline", "news", "details", "resources", "processes", "backed", "own_words"] as const;
+export type PageSection = (typeof PAGE_SECTIONS)[number];
+/**
+ * A system's section order: the layout of its most specific schema that has one, else the root `system` layout, else the
+ * built-in order. Keys the page doesn't know are dropped; sections a layout leaves out follow in the built-in order, so only `hidden` hides.
+ */
+export function layoutFor(s: System): PageSection[] {
+  const chain = docOf(s)?.schema.chain ?? [], key = [...chain].reverse().find((k) => LAYOUTS[k]) ?? "system", l = LAYOUTS[key];
+  const listed = (l?.sections ?? []).filter((k): k is PageSection => (PAGE_SECTIONS as readonly string[]).includes(k)), hidden = l?.hidden ?? [];
+  return [...new Set([...listed, ...PAGE_SECTIONS])].filter((k) => !hidden.includes(k));
 }
