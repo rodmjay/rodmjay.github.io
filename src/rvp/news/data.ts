@@ -39,7 +39,12 @@ export type Db = {
 export type FacetTerm = { facet: string; term: string; weight: number };
 /** rpv 0030 (Batch 29): the articles grouped into stories by rule; `titles` is a hand-set title or the first headline. */
 export type StoryFeed = { list: { id: string; from?: string; to?: string; sources: string[] }[]; titles: Record<string, Partial<Text>> };
-export type Feed = { v: 1; db: Db; words: Words; docs?: Docs; facets?: FacetTerm[]; stories?: StoryFeed; images?: { sources?: Record<string, Pic>; systems?: Record<string, Pic> }; layouts?: Record<string, Layout> };
+export type Feed = { v: 1; db: Db; words: Words; docs?: Docs; facets?: FacetTerm[]; stories?: StoryFeed; images?: { sources?: Record<string, Pic>; systems?: Record<string, Pic> }; layouts?: Record<string, Layout>; relationships?: RelRow[] };
+/** rpv 0043 (Batch 32 item G): a pair's derived relationship label, read from a's side; "k of n interactions", since the last flip. */
+export type RelLabel = "cooperates_with" | "conflicts_with" | "coerces" | "is_coerced_by" | "mixed" | "unclear";
+type RelRow = { a: string; b: string; l: RelLabel; n: number; k: number; since: string | null; last: string | null };
+export type Rel = { l: RelLabel; n: number; k: number; since: string | null; last: string | null };
+const REL_LABELS: RelLabel[] = ["cooperates_with", "conflicts_with", "coerces", "is_coerced_by", "mixed", "unclear"];
 /** rpv 0041 (Batch 32): a system page's section order and hidden sections, one row per schema; configuration, not code. */
 export type Layout = { sections: string[]; hidden?: string[] };
 /** A story: the articles (each a `Story` above, one outlet's piece) that tell the same news, earliest first. */
@@ -67,7 +72,7 @@ export let TIES: Tie[] = [];
 export let FORMER: Tie[] = [];
 let OWNERS = new Set<System>(), STORY_SYSTEMS = new Map<System, Story[]>(), DOCS = new Map<System, Doc>(), BY_ID = new Map<string, System>();
 export let SECTIONS: Docs["sections"] = [];
-let LAYOUTS: Record<string, Layout> = {};
+let LAYOUTS: Record<string, Layout> = {}, RELS = new Map<string, Rel>();
 let TODAY = "", claimById = new Map<string, Claim>(), PAIRS: Pair[] = [], EVENTS: Event[] = [], LINKS: Link[] = [], RELATIONS: Link[] = [], ABILITIES: Ability[] = [], MEMBERS: Member[] = [],
   GAPS = new Map<string, Gap>(), DEGREE = new Map<System, number>();
 
@@ -78,8 +83,11 @@ class Skip extends Error {}
 const keep = <T, U>(rows: T[], f: (row: T) => U): U[] => rows.flatMap((row) => { try { return [f(row)]; } catch (e) { if (e instanceof Skip) return []; throw e; } });
 
 /** Reads a feed into the bindings above and returns what was wrong with it (nothing, for a clean feed). */
-export function load({ db, words, docs, facets, stories, images, layouts }: Feed, strict = false): string[] {
+export function load({ db, words, docs, facets, stories, images, layouts, relationships }: Feed, strict = false): string[] {
   LAYOUTS = layouts && typeof layouts === "object" ? layouts : {};
+  // Unknown labels are dropped, never guessed into a color.
+  RELS = new Map((Array.isArray(relationships) ? relationships : []).filter((r) => REL_LABELS.includes(r?.l) && typeof r.n === "number")
+    .map((r) => [`${r.a}|${r.b}`, { l: r.l, n: r.n, k: r.k, since: r.since ?? null, last: r.last ?? null }]));
   FACET_TERMS = Array.isArray(facets) ? facets.filter((f) => typeof f?.facet === "string" && typeof f.term === "string" && typeof f.weight === "number") : [];
   const bad: string[] = [];
   const skip = (why: string): never => { bad.push(why); throw new Skip(why); };
@@ -337,6 +345,10 @@ export function hubProfile(h: Hub) {
 /** A system's structured document, if it has one, and a system a document names (by its 8-character id). */
 export const docOf = (s: System) => DOCS.get(s) ?? null;
 export const systemById = (id: string) => BY_ID.get(id) ?? null;
+/** The relationship of `a` to `b` (from a's side: a coerces b), or null when no interaction is counted. */
+export const relOf = (a: System, b: System) => RELS.get(`${a.id}|${b.id}`) ?? null;
+/** The color family of a label: one hue each for cooperation, conflict and coercion (both directions), grey otherwise. */
+export const relClass = (l: RelLabel) => (l === "cooperates_with" ? "coop" : l === "conflicts_with" ? "conflict" : l === "coerces" || l === "is_coerced_by" ? "coerce" : "neutral");
 /**
  * The fields to show, in the fixed section order and by priority within each: every field the schema has on the page
  * (an empty one reads "not found"), or, with `limit`, only the top `limit` fields that have a value (a card).

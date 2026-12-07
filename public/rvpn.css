@@ -191,3 +191,17 @@ a.rvpn-node:focus-visible rect { stroke: var(--md-sys-color-primary); stroke-wid
 .rvpn-pic.portrait { aspect-ratio: 1; object-position: top; }
 .rvpn-pic.avatar { display: inline-block; width: 32px; aspect-ratio: 1; border-radius: 50%; vertical-align: middle; margin-inline-end: var(--space-2); object-position: top; }
 .rvpn-pic.avatar.logo { padding: 2px; }
+
+/* Batch 32 item G: relationship colors. Not party red or blue; each passes 3:1 on the surface in light and dark.
+   Color never stands alone: chips carry a glyph and words, and the list beside the web says every tie. */
+.rvpn-relchip, .rvpn-tie { --rel: var(--md-sys-color-on-surface-variant); }
+.coop, .rel-coop { --rel: light-dark(#1b7a4f, #4cc38a); }
+.conflict, .rel-conflict { --rel: light-dark(#a15c00, #f0a030); }
+.coerce, .rel-coerce { --rel: light-dark(#7a3fb0, #c39af0); }
+.rvpn-relchip { display: inline-flex; align-items: center; gap: var(--space-1); width: fit-content; margin: var(--space-1) 0; padding: 0 var(--space-2);
+  border: 1px solid var(--rel); border-left-width: 4px; border-radius: var(--md-sys-shape-corner-small); color: var(--md-sys-color-on-surface); font-size: .875rem; line-height: 1.5rem; }
+.rvpn-relchip.strong { border-left-width: 6px; }
+.rvpn-tie[class*="rel-"] { stroke: var(--rel); stroke-opacity: .7; }
+.rvpn-tie.strong { stroke-width: 3; stroke-opacity: 1; }
+.rvpn-relkey { margin: var(--space-3) 0; }
+.rvpn-relkey .rvpn-key { margin-top: var(--space-1); }

@@ -4,7 +4,7 @@
 // ties are listed in words beside each drawing.
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { systemUrl, type Lang } from "./data";
+import { relClass, relOf, systemUrl, type Lang } from "./data";
 import { words } from "./words";
 import { tabOrder, type Drawing, type Line, type Node } from "./weblayout";
 
@@ -20,13 +20,15 @@ export const KIND_ICON: Record<string, ReactNode> = {
 const KINDS = ["person", "party", "organization", "group", "place", "source"] as const;
 const TYPES = ["allied", "opposed", "criticizes", "funds", "member"] as const;
 
+// Batch 32 item G: a tie between a pair with a derived relationship takes its color (the list beside it says it in words).
+const rel = (l: Line) => { const r = l.from && l.to ? relOf(l.from, l.to) : null; return r ? ` rel-${relClass(r.l)}${r.n >= 6 ? " strong" : ""}` : ""; };
 function Tie({ l }: { l: Line }) {
   const len = Math.hypot(l.x2 - l.x1, l.y2 - l.y1) || 1, ux = (l.x2 - l.x1) / len, uy = (l.y2 - l.y1) / len;
   // Member of / part of: two thin strokes 3px apart, no arrow.
   if (l.type === "member") return <>{[-1.5, 1.5].map((o) => <line key={o} className="rvpn-tie member" x1={l.x1 - uy * o} y1={l.y1 + ux * o} x2={l.x2 - uy * o} y2={l.y2 + ux * o} />)}</>;
   // The arrowhead sits at the system acted on; the line stops at its base.
   const bx = l.x2 - ux * 9, by = l.y2 - uy * 9;
-  return <><line className={`rvpn-tie ${l.type}`} x1={l.x1} y1={l.y1} x2={bx} y2={by} /><path className="rvpn-arrow" d={`M${l.x2} ${l.y2}L${bx - uy * 4.5} ${by + ux * 4.5}L${bx + uy * 4.5} ${by - ux * 4.5}Z`} /></>;
+  return <><line className={`rvpn-tie ${l.type}${rel(l)}`} x1={l.x1} y1={l.y1} x2={bx} y2={by} /><path className="rvpn-arrow" d={`M${l.x2} ${l.y2}L${bx - uy * 4.5} ${by + ux * 4.5}L${bx + uy * 4.5} ${by - ux * 4.5}Z`} /></>;
 }
 // A name wraps across tspans; the zero-size space between them keeps it one name ("Catherine Blakespear") for assistive tech.
 function Box({ n }: { n: Node }) {
