@@ -30,17 +30,21 @@ test("rvp site: the news is the home, pages name this host, and nothing points b
   expect(await page.evaluate(() => (window as unknown as { __same?: boolean }).__same === true)).toBe(true);
   // The test is on this host (docs/adr/0007). With accounts built, so are the terms; without, the privacy page is rodmjay.com's.
   await expect(page.locator(".rvpn-links a", { hasText: "Take the test" })).toHaveAttribute("href", "/test/");
-  await expect(page.locator(".rvpn-foot a")).toHaveAttribute("href", ACCOUNTS ? "/terms/" : "https://rodmjay.com/privacy/");
+  await expect(page.locator(".rvpn-foot p:last-of-type a")).toHaveAttribute("href", ACCOUNTS ? "/terms/" : "https://rodmjay.com/privacy/");
   expect(await page.locator('a[href^="/rvp"], a[href^="/es/rvp"]').count()).toBe(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
 test("rvp site: Spanish keeps the same page, and a missing page is a 404 in the product's look", async ({ page }) => {
   await go(page, "/systems/?s=gavin-newsom");
+  // The feed (Rod 12/9): a visible footer link and the page's own <link rel="alternate"> in each language.
+  await expect(page.locator(".rvpn-foot a", { hasText: "RSS feed" })).toHaveAttribute("href", "/feed.xml");
+  await expect(page.locator('head link[rel="alternate"][type="application/rss+xml"]')).toHaveAttribute("href", "https://rvp.squared.pro/feed.xml");
   await page.locator(".rvpn-bar select").selectOption("es");
   await expect(page).toHaveURL(/\/es\/systems\/\?s=gavin-newsom$/);
   await expect(page.locator("html")).toHaveAttribute("lang", "es-419");
-  await expect(page.locator(".rvpn-foot a")).toHaveAttribute("href", ACCOUNTS ? "/es/terms/" : "https://rodmjay.com/privacy/es/");
+  await expect(page.locator(".rvpn-foot a", { hasText: "Canal RSS" })).toHaveAttribute("href", "/es/feed.xml");
+  await expect(page.locator(".rvpn-foot p:last-of-type a")).toHaveAttribute("href", ACCOUNTS ? "/es/terms/" : "https://rodmjay.com/privacy/es/");
   const res = await go(page, "/rvp/");
   expect(res?.status()).toBe(404);
   await expect(page.locator("h1").first()).toHaveText("Page not found");
