@@ -38,7 +38,7 @@ export function Home({ lang }: { lang: Lang }) {
   const projects = [
     // The recipe sites, off-site (Rod 12/2: add Shirl's Dijon and Sazonera, take Discover SLC off the list).
     { key: "shirls", href: "https://shirlsdijon.com", external: true, mark: <span className="home-mark"><img src="/img/marks/shirls.png" width={48} height={48} alt="" /></span> },
-    { key: "sazonera", href: "https://sazonera.com", external: true, mark: mark("/img/marks/sazonera-light.svg", "/img/marks/sazonera-dark.svg") },
+    { key: "sazonera", href: "https://sazonera.com", external: true, mark: <span className="home-mark"><img src="/img/marks/sazonera.png" width={48} height={48} alt="" /></span> },
     // RVP System (Rod 12/5), live on its own host.
     { key: "rvp", href: "https://rvp.squared.pro/", external: true, mark: <span className="home-mark"><img src="/img/marks/rvp.svg" width={48} height={48} alt="" /></span> },
     // Coming soon, off-site (Rod 11/27 via EA; Business Executive cleared the URLs). No sign-up, no pricing, no availability claim.
