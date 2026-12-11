@@ -632,6 +632,10 @@
         "name": "Sazonera",
         "line": "Cocina latina de casa."
       },
+      "supswipe": {
+        "name": "SupSwipe",
+        "line": "Deslice recetas y guarde las que le gusten."
+      },
       "rvp": {
         "name": "RVP System",
         "line": "Las noticias vistas desde recursos, valores y procesos."

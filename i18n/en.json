@@ -632,6 +632,10 @@
         "name": "Sazonera",
         "line": "Latin home cooking."
       },
+      "supswipe": {
+        "name": "SupSwipe",
+        "line": "Swipe through recipes and keep the ones you like."
+      },
       "rvp": {
         "name": "RVP System",
         "line": "The news read through resources, values and processes."
