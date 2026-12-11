@@ -37,6 +37,7 @@ export function Home({ lang }: { lang: Lang }) {
   // Live projects only, in Designer's order (a project behind an off flag is left out, never "coming soon").
   const projects = [
     { key: "supswipe", href: "https://supswipe.com", external: true, mark: <span className="home-mark"><img src="/img/marks/supswipe.svg" width={48} height={48} alt="" /></span> },
+    { key: "should", href: lang === "en" ? "/should/" : "/should/?lang=es", external: true, mark: <span className="home-mark"><img src="/img/marks/should.svg" width={48} height={48} alt="" /></span> },
     // The recipe sites, off-site (Rod 12/2: add Shirl's Dijon and Sazonera, take Discover SLC off the list).
     { key: "shirls", href: "https://shirlsdijon.com", external: true, mark: <span className="home-mark"><img src="/img/marks/shirls.png" width={48} height={48} alt="" /></span> },
     { key: "sazonera", href: "https://sazonera.com", external: true, mark: <span className="home-mark"><img src="/img/marks/sazonera.png" width={48} height={48} alt="" /></span> },
@@ -46,7 +47,7 @@ export function Home({ lang }: { lang: Lang }) {
     { key: "agencypro", href: "https://agency.squared.pro", external: true, mark: <span className="home-mark"><img src="/img/agencypro-icon.svg" width={48} height={48} alt="" /></span> },
     { key: "privacy", href: "https://privacy.squared.pro", external: true, mark: <span className="home-mark"><img src="/img/privacy-icon.svg" width={48} height={48} alt="" /></span> },
     { key: "blog", href: `${home}blog/`, mark: <span className="home-tile"><img src="/favicon.svg" width={48} height={48} alt="" /></span> },
-  ].filter(Boolean).map((x) => ({ ...(x as { key: "shirls" | "sazonera" | "supswipe" | "rvp" | "agencypro" | "privacy" | "blog"; href: string; external?: boolean; mark: React.ReactNode }), ...h.projects[(x as { key: string }).key] }));
+  ].filter(Boolean).map((x) => ({ ...(x as { key: "shirls" | "sazonera" | "supswipe" | "should" | "rvp" | "agencypro" | "privacy" | "blog"; href: string; external?: boolean; mark: React.ReactNode }), ...h.projects[(x as { key: string }).key] }));
   return (
     <>
       {/* The stage (Rod 11/27; design/specs/rodmjay-home.md): the cover, the avatar straddling its bottom edge, and the name

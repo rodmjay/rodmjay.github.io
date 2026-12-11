@@ -636,6 +636,10 @@
         "name": "SupSwipe",
         "line": "Swipe through recipes and keep the ones you like."
       },
+      "should": {
+        "name": "Should",
+        "line": "Put your life goals on autopilot."
+      },
       "rvp": {
         "name": "RVP System",
         "line": "The news read through resources, values and processes."

@@ -636,6 +636,10 @@
         "name": "SupSwipe",
         "line": "Deslice recetas y guarde las que le gusten."
       },
+      "should": {
+        "name": "Should",
+        "line": "Ponga sus metas de vida en piloto automático."
+      },
       "rvp": {
         "name": "RVP System",
         "line": "Las noticias vistas desde recursos, valores y procesos."
