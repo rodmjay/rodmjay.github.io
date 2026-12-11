@@ -27,7 +27,7 @@ export function newsMeta(m: { lang: Lang; title: string; description: string; pa
     title: { absolute: title },
     description: m.description,
     robots: { index: false },
-    alternates: { canonical: `${ORIGIN}${m.path}`, languages: { [HTML_LANG[m.lang]]: `${ORIGIN}${m.path}`, [HTML_LANG[other]]: `${ORIGIN}${m.alt}`, "x-default": `${ORIGIN}${m.lang === "en" ? m.path : m.alt}` } },
+    alternates: { canonical: `${ORIGIN}${m.path}`, types: { "application/rss+xml": [{ url: `${ORIGIN}${BASE[m.lang]}feed.xml`, title: `${name} (RSS)` }] }, languages: { [HTML_LANG[m.lang]]: `${ORIGIN}${m.path}`, [HTML_LANG[other]]: `${ORIGIN}${m.alt}`, "x-default": `${ORIGIN}${m.lang === "en" ? m.path : m.alt}` } },
     openGraph: { siteName: name, title, description: m.description, type: "website", url: `${ORIGIN}${m.path}`, locale: m.lang === "en" ? "en_US" : "es_419",
       images: [{ url: `${ORIGIN}/brand/og${m.lang === "en" ? "" : "-es"}.png`, width: 1200, height: 630, alt: name }] },
     twitter: { card: "summary_large_image" },
@@ -55,6 +55,7 @@ export function NewsLayout({ lang, children }: { lang: Lang; children: ReactNode
         {children}
         <footer className="rvpn-foot">
           <p className="ds-title-small">{w.name}</p>
+          <p className="ds-body-medium"><a href={`${BASE[lang]}feed.xml`}>{w.feed}</a></p>
           <p className="ds-body-medium"><a href={ACCOUNTS ? `${BASE[lang]}terms/` : `${HOME}${lang === "en" ? "/privacy/" : "/privacy/es/"}`}>{ACCOUNTS ? d.rvpTerms.title : w.privacy}</a></p>
         </footer>
       </body>

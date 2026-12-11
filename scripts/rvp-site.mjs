@@ -5,7 +5,7 @@
 // Every page answers X-Robots-Tag: noindex until Compliance's review is done and Rod says to index it (DECISIONS 12/4).
 import { cpSync, readdirSync, readFileSync, rmSync, writeFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
-import { RVP_ACCOUNT_API, RVP_FEED } from "../src/lib/rvp-feed.mjs";
+import { RVP_ACCOUNT_API, RVP_FEED, rssRoutes } from "../src/lib/rvp-feed.mjs";
 
 const OUT = "out";
 // The pages (Next writes index.html and its .txt payloads at the top, in es/, systems/, story/ and test/), their code, the design
@@ -28,7 +28,10 @@ if (!/^https:\/\/[a-z0-9.-]+\/[\w/.-]+$/.test(RVP_FEED)) throw new Error(`rvp-si
 const CALLS = [RVP_FEED, ...(process.env.RVP_ACCOUNTS === "1" ? [RVP_ACCOUNT_API] : [])];
 headers["Content-Security-Policy"] = headers["Content-Security-Policy"].replace(/connect-src [^;]*/, `connect-src 'self' ${CALLS.join(" ")}`);
 if (/https?:\/\//.test(CALLS.reduce((c, u) => c.replace(u, ""), headers["Content-Security-Policy"]))) throw new Error("rvp-site: the CSP names a host other than the feed and the account function");
-writeFileSync(join(OUT, "staticwebapp.config.json"), `${JSON.stringify({ trailingSlash: "auto", responseOverrides: site.responseOverrides, globalHeaders: headers,
+// /feed.xml and /es/feed.xml send readers to the rvp-rss function (a redirect, so no CSP entry: nothing in a page calls it).
+const routes = rssRoutes();
+if (!routes.every((r) => /^https:\/\/[a-z0-9.-]+\/[\w/.-]+\?lang=(en|es)$/.test(r.redirect))) throw new Error("rvp-site: the feed redirect must be a plain https URL");
+writeFileSync(join(OUT, "staticwebapp.config.json"), `${JSON.stringify({ trailingSlash: "auto", routes, responseOverrides: site.responseOverrides, globalHeaders: headers,
   mimeTypes: { ".woff2": "font/woff2" } }, null, 2)}\n`);
 // Crawlers may fetch the pages, so they see the noindex header; there is no sitemap while the pages aren't indexed.
 writeFileSync(join(OUT, "robots.txt"), "User-agent: *\nAllow: /\n");
