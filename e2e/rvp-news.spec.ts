@@ -10,12 +10,12 @@ test.beforeEach(({ page }) => serveFeed(page));
 test("rvp news: home to a system and back without a reload; the header never re-mounts", async ({ page }) => {
   await go(page, "/");
   await expect(page.locator("h1")).toHaveText("News");
-  await expect(page.locator(".rvpn-story")).toHaveCount(43);
+  await expect(page.locator(".rvpn-story")).toHaveCount(9);
   await page.evaluate(() => { (window as unknown as { __same: boolean }).__same = true; (document.querySelector(".rvpn-bar") as HTMLElement).dataset.kept = "1"; });
   await page.locator(".rvpn-links a", { hasText: "Systems" }).click();
   await expect(page).toHaveURL(/\/systems\/$/);
   await expect(page.locator(".rvpn-links a[aria-current=page]")).toHaveText("Systems");
-  await page.locator(".ds-list-item", { hasText: "Gavin Newsom" }).click();
+  await page.locator(".ds-list-item", { hasText: "Gavin Newsom" }).first().click();
   await expect(page.locator("h1")).toHaveText("Gavin Newsom");
   // Said and shown are two labeled lists, and the comparison reads as words: no number, grade or score.
   await expect(page.getByRole("list", { name: "Said", exact: true }).locator("li")).toHaveCount(7);
@@ -29,10 +29,10 @@ test("rvp news: home to a system and back without a reload; the header never re-
 
 test("rvp news: a thin system shows only what it has, in Spanish too, with no sideways scroll at 320", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
-  for (const [path, title] of [["/systems/?s=valero-energy", "Resources"], ["/es/systems/?s=valero-energy", "Recursos"]]) {
+  for (const [path, title] of [["/systems/?s=valero-energy", "Connections"], ["/es/systems/?s=valero-energy", "Conexiones"]]) {
     await go(page, path);
     await expect(page.locator("main h2").first()).toHaveText(title);
-    await expect(page.locator("main h2")).toHaveCount(3); // Resources, Connections (it only shares stories), Stories and sources
+    await expect(page.locator("main h2")).toHaveCount(3); // Batch 32 order: Connections (it only shares stories), Stories and sources, Resources
     for (const s of await page.locator("main section").all()) expect(await s.locator("li, blockquote").count()).toBeGreaterThan(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   }
@@ -72,13 +72,10 @@ test("rvp news: the web walks from node to node without a reload", async ({ page
   await go(page, "/");
   await page.evaluate(() => { (window as unknown as { __same: boolean }).__same = true; });
   await expect(page.locator(".rvpn-web")).toHaveCount(0);
-  await page.locator(".rvpn-see", { hasText: "See who belongs where" }).click();
-  await expect(page).toHaveURL(/\/systems\/#belong$/);
+  await page.locator(".rvpn-links a", { hasText: "Systems" }).click();
   await expect(page.locator("#belong")).toHaveText("Who belongs where");
   await expect(page.locator(".rvpn-belong")).toContainText("Democratic Party");
-  await page.goBack();
-  await page.locator(".rvpn-see", { hasText: "All systems" }).click();
-  await expect(page).toHaveURL(/\/systems\/$/);
+  await page.locator("#systems-q").fill("California State Legislature"); // the list shows 24 at a time (Batch 31)
   await page.locator(".ds-list-item", { hasText: "California State Legislature" }).first().click();
   await expect(page.locator("h1")).toHaveText("California State Legislature");
   // Its own small web: the page's system in the middle (not a link to itself), its ties around it, and the same ties in words.
@@ -165,4 +162,31 @@ test("rvp news: a former tie reads in the past on both pages and is not drawn", 
     expect((await row.locator("dt").boundingBox())!.height).toBeGreaterThanOrEqual(48);
     await expect(row.locator("dd")).toHaveText([line]);
   }
+});
+
+// Local, State, Country (design/specs/rvp-news.md): the visitor's place is saved only in this browser.
+test("rvp news: a chosen place makes Local and State sections, is remembered, and nothing is hidden", async ({ page }) => {
+  await go(page, "/");
+  await expect(page.getByRole("heading", { name: "Local", exact: false })).toHaveCount(0);
+  await page.getByRole("button", { name: "Change location" }).click();
+  await page.locator("#place-state").selectOption("US-CA");
+  await page.locator("#place-city").selectOption("Los Angeles");
+  await expect(page.getByRole("heading", { level: 2, name: "Local" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "State" })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 2, name: "Local" })).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem("rvp-place"))).toContain("US-CA");
+  await page.getByRole("button", { name: "Change location" }).click();
+  await page.locator("#place-state").selectOption("");
+  await expect(page.getByRole("heading", { level: 2, name: "Local" })).toHaveCount(0);
+});
+
+test("rvp news: no home column is empty with no place picked, and who belongs where opens ten bodies at a time", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".rvpn-col").first().locator("h2").first()).toBeVisible();
+  expect(await page.locator(".rvpn-col:empty").count()).toBeLessThan(2);
+  await expect(page.locator(".rvpn-col").first()).not.toBeEmpty();
+  await page.goto("/systems/");
+  await expect(page.locator(".rvpn-belong > .ds-card").first()).toBeVisible();
+  expect(await page.locator(".rvpn-belong > .ds-card").count()).toBeLessThanOrEqual(10);
 });

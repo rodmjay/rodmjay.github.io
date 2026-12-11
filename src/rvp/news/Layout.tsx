@@ -51,7 +51,7 @@ export function NewsLayout({ lang, children }: { lang: Lang; children: ReactNode
       <body className="ds rvpn">
         <a className="rvpn-skip" href="#main">{d.nav.skip}</a>
         <Header lang={lang} base={BASE} test={TEST[lang]} account={ACCOUNTS ? `${BASE[lang]}account/` : null}
-          w={{ name: w.name, home: w.home, label: w.label, news: w.news, systems: w.systems, test: w.test, testShort: w.testShort, account: w.account, language: d.nav.language }} />
+          w={{ name: w.name, home: w.home, label: w.label, news: w.news, systems: w.systems, test: w.test, testShort: w.testShort, account: w.account, language: d.nav.language, searchLabel: w.searchLabel, searchPlaceholder: w.searchPlaceholder }} />
         {children}
         <footer className="rvpn-foot">
           <p className="ds-title-small">{w.name}</p>
@@ -65,3 +65,4 @@ export function NewsLayout({ lang, children }: { lang: Lang; children: ReactNode
 // A system has no built page of its own (one page serves them all), so its tab title is set in the browser (Pages.tsx).
 export const homeMeta = (lang: Lang) => newsMeta({ lang, title: words(lang).news, description: words(lang).newsLede, path: newsUrl(lang), alt: newsUrl(lang === "en" ? "es" : "en") });
 export const indexMeta = (lang: Lang) => newsMeta({ lang, title: words(lang).systems, description: words(lang).systemsDescription, path: newsUrl(lang, "systems"), alt: newsUrl(lang === "en" ? "es" : "en", "systems") });
+export const storyMeta = (lang: Lang) => newsMeta({ lang, title: words(lang).story, description: words(lang).storyDescription, path: newsUrl(lang, "story"), alt: newsUrl(lang === "en" ? "es" : "en", "story") });

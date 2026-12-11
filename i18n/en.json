@@ -632,6 +632,10 @@
         "name": "Sazonera",
         "line": "Latin home cooking."
       },
+      "supswipe": {
+        "name": "SupSwipe",
+        "line": "Swipe through recipes and keep the ones you like."
+      },
       "rvp": {
         "name": "RVP System",
         "line": "The news read through resources, values and processes."
@@ -657,6 +661,14 @@
     "motionNameOff": "Motion: off"
   },
   "rvpNews": {
+    "follow": "Follow",
+    "following": "Following",
+    "signInToFollow": "Sign in to follow",
+    "followSoon": "Following opens soon.",
+    "secFollowing": "From what you follow",
+    "followEmpty": "Follow a system to see its news here.",
+    "followBrowse": "See all systems",
+    "followError": "That didn't save. Try again.",
     "name": "RVP System",
     "home": "RVP System, news",
     "label": "Sections",
@@ -671,7 +683,13 @@
     "inN": "In {n} stories",
     "docNotFound": "Not found",
     "docChecked": "{source}, checked {date}",
-    "units": { "seats": "seats", "years": "years", "Republican": "Republicans", "Democrat": "Democrats", "Independent": "independents" },
+    "units": {
+      "seats": "seats",
+      "years": "years",
+      "Republican": "Republicans",
+      "Democrat": "Democrats",
+      "Independent": "independents"
+    },
     "showed": "What it showed",
     "role": {
       "principal": "Who acted",
@@ -738,6 +756,7 @@
       "member": "{a} was a member of {b} until {date}.",
       "part_of": "{a} was part of {b} until {date}."
     },
+    "glance": "At a glance",
     "connections": "Connections",
     "connectionsSub": "Who it is connected to",
     "homeConnections": "Each system's page shows who it is connected to.",
@@ -747,6 +766,15 @@
     "belongLede": "Parties and bodies, and who this site records in them.",
     "partOf": "Part of {name}.",
     "wasPartOf": "Was part of {name} until {date}.",
+    "roles": {
+      "ceo": "CEO",
+      "chair": "chair",
+      "board_member": "board member",
+      "head_of_state": "head of state",
+      "head_of_government": "head of government",
+      "central_bank_governor": "central bank governor",
+      "minister": "minister"
+    },
     "noParty": "No party recorded here",
     "formerMembers": "Former members",
     "until": ", until {date}",
@@ -754,6 +782,17 @@
     "sameStories": "In the same stories",
     "same1": "In the same story",
     "sameN": "In {n} of the same stories",
+    "rel": {
+      "cooperates_with": "Cooperates with",
+      "conflicts_with": "Conflicts with",
+      "coerces": "Coerces",
+      "is_coerced_by": "Is coerced by",
+      "mixed": "Mixed",
+      "unclear": "Unclear"
+    },
+    "relCount": "{k} of {n} interactions",
+    "relSince": "since {date}",
+    "relKey": "Relationship, worked out from their interactions",
     "key": {
       "allied": "Backed",
       "opposed": "Opposed",
@@ -787,13 +826,61 @@
     "loadError": "The news could not be loaded.",
     "retry": "Try again",
     "orderedMine": "Stories closest to your result come first. Every story is still here.",
+    "forYou": "For you",
+    "placeTitle": "Your place",
+    "placeState": "State",
+    "placeNone": "Choose a state",
+    "placeCity": "City",
+    "placeAnyCity": "Any city",
+    "placeNote": "Saved only in this browser. Nothing is sent anywhere.",
+    "secLocal": "Local",
+    "secState": "State",
+    "secCountry": "Country",
+    "secOther": "Other places",
+    "moreStories": "More ({n} left)",
     "orderedNewest": "Newest first.",
     "showNewest": "Show newest first",
+    "sortLabel": "Sort by",
+    "sortPower": "Power",
+    "sortMine": "For you",
+    "sortRecent": "Recent",
+    "sortAz": "A to Z",
     "showMine": "Show my order",
     "account": "Account",
-    "testShort": "Test"
+    "testShort": "Test",
+    "placeChange": "Change location",
+    "inviteText": "Take the test to put the stories closest to your values first.",
+    "jumpLabel": "Sections",
+    "story": "Story",
+    "photo": "Photo",
+    "outletsN": "{n} outlets",
+    "happened": "What happened",
+    "facts": "The facts",
+    "factsSub": "Each fact once, with the articles that report it. Where articles differ, each version is listed.",
+    "sourceList": "Sources",
+    "storyDescription": "One news story, with every outlet that reported it.",
+    "searchLabel": "Search systems and stories",
+    "searchPlaceholder": "Search people, groups, places",
+    "searchButton": "Search",
+    "trending": "Trending",
+    "trendingSub": "In the most stories this week, rising fastest first.",
+    "added": "Recently added",
+    "addedSub": "Newest in the news.",
+    "loadMore": "Load more",
+    "kindFilter": "Kind",
+    "stateFilter": "State",
+    "anyState": "Any state",
+    "clearFilters": "Clear",
+    "noMatch": "Nothing matches. Try fewer letters or another spelling.",
+    "storiesFound": "Stories",
+    "shownOf": "{n} of {total}"
   },
   "rvpAccount": {
+    "signupClosed": "Sign-up isn't open yet, so no email or code will arrive for a new account. It opens soon.",
+    "interestsTitle": "Following",
+    "interestsNone": "You don't follow anything yet. Open any system and tap Follow.",
+    "interestsBrowse": "See all systems",
+    "unfollow": "Unfollow {name}",
     "saveTitle": "Keep this result",
     "saveLede": "Nothing from the test has been saved. If you want to keep this result, make an account with your email. The result is saved to it when you type the code we send.",
     "signinTitle": "Sign in",
@@ -852,12 +939,20 @@
     "backToNews": "Back to the news",
     "freshTitle": "Confirm it's you",
     "networkError": "We couldn't reach your account. Check your connection and try again.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "ageLabel": "I'm 18 or older.",
+    "errAge": "Confirm you're 18 or older to make an account."
   },
   "rvpTerms": {
     "title": "Terms and privacy",
     "updated": "Last updated December 5, 2026.",
     "sections": [
+      {
+        "h": "Who runs RVP System",
+        "p": [
+          "RVP System is run by Pro Squared Holdings LLC."
+        ]
+      },
       {
         "h": "What the test is",
         "p": [
@@ -877,6 +972,12 @@
         ]
       },
       {
+        "h": "Who can make an account",
+        "p": [
+          "Anyone can take the test. Accounts are for people 18 or older, and you confirm your age when you make one."
+        ]
+      },
+      {
         "h": "What your result is used for",
         "p": [
           "We use your latest result only to order the stories on the news page, so the ones closest to what you value come first. Every story is still shown. The ordering happens in your browser, so we don't learn which stories you read. We don't sell your data, show you ads or share your result with anyone."
@@ -891,7 +992,7 @@
       {
         "h": "Contact",
         "p": [
-          "Questions about these terms or your data: admin@squared.pro."
+          "Questions about these terms or your data: privacy@squared.pro."
         ]
       }
     ],

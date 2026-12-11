@@ -9,10 +9,11 @@
 /* The bar is the mark's ink tile in both themes (Rod 12/5, design/specs/rvp-news.md): inside it the roles are remapped to the
    mark's own ink and paper, so the links, the wordmark and the language menu need no colors of their own. */
 .rvpn-bar { --md-sys-color-surface: #1b1b21; --md-sys-color-on-surface: #fbf8ff; --md-sys-color-on-surface-variant: #c8c5d0;
-  --md-sys-color-outline: #7a7885; --md-sys-color-primary: #57d6f5;
+  --md-sys-color-outline: #7a7885; --md-sys-color-primary: #abb3ff;
   display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-6); min-height: 64px; padding: 0 var(--gutter);
   background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); color-scheme: dark; }
 .rvpn-lang { order: 2; }
+.rvpn-lang select { min-height: 40px; }
 .rvpn-brand { display: inline-flex; align-items: center; gap: var(--space-3); min-height: 48px; margin-right: auto; text-decoration: none; color: var(--md-sys-color-on-surface);
   font: 700 var(--md-sys-typescale-title-large-size)/1 var(--md-ref-typeface-brand, var(--md-ref-typeface-plain)); }
 /* 320px: a smaller mark keeps the name and the language menu on one row. */
@@ -23,6 +24,13 @@
 .rvpn-links a:hover { color: var(--md-sys-color-on-surface); }
 .rvpn-links a[aria-current="page"] { color: var(--md-sys-color-on-surface); border-bottom-color: var(--md-sys-color-primary); }
 @media (min-width: 600px) { .rvpn-links { order: 1; flex-basis: auto; margin-inline: 0; gap: var(--space-2); } }
+/* Search (Batch 31): beside the language menu from 600px, its own full row under the links below that. 48px tall for touch. */
+.rvpn-search { order: 2; flex: 0 1 16rem; }
+.rvpn-search input { width: 100%; min-height: 40px; padding: 0 var(--space-3); border: 1px solid var(--md-sys-color-outline); border-radius: var(--md-sys-shape-corner-full, 999px);
+  background: transparent; color: var(--md-sys-color-on-surface); font: inherit; }
+.rvpn-search input::placeholder { color: var(--md-sys-color-on-surface-variant); }
+.rvpn-search input:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: 2px; }
+@media (max-width: 599px) { .rvpn-search { order: 4; flex-basis: 100%; padding-bottom: var(--space-2); } .rvpn-search input { min-height: 44px; } }
 /* Under 600px the links stay on one row (Designer 12/6): label-large 14px, 8px sides, and "Test" for the test link. */
 .rvpn-short { display: none; }
 @media (max-width: 599px) {
@@ -38,7 +46,7 @@
 .rvpn-page :is(h1, h2, h3, p, dl, dd, figure, blockquote) { margin: 0; }
 .rvpn-page a { color: var(--md-sys-color-primary); text-underline-offset: 3px; }
 /* A filled button in the page (the 404) keeps its own label color, not the link color. */
-.rvpn-page a.ds-btn:not(.tonal) { color: var(--md-sys-color-on-primary); }
+.rvpn-page a.ds-btn:not(.tonal, .outlined, .text) { color: var(--md-sys-color-on-primary); }
 .rvpn-page .ds-btn { min-height: 48px; }
 .rvpn-page .ds-list-item.interactive { color: inherit; }
 .rvpn-sub { margin-top: var(--space-1); }
@@ -106,7 +114,14 @@ a.rvpn-node:focus-visible rect { stroke: var(--md-sys-color-primary); stroke-wid
 .rvpn-belong .rvpn-roles > div { display: block; }
 .rvpn-belong dt { display: flex; align-items: center; min-height: 48px; }
 .rvpn-belong dt a { display: inline-flex; align-items: center; min-height: 48px; padding-block: 0; }
-.rvpn-belong p.rvpn-rel { line-height: 2rem; }
+/* Name links in a card are 40px targets on 2rem lines, and the first of them sits close under the body's name (Designer 12/7). */
+.rvpn-belong :is(dd, p.rvpn-rel) { line-height: 2rem; }
+.rvpn-belong :is(dd, p) a { padding-block: 0.6875rem; }
+.rvpn-belong > .ds-card { gap: 0; }
+.rvpn-belong h3 a { align-items: flex-end; }
+.rvpn-syshead h1 + p { margin-top: var(--space-3); }
+.rvpn-filters .ds-field { max-width: 20rem; }
+.rvp-index > h2 { margin-top: var(--space-8); }
 
 /* The test (src/rvp, docs/adr/0007), moved from rodmjay.com's site.css on 12/5: the stage keeps its height while the browser-only parts load. */
 .rvp-page { --container: 40rem; }
@@ -147,3 +162,57 @@ a.rvpn-node:focus-visible rect { stroke: var(--md-sys-color-primary); stroke-wid
 .rvp-need { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-2) 0 0; }
 .rvp-qa fieldset:focus { outline: none; }
 .rvp-qa fieldset:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: 4px; }
+
+/* The news home (approved mockup 12/5): a 1040px page, a place strip, jump chips, and Local + State beside Country. */
+.rvpn-page.home { --container: 65rem; }
+.rvpn-place { display: grid; gap: var(--space-3); background: var(--md-sys-color-surface-container); border-radius: var(--md-sys-shape-corner-medium); padding: var(--space-3) var(--space-4); }
+.rvpn-page > .rvpn-place { margin-top: var(--space-4); }
+.rvpn-place-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.rvpn-place-fields { display: flex; flex-wrap: wrap; gap: var(--space-4); }
+.rvpn-place-fields[hidden] { display: none; }
+.rvpn-place-fields .ds-field { flex: 1 1 14rem; max-width: 22rem; }
+.rvpn-invite { background: var(--md-sys-color-tertiary-container); color: var(--md-sys-color-on-tertiary-container); border-radius: var(--md-sys-shape-corner-medium); padding: var(--space-3) var(--space-4); }
+.rvpn-page .rvpn-invite a { color: inherit; font-weight: 600; }
+.rvpn-jump { display: flex; gap: var(--space-2); overflow-x: auto; padding-block: var(--space-1); }
+.rvpn-jump .ds-chip { flex: none; text-decoration: none; min-height: 40px; }
+.rvpn-grid { display: grid; gap: var(--space-8); }
+.rvpn-col { display: grid; gap: var(--space-8); align-content: start; }
+@media (min-width: 880px) { .rvpn-grid { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); } }
+.rvpn-section { display: grid; gap: var(--space-3); scroll-margin-top: var(--space-6); }
+.rvpn-shead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-3); border-bottom: 3px solid var(--md-sys-color-primary); padding-bottom: var(--space-2); }
+.rvpn-lead { background: var(--md-sys-color-surface-container-lowest); padding: var(--space-4); display: grid; gap: var(--space-2); }
+.rvpn-who { font: var(--md-sys-typescale-body-medium); color: var(--md-sys-color-on-surface-variant); }
+.rvpn-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+.rvpn-order { max-width: none; }
+.rvpn-more { justify-self: start; min-height: 48px; }
+.rvpn-page  .rvpn-lead h3 a { text-decoration: none; }
+.rvpn-page  .rvpn-lead h3 a:hover { text-decoration: underline; }
+
+/* Batch 30 pictures: fixed frames so cards never jump; logos sit whole on a plain ground. */
+.rvpn-fig { margin: 0; display: grid; gap: var(--space-1); }
+.rvpn-pic { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--md-sys-shape-corner-medium, 12px); background: var(--md-sys-color-surface-container); }
+.rvpn-pic.logo { object-fit: contain; padding: var(--space-2); box-sizing: border-box; }
+.rvpn-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: var(--space-3); }
+.rvpn-tile { font-size: var(--md-sys-typescale-title-medium-size); overflow-wrap: anywhere; }
+.rvpn-syshead { display: flex; gap: var(--space-4); align-items: center; }
+.rvpn-fig.portrait { flex: none; width: 120px; }
+.rvpn-pic.portrait { aspect-ratio: 1; object-position: top; }
+.rvpn-pic.avatar { display: inline-block; width: 32px; aspect-ratio: 1; border-radius: 50%; vertical-align: middle; margin-inline-end: var(--space-2); object-position: top; }
+.rvpn-pic.avatar.logo { padding: 2px; }
+
+/* Batch 32 item G: relationship colors. Not party red or blue; each passes 3:1 on the surface in light and dark.
+   Color never stands alone: chips carry a glyph and words, and the list beside the web says every tie. */
+.rvpn-relchip, .rvpn-tie { --rel: var(--md-sys-color-on-surface-variant); }
+.coop, .rel-coop { --rel: light-dark(#1b7a4f, #4cc38a); }
+.conflict, .rel-conflict { --rel: light-dark(#a15c00, #f0a030); }
+.coerce, .rel-coerce { --rel: light-dark(#7a3fb0, #c39af0); }
+.rvpn-relchip { display: inline-flex; align-items: center; gap: var(--space-1); width: fit-content; margin: var(--space-1) 0; padding: 0 var(--space-2);
+  border: 1px solid var(--rel); border-left-width: 4px; border-radius: var(--md-sys-shape-corner-small); color: var(--md-sys-color-on-surface); font-size: .875rem; line-height: 1.5rem; }
+.rvpn-relchip.strong { border-left-width: 6px; }
+.rvpn-tie[class*="rel-"] { stroke: var(--rel); stroke-opacity: .7; }
+.rvpn-tie.strong { stroke-width: 3; stroke-opacity: 1; }
+.rvpn-relkey { margin: var(--space-3) 0; }
+.rvpn-relkey .rvpn-key { margin-top: var(--space-1); }
+
+/* Footnote numbers: a bigger tap area with no change to the text. */
+.rvpn-page sup a { padding: 6px; margin: 0 -6px; }

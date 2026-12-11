@@ -9,6 +9,8 @@ import { archetypeByKey, rvpUrl } from "../data";
 import { deleteAccount, emailOk, exportAccount, fill, getSession, isMe, me, requestCode, signOut, SESSION_EVENT, type Lang, type Me } from "./api";
 import { CodeStep } from "./CodeStep";
 import { BusyButton, ErrorLine, type S } from "./ui";
+import { SIGNUP } from "./flag";
+import { Interests } from "./Follow";
 
 type View = "loading" | "signin" | "code" | "home" | "fresh" | "deleted" | "offline";
 
@@ -97,6 +99,7 @@ export function Account({ lang, s }: { lang: Lang; s: S }) {
         {view === "signin" ? (
           <form className="acct-form" noValidate onSubmit={askCode}>
             <p className="ds-body-large">{s.signinLine}</p>
+            {!SIGNUP && <div className="ds-banner" role="status"><p>{s.signupClosed}</p></div>}
             <div className="ds-field">
               <label htmlFor="acct-email">{s.email}</label>
               <input className="ds-input" id="acct-email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)}
@@ -141,6 +144,7 @@ export function Account({ lang, s }: { lang: Lang; s: S }) {
         ) : <p className="ds-body-large">{s.noResults} <Link href={rvpUrl(lang, "take")}>{s.takeTest}</Link></p>}
         <p className="ds-body-medium ds-variant">{s.usedFor}</p>
       </section>
+      <Interests lang={lang} s={s} />
       <section aria-labelledby="acct-data">
         <h2 className="ds-title-large" id="acct-data">{s.dataTitle}</h2>
         <p><button type="button" className="ds-btn outlined" onClick={() => void download()}>{s.download}</button></p>

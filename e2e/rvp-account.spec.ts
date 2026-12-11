@@ -43,6 +43,11 @@ test("rvp account: the result page sends nothing until a code is asked for, and 
   expect(sent).toEqual([]);
   await page.waitForTimeout(3000); // the form drops sends under 3 seconds (bots)
   await page.getByLabel("Email").fill("sam@example.test");
+  // Accounts are 18+ (Rod 12/5): without the box, nothing is sent.
+  await page.getByRole("button", { name: "Email me a code" }).click();
+  await expect(page.getByText("Confirm you're 18 or older to make an account.")).toBeVisible();
+  expect(sent).toEqual([]);
+  await page.getByLabel("I'm 18 or older.").check();
   await page.getByRole("button", { name: "Email me a code" }).click();
   await expect(page.getByLabel("8-digit code")).toBeVisible();
   expect(sent.map((x) => x.action)).toEqual(["start"]);
@@ -89,25 +94,32 @@ test("rvp account: an old sign-in asks for a fresh code before deleting", async 
 
 test("rvp account: signed in, stories that match come first; every story stays; newest first is one tap", async ({ page }) => {
   const feed = fixture();
-  const first = feed.db.sources[feed.db.sources.length - 1].id;
+  // The Country section is the first one shown with no place chosen; the match is the story newest-first puts last in it.
+  await serveFeed(page, feed);
+  await go(page, "/");
+  await expect(page.locator('[aria-labelledby="sec-country"] h3 a').first()).toBeVisible();
+  // A headline opens its story page (Batch 29); with no stories in the feed a story's id is its one article's id.
+  const ids = await page.locator('[aria-labelledby="sec-country"] h3 a').evaluateAll((a) => a.map((x) => new URL((x as HTMLAnchorElement).href).searchParams.get("id")));
+  const first = feed.db.sources.find((s) => s.id === ids[ids.length - 1])!.id;
   for (const s of feed.db.sources) s.terms = s.id === first ? ["housing"] : [];
   feed.facets = [{ facet: "V.Pragmatic", term: "housing", weight: 1 }];
+  await page.unrouteAll();
   await serveFeed(page, feed);
   await signIn(page);
   await account(page);
   await go(page, "/");
   const n = await page.locator(".rvpn-story").count();
   await expect(page.locator(".rvpn-order")).toContainText("come first");
-  const top = await page.locator(".rvpn-story h2 a").first().getAttribute("href");
-  expect(top).toBe(feed.db.sources.find((s) => s.id === first)!.url);
+  const top = await page.locator(".rvpn-story h3 a").first().getAttribute("href");
+  expect(top).toBe(`/story/?id=${first}`);
   await page.getByRole("button", { name: "Show newest first" }).click();
-  expect(await page.locator(".rvpn-story h2 a").first().getAttribute("href")).not.toBe(top);
+  expect(await page.locator(".rvpn-story h3 a").first().getAttribute("href")).not.toBe(top);
   expect(await page.locator(".rvpn-story").count()).toBe(n);
 });
 
 test("rvp account: terms name no person and say what the test is, what's kept and what it's for", async ({ page }) => {
-  for (const [path, lines] of [["/terms/", ["hasn't been validated and isn't a scientific instrument", "Nothing is saved unless you make an account", "order the stories", "delete your account"]],
-    ["/es/terms/", ["No está validado ni es un instrumento científico", "No se guarda nada si no crea una cuenta", "ordenar las noticias", "eliminar su cuenta"]]] as const) {
+  for (const [path, lines] of [["/terms/", ["Pro Squared Holdings LLC", "18 or older", "privacy@squared.pro", "hasn't been validated and isn't a scientific instrument", "Nothing is saved unless you make an account", "order the stories", "delete your account"]],
+    ["/es/terms/", ["Pro Squared Holdings LLC", "18 años o más", "privacy@squared.pro", "No está validado ni es un instrumento científico", "No se guarda nada si no crea una cuenta", "ordenar las noticias", "eliminar su cuenta"]]] as const) {
     await page.goto(path);
     const text = await page.locator("main").innerText();
     for (const l of lines) expect(text, path).toContain(l);

@@ -632,6 +632,10 @@
         "name": "Sazonera",
         "line": "Cocina latina de casa."
       },
+      "supswipe": {
+        "name": "SupSwipe",
+        "line": "Deslice recetas y guarde las que le gusten."
+      },
       "rvp": {
         "name": "RVP System",
         "line": "Las noticias vistas desde recursos, valores y procesos."
@@ -657,6 +661,14 @@
     "motionNameOff": "Movimiento: desactivado"
   },
   "rvpNews": {
+    "follow": "Seguir",
+    "following": "Siguiendo",
+    "signInToFollow": "Inicie sesión para seguir",
+    "followSoon": "Pronto podrá seguir sistemas.",
+    "secFollowing": "De lo que sigue",
+    "followEmpty": "Siga un sistema para ver sus noticias aquí.",
+    "followBrowse": "Ver todos los sistemas",
+    "followError": "No se guardó. Inténtelo de nuevo.",
     "name": "RVP System",
     "home": "RVP System, noticias",
     "label": "Secciones",
@@ -671,7 +683,13 @@
     "inN": "En {n} noticias",
     "docNotFound": "No encontrado",
     "docChecked": "{source}, consultado el {date}",
-    "units": { "seats": "escaños", "years": "años", "Republican": "republicanos", "Democrat": "demócratas", "Independent": "independientes" },
+    "units": {
+      "seats": "escaños",
+      "years": "años",
+      "Republican": "republicanos",
+      "Democrat": "demócratas",
+      "Independent": "independientes"
+    },
     "showed": "Qué mostró",
     "role": {
       "principal": "Quién actuó",
@@ -738,6 +756,7 @@
       "member": "{a} fue integrante de {b} hasta el {date}.",
       "part_of": "{a} fue parte de {b} hasta el {date}."
     },
+    "glance": "De un vistazo",
     "connections": "Conexiones",
     "connectionsSub": "Con quién está relacionado",
     "homeConnections": "La página de cada sistema muestra con quién está relacionado.",
@@ -747,6 +766,15 @@
     "belongLede": "Partidos y órganos, y a quién registra este sitio en ellos.",
     "partOf": "Es parte de {name}.",
     "wasPartOf": "Fue parte de {name} hasta el {date}.",
+    "roles": {
+      "ceo": "dirección ejecutiva",
+      "chair": "presidencia",
+      "board_member": "consejo directivo",
+      "head_of_state": "jefatura de Estado",
+      "head_of_government": "jefatura de Gobierno",
+      "central_bank_governor": "gobernación del banco central",
+      "minister": "ministerio"
+    },
     "noParty": "Sin partido registrado aquí",
     "formerMembers": "Exintegrantes",
     "until": ", hasta el {date}",
@@ -754,6 +782,17 @@
     "sameStories": "En las mismas noticias",
     "same1": "En la misma noticia",
     "sameN": "En {n} noticias en común",
+    "rel": {
+      "cooperates_with": "Coopera con",
+      "conflicts_with": "En conflicto con",
+      "coerces": "Coacciona a",
+      "is_coerced_by": "Recibe coacción de",
+      "mixed": "Mixta",
+      "unclear": "Incierta"
+    },
+    "relCount": "{k} de {n} interacciones",
+    "relSince": "desde el {date}",
+    "relKey": "Relación, calculada a partir de sus interacciones",
     "key": {
       "allied": "Apoyó",
       "opposed": "Se opuso",
@@ -787,13 +826,61 @@
     "loadError": "No se pudieron cargar las noticias.",
     "retry": "Intentar de nuevo",
     "orderedMine": "Primero aparecen las noticias más afines a su resultado. Todas las noticias siguen aquí.",
+    "forYou": "Para usted",
+    "placeTitle": "Su lugar",
+    "placeState": "Estado",
+    "placeNone": "Elija un estado",
+    "placeCity": "Ciudad",
+    "placeAnyCity": "Cualquier ciudad",
+    "placeNote": "Se guarda solo en este navegador. No se envía a ningún lado.",
+    "secLocal": "Local",
+    "secState": "Estado",
+    "secCountry": "País",
+    "secOther": "Otros lugares",
+    "moreStories": "Más ({n} restantes)",
     "orderedNewest": "Las más recientes primero.",
     "showNewest": "Ver las más recientes primero",
+    "sortLabel": "Ordenar por",
+    "sortPower": "Poder",
+    "sortMine": "Para usted",
+    "sortRecent": "Recientes",
+    "sortAz": "De la A a la Z",
     "showMine": "Ordenar según mi resultado",
     "account": "Cuenta",
-    "testShort": "Prueba"
+    "testShort": "Prueba",
+    "placeChange": "Cambiar ubicación",
+    "inviteText": "Haga la prueba para ver primero las noticias más cercanas a sus valores.",
+    "jumpLabel": "Secciones",
+    "story": "Noticia",
+    "photo": "Foto",
+    "outletsN": "{n} medios",
+    "happened": "Qué pasó",
+    "facts": "Los hechos",
+    "factsSub": "Cada hecho una vez, con los artículos que lo informan. Si los artículos difieren, se muestra cada versión.",
+    "sourceList": "Fuentes",
+    "storyDescription": "Una noticia, con cada medio que la informó.",
+    "searchLabel": "Buscar sistemas e historias",
+    "searchPlaceholder": "Busca personas, grupos, lugares",
+    "searchButton": "Buscar",
+    "trending": "Tendencias",
+    "trendingSub": "En más historias esta semana; primero los que más suben.",
+    "added": "Agregados hace poco",
+    "addedSub": "Lo más nuevo en las noticias.",
+    "loadMore": "Cargar más",
+    "kindFilter": "Tipo",
+    "stateFilter": "Estado",
+    "anyState": "Cualquier estado",
+    "clearFilters": "Borrar",
+    "noMatch": "No hay resultados. Prueba con menos letras u otra ortografía.",
+    "storiesFound": "Historias",
+    "shownOf": "{n} de {total}"
   },
   "rvpAccount": {
+    "signupClosed": "El registro aún no está abierto, así que no llegará ningún correo ni código para una cuenta nueva. Abrirá pronto.",
+    "interestsTitle": "Lo que sigue",
+    "interestsNone": "Aún no sigue nada. Abra cualquier sistema y toque Seguir.",
+    "interestsBrowse": "Ver todos los sistemas",
+    "unfollow": "Dejar de seguir {name}",
     "saveTitle": "Guardar este resultado",
     "saveLede": "No se ha guardado nada del test. Si quiere guardar este resultado, cree una cuenta con su correo. El resultado se guarda cuando escriba el código que le enviaremos.",
     "signinTitle": "Iniciar sesión",
@@ -852,12 +939,20 @@
     "backToNews": "Volver a las noticias",
     "freshTitle": "Confirme que es usted",
     "networkError": "No pudimos llegar a su cuenta. Revise su conexión e inténtelo de nuevo.",
-    "retry": "Intentar de nuevo"
+    "retry": "Intentar de nuevo",
+    "ageLabel": "Tengo 18 años o más.",
+    "errAge": "Confirme que tiene 18 años o más para crear una cuenta."
   },
   "rvpTerms": {
     "title": "Términos y privacidad",
     "updated": "Última actualización: 5 de diciembre de 2026.",
     "sections": [
+      {
+        "h": "Quién opera RVP System",
+        "p": [
+          "RVP System lo opera Pro Squared Holdings LLC."
+        ]
+      },
       {
         "h": "Qué es el test",
         "p": [
@@ -877,6 +972,12 @@
         ]
       },
       {
+        "h": "Quién puede crear una cuenta",
+        "p": [
+          "Cualquier persona puede hacer el test. Las cuentas son para personas de 18 años o más, y usted confirma su edad al crear una."
+        ]
+      },
+      {
         "h": "Para qué se usa su resultado",
         "p": [
           "Usamos su resultado más reciente solo para ordenar las noticias de la página Noticias, para que primero aparezcan las más afines a lo que le importa. Todas las noticias se siguen mostrando. El orden se calcula en su navegador, así que no sabemos qué noticias lee. No vendemos sus datos ni mostramos anuncios, y su resultado no se comparte con nadie."
@@ -891,7 +992,7 @@
       {
         "h": "Contacto",
         "p": [
-          "Preguntas sobre estos términos o sus datos: admin@squared.pro."
+          "Preguntas sobre estos términos o sus datos: privacy@squared.pro."
         ]
       }
     ],

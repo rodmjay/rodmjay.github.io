@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { FORMER, STORIES, SYSTEMS, TIES, belong, connections, degree, docOf, fields, former, systemBySlug, load, onlySource, profile, type Feed } from "../src/rvp/news/data.ts";
+import { FORMER, HUBS, STORIES, SYSTEMS, TIES, belong, hubById, hubOf, hubPic, hubProfile, plain, byPower, connections, sortSystems, degree, docOf, fields, former, systemBySlug, load, layoutFor, PAGE_SECTIONS, onlySource, profile, relClass, relOf, type Feed } from "../src/rvp/news/data.ts";
 import { check, star, tabOrder } from "../src/rvp/news/weblayout.ts";
 
 const feed: Feed = JSON.parse(readFileSync(new URL("./fixtures/rvp-feed.json", import.meta.url), "utf8"));
@@ -43,7 +43,9 @@ test("connections: a drawn tie is a recorded relation or a sourced membership; s
   assert.equal(c.drawn.length, degree(newsom));
   // The 12/5 batch records Newsom criticizing his own party (2025-12-10), so that pair has two drawn ties.
   assert.deepEqual(c.drawn.find((d) => d.other.slug === "democratic-party")?.ties.map((t) => t.type), ["criticizes", "member"]);
-  assert.deepEqual(c.drawn.map((d) => d.other.name.en), c.drawn.map((d) => d.other.name.en).sort((a, b) => a.localeCompare(b)));
+  assert.deepEqual(c.drawn.map((d) => d.other.name.en), c.drawn.map((d) => d.other).sort(byPower("en")).map((o) => o.name.en));
+  // Power order: ranked systems first by rank (Democratic Party is 3rd), then by recent news.
+  assert.equal(c.drawn[0].other.slug, "democratic-party");
   assert.ok(c.shared.length > 0 && c.shared.every((x) => !c.drawn.some((d) => d.other === x.other)) && c.shared[0].n >= c.shared[c.shared.length - 1].n);
   for (const t of TIES) assert.ok(t.from !== t.to && t.story.url.startsWith("https://"), `${t.from.slug} ${t.type} ${t.to.slug}`);
   // A writer with no tie and no part in a story has no Connections section at all.
@@ -83,7 +85,7 @@ test("who belongs where: bodies with members by party, then each party's members
   {
     const senate = groups.find((g) => g.group.slug === "california-state-senate")!;
     assert.equal(senate.partOf?.slug, "california-state-legislature");
-    assert.deepEqual(senate.rows.map((r) => [r.party?.slug, r.members.map((m) => m.slug)]), [["democratic-party", ["mike-mcguire", "monique-limon"]], ["republican-party", ["brian-jones", "roger-niello"]]]);
+    assert.deepEqual(senate.rows.map((r) => [r.party?.slug, r.members.map((m) => m.slug)]), [["democratic-party", ["monique-limon", "mike-mcguire"]], ["republican-party", ["brian-jones", "roger-niello"]]]);
     assert.ok(groups.find((g) => g.group.slug === "u-s-house-of-representatives")!.rows.some((r) => r.party === null && r.members.some((m) => m.slug === "kevin-kiley")));
   }
 });
@@ -107,10 +109,10 @@ test("former ties: not drawn, not counted, read as past on both systems' pages",
       for (const wide of [false, true]) for (const l of star(s, "en", wide)?.lines ?? []) assert.ok(!(l.from === a && l.to === b));
     }
   }
-  // Kirk has only ended ties: no drawing, no count, three past rows A to Z. Turning Point USA keeps its five current ones.
+  // Kirk has only ended ties: no drawing, no count, three past rows in power order. Turning Point USA keeps its five current ones.
   const k = connections(kirk, "en");
   assert.deepEqual([degree(kirk), star(kirk, "en", true), k.drawn.length, k.former.map((d) => d.other.slug)], [0, null, 0, ["donald-trump", "gavin-newsom", "turning-point-usa"]]);
-  assert.deepEqual(connections(tpusa, "en").drawn.map((d) => d.other.slug), ["andrew-kolvet", "candace-owens", "donald-trump", "erika-kirk", "gavin-newsom"]);
+  assert.deepEqual(connections(tpusa, "en").drawn.map((d) => d.other.slug), ["donald-trump", "gavin-newsom", "andrew-kolvet", "candace-owens", "erika-kirk"]);
   // "Backed or opposed": the ended link is on both pages, after the current ones.
   assert.deepEqual([profile(kirk).links.length, profile(kirk).formerLinks.length, profile(trump).formerLinks.length], [0, 2, 1]);
   assert.deepEqual(profile(newsom).formerLinks.map((l) => [l.from, l.to, l.type, l.end]), [[kirk, newsom, "opposed", "2025-09-10"]]);
@@ -180,4 +182,112 @@ test("a schema document renders every field on the page and only filled top fiel
   // A system with only the base schema still gets its fields.
   const base = { schema: { ...d.schema, key: "system", chain: ["system"], properties: Object.fromEntries(Object.entries(d.schema.properties).filter(([, f]) => f["x-priority"] >= 100 || f["x-section"] === "identity")) }, doc: { name: { v: "X" } } };
   assert.ok(fields(base).length > 0 && fields(base, 3).every((x) => x.value));
+});
+
+test("every story lands in exactly one place section; nothing is hidden", async () => {
+  const { sectionsFor, placesIn } = await import("../src/rvp/news/place.ts");
+  const n = (p: Parameters<typeof sectionsFor>[1]) => { const s = sectionsFor(STORIES, p); return [s.local.length, s.state.length, s.country.length, s.other.length]; };
+  assert.deepEqual(n(null), [0, 0, 4, STORIES.length - 4]);
+  assert.deepEqual(n({ state: "US-CA", city: "" }), [0, 5, 4, STORIES.length - 9]);
+  assert.deepEqual(n({ state: "US-CA", city: "Los Angeles" }), [2, 3, 4, STORIES.length - 9]);
+  assert.deepEqual([...placesIn(STORIES).states].sort(), ["US-CA", "US-TX"]);
+});
+
+test("a system listed twice in one body fails the strict load (Batch 26: one row per system, roles aggregated)", () => {
+  const twice: Feed = structuredClone(feed);
+  twice.db.members.push({ ...twice.db.members[0] });
+  assert.throws(() => load(twice, true), /listed twice/);
+  load(feed, true);
+});
+
+// Rod 12/5: systems are never listed A to Z by default. Power first, unranked after by recent news; A to Z is a choice.
+test("systems sort: power by default, unranked after by recent news, recent and A to Z on request", () => {
+  const slugs = (m: "power" | "mine" | "recent" | "az") => sortSystems(SYSTEMS, m, "en", null).map((s) => s.slug);
+  assert.deepEqual(slugs("power").slice(0, 3), ["donald-trump", "gavin-newsom", "democratic-party"]);
+  const rest = sortSystems(SYSTEMS, "power", "en", null).slice(3);
+  assert.ok(rest.every((s) => s.power === null));
+  assert.ok(rest.every((s, i) => i === 0 || !rest[i - 1].seen || !s.seen || rest[i - 1].seen! >= s.seen));
+  const az = sortSystems(SYSTEMS, "az", "en", null).map((s) => s.name.en);
+  assert.deepEqual(az, [...az].sort((a, b) => a.localeCompare(b, "en")));
+  const rec = sortSystems(SYSTEMS, "recent", "en", null).filter((s) => s.seen).map((s) => s.seen!);
+  assert.deepEqual(rec, [...rec].sort().reverse());
+  assert.deepEqual(slugs("mine"), slugs("power"));
+});
+
+test("stories (rpv 0030): an ungrouped article is its own story; a grouped one shares a page with notes to each article", () => {
+  load(feed, true);
+  assert.equal(HUBS.length, STORIES.length);
+  assert.ok(STORIES.every((t) => hubOf(t).sources[0] === t));
+  const [a, b] = STORIES.filter((t) => t.date).slice(0, 2);
+  load({ ...feed, stories: { list: [{ id: a.id, sources: [a.id, b.id, "nope"] }], titles: { [a.id]: { en: "Hand title" } } } }, true);
+  const h = hubById(a.id)!;
+  assert.equal(HUBS.length, STORIES.length - 1);
+  assert.equal(h.sources.length, 2);
+  assert.equal(h.title.en, "Hand title");
+  assert.equal(h.title.es, plain(h.sources[0].title.es));
+  assert.ok(h.from! <= h.to!);
+  const facts = hubProfile(h).facts;
+  assert.equal(facts.length, new Set(h.sources.flatMap((t) => t.claims.map((c) => c.text.en.trim().toLowerCase()))).size);
+  assert.equal(plain("Senate passes bill, Reuters reports"), "Senate passes bill");
+  assert.equal(plain("El Senado aprueba, informa EFE"), "El Senado aprueba");
+  load(feed, true);
+});
+
+test("pictures (Batch 30): https only, the story's largest source picture leads, a system gets its licensed one", () => {
+  const h = HUBS.find((x) => x.sources.length > 1) ?? HUBS[0], [a, b] = h.sources, sys = SYSTEMS[0];
+  const images = { sources: { [a.id]: { u: "https://a.example/s.jpg", w: 400, h: 300 }, ...(b ? { [b.id]: { u: "https://b.example/l.jpg", w: 1200, h: 675 } } : {}) },
+    systems: { [sys.id]: { u: "https://upload.wikimedia.org/x.jpg", license: "Public domain" }, [SYSTEMS[1].id]: { u: "http://insecure.example/x.jpg" } } };
+  load({ ...feed, images }, true);
+  const h2 = hubById(h.id)!, lead = hubPic(h2)!;
+  assert.equal(lead.pic.u, b ? "https://b.example/l.jpg" : "https://a.example/s.jpg");
+  assert.equal(lead.from.outlet.id, (b ?? a).outlet.id);
+  assert.equal(SYSTEMS.find((s) => s.id === sys.id)!.pic!.license, "Public domain");
+  assert.equal(SYSTEMS.find((s) => s.id === SYSTEMS[1].id)!.pic, undefined, "an http picture is dropped");
+  load(feed, true);
+  assert.equal(hubPic(hubById(h.id)!), null);
+});
+
+test("Batch 31: search forgives accents and a typo, matches Spanish names and Wikidata ids; trending counts this week", async () => {
+  const { score, matchSystem, trending, norm } = await import("../src/rvp/news/find.ts");
+  assert.equal(norm("Gobernador de Califórnia"), "gobernador de california");
+  assert.equal(score("gav", "Gavin Newsom"), 3);
+  assert.equal(score("newsom", "Gavin Newsom"), 2);
+  assert.equal(score("newsum", "Gavin Newsom"), 1);
+  assert.equal(score("califronia", "State of California"), 1);
+  assert.equal(score("xyz", "Gavin Newsom"), 0);
+  assert.equal(score("ab", "Gavin Newsom"), 0); // under 4 letters: no typo allowed
+  const withQid = SYSTEMS.find((s) => s.qid)!;
+  assert.equal(matchSystem(withQid.qid!.toLowerCase(), withQid), 4);
+  const es = SYSTEMS.find((s) => s.name.es !== s.name.en);
+  if (es) assert.ok(matchSystem(es.name.es, es) >= 3);
+  const latest = Math.max(...STORIES.filter((t) => t.date).map((t) => Date.parse(`${t.date}T00:00:00Z`)));
+  const hot = trending(SYSTEMS, latest + 1);
+  assert.ok(hot.length > 0 && hot.length <= SYSTEMS.length);
+  assert.equal(trending(SYSTEMS, latest + 30 * 86_400_000).length, 0); // nothing this week a month later
+});
+
+test("page layout (rpv 0041): the feed's order wins, unknown keys drop, left-out sections follow, hidden ones go", () => {
+  const s = SYSTEMS[0];
+  assert.deepEqual(layoutFor(s), [...PAGE_SECTIONS], "no layouts in the feed: the built-in order");
+  load({ ...feed, layouts: { system: { sections: ["news", "bogus", "glance"], hidden: ["rank"] } } }, true);
+  const l = layoutFor(SYSTEMS[0]);
+  assert.deepEqual(l.slice(0, 2), ["news", "glance"]);
+  assert.ok(!l.includes("rank") && !l.includes("bogus" as never) && l.length === PAGE_SECTIONS.length - 1);
+  load(feed, true);
+});
+
+test("relationships (rpv 0043, Batch 32 item G): read from each side, unknown labels dropped, one color family per label", () => {
+  const [a, b, c] = SYSTEMS;
+  assert.equal(relOf(a, b), null, "no relationships in the feed: no chip, no color");
+  load({ ...feed, relationships: [
+    { a: a.id, b: b.id, l: "coerces", n: 9, k: 7, since: "2026-03-01", last: "2026-11-30" },
+    { a: b.id, b: a.id, l: "is_coerced_by", n: 9, k: 7, since: "2026-03-01", last: "2026-11-30" },
+    { a: a.id, b: c.id, l: "frenemies" as never, n: 4, k: 2, since: null, last: null },
+  ] }, true);
+  assert.equal(relOf(a, b)?.l, "coerces");
+  assert.equal(relOf(b, a)?.l, "is_coerced_by");
+  assert.equal(relOf(a, c), null, "an unknown label is never guessed into a color");
+  assert.equal(relClass("coerces"), relClass("is_coerced_by"));
+  assert.deepEqual(["cooperates_with", "conflicts_with", "coerces", "mixed", "unclear"].map((l) => relClass(l as never)), ["coop", "conflict", "coerce", "neutral", "neutral"]);
+  load(feed, true);
 });
