@@ -46,7 +46,7 @@ export function Home({ lang }: { lang: Lang }) {
     { key: "agencypro", href: "https://agency.squared.pro", external: true, mark: <span className="home-mark"><img src="/img/agencypro-icon.svg" width={48} height={48} alt="" /></span> },
     { key: "privacy", href: "https://privacy.squared.pro", external: true, mark: <span className="home-mark"><img src="/img/privacy-icon.svg" width={48} height={48} alt="" /></span> },
     { key: "blog", href: `${home}blog/`, mark: <span className="home-tile"><img src="/favicon.svg" width={48} height={48} alt="" /></span> },
-  ].filter(Boolean).map((x) => ({ ...(x as { "sazonera" | "supswipe" | "should" | "rvp" | "agencypro" | "privacy" | "blog"; href: string; external?: boolean; mark: React.ReactNode }), ...h.projects[(x as { key: string }).key] }));
+  ].filter(Boolean).map((x) => ({ ...(x as { key: "sazonera" | "supswipe" | "should" | "rvp" | "agencypro" | "privacy" | "blog"; href: string; external?: boolean; mark: React.ReactNode }), ...h.projects[(x as { key: string }).key] }));
   return (
     <>
       {/* The stage (Rod 11/27; design/specs/rodmjay-home.md): the cover, the avatar straddling its bottom edge, and the name
