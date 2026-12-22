@@ -624,10 +624,6 @@
     "quotes": "Citas",
     "privacy": "Privacidad",
     "projects": {
-      "sazonera": {
-        "name": "Sazonera",
-        "line": "Cocina latina de casa."
-      },
       "supswipe": {
         "name": "SupSwipe",
         "line": "Deslice recetas y guarde las que le gusten."
