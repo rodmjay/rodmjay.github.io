@@ -37,12 +37,13 @@ export async function RootLayout({ lang, children }: { lang: Lang; children: Rea
         <a className="skip" href="#main">{d.nav.skip}</a>
         <Header lang={lang} nav={nav} alt={alt} />
         {children}
-        {/* One line (design/specs/rodmjay-home.md 11/27): Resume · Contact · Quotes · Privacy, plus the removal-request link
+        {/* One line (design/specs/rodmjay-home.md 11/27): Resume · Contact · Quotes · White papers · Privacy, plus the removal-request link
             where it's live. No product links: the products are on the home. */}
         <footer className="foot col"><nav aria-label={d.home.footerLabel} className="foot-links ds-body-small">
           <Link href={`${home}about/#resume`}>{d.home.resume}</Link>
           <Link href={`${home}about/#contact`}>{d.home.contact}</Link>
           {hasQuotes && <Link href={`${home}quotes/`}>{d.home.quotes}</Link>}
+          <Link href={`${home}white-papers/`}>{d.papers.nav}</Link>
           <Link href={lang === "en" ? "/privacy/" : "/privacy/es/"}>{d.home.privacy}</Link>
           {REMOVE_LIVE && <Link href={lang === "en" ? "/remove/" : "/es/remove/"}>{d.remove.footerLink}</Link>}
           <span className="foot-note">{d.footer.cookies}</span>

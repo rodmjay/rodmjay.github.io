@@ -40,6 +40,8 @@ env:
   # "Remove my information" links wait for REMOVE_LIVE=1 (erase-request function live).
   REMOVE_LIVE: ${{ vars.REMOVE_LIVE }}
   NEXT_PUBLIC_REMOVE_LIVE: ${{ vars.REMOVE_LIVE }}
+  # The white paper download form waits for PAPERS_LIVE=1 (whitepaper-request function live).
+  PAPERS_LIVE: ${{ vars.PAPERS_LIVE }}
   RECIPES_LIVE: ${{ vars.RECIPES_LIVE }}
   RECIPES_APPROVED: ${{ vars.RECIPES_APPROVED }}
   # The recipe page's Save heart (localStorage "recipes-saved"), on after Security's pass on the key.

@@ -171,7 +171,8 @@
       "rights": "To see, correct or delete a lookup, or to object to it, email {email}. If you're in the EU or UK, you have the right to object to this lookup. If you'd rather not agree, you can't get the resume through this form, so email me and we can talk directly."
     },
     "motion": "If you use the Motion on/off switch in the footer, your browser remembers your choice (one setting called 'motion', on or off) on this device. It is never sent to us or anyone else, and it is not a cookie. To check whether to animate, the page looks at your device's basic abilities, such as reduced-motion, memory and graphics support, on your device only. Nothing about it is stored or sent.",
-    "saved": "If you use Save on a recipe in the Family Recipe Book, your browser keeps the list of saved recipes (one setting called 'recipes-saved', a list of recipe names) on this device. It is never sent to us or anyone else, and it is not a cookie. Removing a recipe from Save, or clearing your browser's site data, deletes it."
+    "saved": "If you use Save on a recipe in the Family Recipe Book, your browser keeps the list of saved recipes (one setting called 'recipes-saved', a list of recipe names) on this device. It is never sent to us or anyone else, and it is not a cookie. Removing a recipe from Save, or clearing your browser's site data, deletes it.",
+    "papers": "When you download a white paper, I use your name and email, and your company and role if you add them, to give you the download link. The record of the request keeps your email and IP address only as hashes, and none of the rest. I keep it for 12 months if you checked “Rod may contact me”, and for 90 days if you didn't. If you checked the box, your name, email, company and role also go into my contacts so I can reach out about the paper, until you ask me to delete them. It's never sold."
   },
   "blog": {
     "title": "Blog",
@@ -997,5 +998,70 @@
       }
     ],
     "goTest": "Go to the test"
+  },
+  "papers": {
+    "nav": "White papers",
+    "metaTitle": "White papers",
+    "metaDescription": "Long-form papers by Rod Johnson on software delivery and AI agents. Free to download.",
+    "title": "White papers",
+    "lede": "Long-form papers on how software gets built and shipped. Each one is free to download.",
+    "kind": "White paper",
+    "version": "Version {v}",
+    "by": "Rod Johnson",
+    "read": "Read the overview",
+    "abstract": "Abstract",
+    "contents": "Contents",
+    "glossary": "Glossary",
+    "cite": "How to cite",
+    "evidence": "This paper presents a design model and reports no measured outcomes; its claims rest on control theory and published practice.",
+    "back": "All white papers",
+    "form": {
+      "heading": "Download the paper",
+      "lede": "Free. Tell me who you are and the PDF link shows here at once.",
+      "name": "Name",
+      "email": "Email",
+      "company": "Company (optional)",
+      "role": "Role (optional)",
+      "consent": "Rod may contact me about this paper (optional)",
+      "submit": "Download the PDF",
+      "sending": "Sending…",
+      "note": "Used to give you the link and, if you said yes, for Rod to reach you. Never sold, and not shared except with the services that store it for Rod.",
+      "errName": "Enter your name",
+      "errEmail": "Enter an email like ana@company.com",
+      "rateLimited": "Too many requests from here. Try again in {n} minutes.",
+      "serverError": "Something went wrong on our side. Try again.",
+      "doneTitle": "Your paper is ready",
+      "doneBody": "The link works for 24 hours.",
+      "download": "Download the PDF",
+      "honeypot": "Leave this empty",
+      "privacyLink": "Privacy",
+      "soon": "The free download opens in a few days."
+    },
+    "list": [
+      {
+        "slug": "software-delivery-control-system",
+        "title": "Software delivery as a control system: a reference model",
+        "date": "2026-12-21",
+        "version": "1.0",
+        "standfirst": "A software delivery pipeline is a dynamic system, and a team can control it with the same feedback structure that engineers use for machines.",
+        "abstract": "AI agents now write, test and merge code faster than people can supervise each change. Dashboards show the result but do not act on it. This paper presents a reference model that treats the software development life cycle (SDLC) as a dynamic system under feedback control. Service level indicators are the sensors. Service level objectives are the setpoints. A registry of bounded settings, called levers, supplies the actuators. A fast loop corrects stuck work within minutes. A slow loop changes one setting at a time and judges the result after a fixed window. An append-only ledger records each action. People keep the decisions that cannot be reversed. The paper maps each part to established control theory and site reliability engineering practice, answers the main objections, and gives an adoption roadmap. It presents a design model, not a measured result, and it reports no outcome data.",
+        "contents": [
+          "Executive summary",
+          "The problem: delivery at agent speed",
+          "Feedback control in brief",
+          "Prior work",
+          "The reference model",
+          "Sensors, setpoints and error",
+          "Actuators: the lever registry",
+          "Two controllers at two speeds",
+          "Where SRE, AI agents and people fit",
+          "What the model means for each reader",
+          "Objections and responses",
+          "Failure modes and mitigations",
+          "Adoption roadmap",
+          "Conclusion"
+        ]
+      }
+    ]
   }
 }

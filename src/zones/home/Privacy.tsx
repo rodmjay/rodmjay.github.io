@@ -21,6 +21,8 @@ export function Privacy({ lang }: { lang: Lang }) {
   if (process.env.LIVING_HERO === "1") paras.splice(6, 0, pv.motion);
   // The Recipe Book's Save list (Compliance 11/27), next to "motion", wherever Save is on.
   if (process.env.RECIPES_SAVE === "1") paras.splice(process.env.LIVING_HERO === "1" ? 7 : 6, 0, pv.saved);
+  // White paper downloads (12/23), right after the resume paragraphs (hosting is index 2, retention 3).
+  paras.splice(4, 0, pv.papers);
   const updated = azure
     ? pv.azure.updated.replace("{date}", new Date(`${PRIVACY_UPDATED}T12:00:00Z`).toLocaleDateString(HTML_LANG[lang], { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" }))
     : pv.updated;

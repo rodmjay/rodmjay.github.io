@@ -229,3 +229,19 @@ body:has(main.home-page) .foot.col { max-width: 44rem; }
   .stage-text h1 { font-size: 1.5rem; line-height: 1.33; }
   .stage-text .hero-title { font: var(--md-sys-typescale-title-medium-weight) var(--md-sys-typescale-title-medium-size)/var(--md-sys-typescale-title-medium-line-height) var(--md-ref-typeface-plain); margin-top: var(--space-1); }
 }
+
+/* White papers (12/23, Designer): a journal look. One ~68-character column, serif titles, small-caps labels, thin rules. */
+.papers { padding-top: var(--space-8); max-width: 68ch; margin-inline: auto; }
+.paper-title { font-family: var(--md-ref-typeface-serif, ui-serif, Georgia, serif); margin: 0 0 var(--space-3); }
+.paper-title a { color: inherit; text-decoration: none; }
+.paper-title a:hover { text-decoration: underline; }
+.paper-kicker, .paper-rule { font-variant: all-small-caps; letter-spacing: .06em; color: var(--md-sys-color-on-surface-variant); margin: 0 0 var(--space-2); }
+.paper-rule { border-top: 1px solid var(--md-sys-color-outline-variant); padding-top: var(--space-3); margin: var(--space-6) 0 var(--space-3); }
+.paper-byline { font-variant-numeric: tabular-nums; color: var(--md-sys-color-on-surface-variant); }
+.paper-head { padding-bottom: var(--space-6); margin-bottom: var(--space-6); border-bottom: 1px solid var(--md-sys-color-outline-variant); }
+.paper-contents li { display: flex; gap: var(--space-3); margin: var(--space-1) 0; }
+.paper-n { flex: 0 0 2ch; text-align: right; font-variant-numeric: tabular-nums; color: var(--md-sys-color-on-surface-variant); }
+.paper-cite { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.paper-clamp { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.paper-toc > li { padding: var(--space-6) 0; border-bottom: 1px solid var(--md-sys-color-outline-variant); }
+.papers #download { margin-top: var(--space-8); }
