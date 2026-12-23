@@ -6,7 +6,7 @@ import Link from "next/link";
 import { LivingHero } from "@/components/living-hero/LivingHero";
 import { checkDescriptor } from "@/components/living-hero/descriptor";
 import homeHero from "@/components/living-hero/home.json";
-import { dict, SITE, asset } from "@/lib/site.mjs";
+import { dict, SITE, asset, HTML_LANG } from "@/lib/site.mjs";
 import { meta } from "@/lib/meta";
 // The living hero (docs/adr/0004): built where LIVING_HERO=1 (staging and checks; production once the privacy page lists
 // the "motion" key, Security passes the code and Designer the motion). The descriptor is checked at build here.
@@ -81,6 +81,21 @@ export function Home({ lang }: { lang: Lang }) {
             <Link className="ds-btn" href={`${about}#resume`}>{h.resume}</Link>
             <Link className="ds-btn outlined" href={`${about}#contact`}>{h.contact}</Link>
           </div>
+        </section>
+        {/* White papers (Rod 12/23): below Resume and Contact, the projects' card pattern, each card links to its paper page. */}
+        <section id="papers" aria-labelledby="papers-h">
+          <h2 className="ds-title-large" id="papers-h">{d.papers.title}</h2>
+          <ul role="list" className="home-projects home-papers">
+            {d.papers.list.map((p: { slug: string; title: string; date: string; standfirst: string }) => (
+              <li key={p.slug} className="ds-card outlined home-project">
+                <span className="home-project-text">
+                  <Link className="ds-title-medium home-project-link" href={`${home}white-papers/${p.slug}/`}>{p.title}</Link>
+                  <span className="ds-body-medium ds-variant home-paper-line"><time dateTime={p.date}>{new Date(`${p.date}T12:00:00Z`).toLocaleDateString(HTML_LANG[lang], { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" })}</time> · {p.standfirst}</span>
+                </span>
+                <svg viewBox="0 0 24 24" aria-hidden="true" className="ds-icon home-chevron"><path d="M9.4 18 8 16.6l4.6-4.6L8 7.4 9.4 6l6 6Z" /></svg>
+              </li>
+            ))}
+          </ul>
         </section>
         {projects.length > 0 && (
           <section id="projects" aria-labelledby="projects-h">

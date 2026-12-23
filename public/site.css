@@ -180,6 +180,10 @@ h3 a { color: inherit; text-underline-offset: 3px; }
 .home-projects > .home-project:hover { background: var(--md-sys-color-surface-container-high); }
 .home-chevron { flex: none; color: var(--md-sys-color-on-surface-variant); }
 #projects > p { margin: var(--space-1) 0 0; }
+/* One paper reads as one row, not half of a two-column grid (12/23). */
+@media (min-width: 600px) { .home-papers { grid-template-columns: minmax(0, 1fr); } }
+#papers { margin-bottom: var(--space-8); }
+.home-paper-line { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 /* The footer: one line of links, 48px rows. */
 .foot-links { display: flex; flex-wrap: wrap; column-gap: var(--space-4); }
 .foot-links a { display: inline-flex; align-items: center; min-height: 48px; color: var(--md-sys-color-on-surface-variant); }

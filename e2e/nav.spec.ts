@@ -151,3 +151,10 @@ test("footer → white papers → paper, no reload", async ({ page }) => {
   await page.locator(".paper-toc h2 a").first().click();
   await expectStayed(page, /\/white-papers\/[a-z-]+\/$/);
 });
+
+test("home: the White papers card opens the paper page, no reload", async ({ page }) => {
+  await page.goto("/es/");
+  await mark(page);
+  await page.locator("#papers .home-project-link").first().click();
+  await expectStayed(page, /\/es\/white-papers\/[a-z-]+\/$/);
+});
