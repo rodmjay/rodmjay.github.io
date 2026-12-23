@@ -26,6 +26,8 @@ if (PRIVACY_HOSTING === "azure" && !/^\d{4}-\d{2}-\d{2}$/.test(PRIVACY_UPDATED))
 export const RECIPES_LIVE = process.env.RECIPES_LIVE === "1";
 // The "Remove my information" links and sitemap entry wait for REMOVE_LIVE=1 (the erase-request function being live).
 export const REMOVE_LIVE = process.env.REMOVE_LIVE === "1";
+// The white paper download form waits for PAPERS_LIVE=1 (whitepaper-request function and the PDF live, DBA 12/23).
+export const PAPERS_LIVE = process.env.PAPERS_LIVE === "1";
 export const RECIPES_APPROVED = process.env.RECIPES_APPROVED === "1";
 
 export const read = (p) => readFileSync(join(ROOT, p), "utf8");

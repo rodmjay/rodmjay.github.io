@@ -9,6 +9,8 @@ const urls = new Set(readFileSync("tests/fixtures/pages-urls.txt", "utf8").split
 const PROJECTS = ["/altura/", "/altura/es/", "/agentic-squared/", "/agentic-squared/es/", "/agency-squared/",
   "/agency-squared/es/", "/agency-squared/demo/", "/moodboard/"];
 for (const u of PROJECTS) urls.add(u);
+// Live since 12/23 (white papers): keep them.
+for (const u of ["/white-papers/", "/es/white-papers/", "/white-papers/software-delivery-control-system/", "/es/white-papers/software-delivery-control-system/"]) urls.add(u);
 for (const m of readFileSync("tests/fixtures/pages-sitemap.xml", "utf8").matchAll(/<loc>https:\/\/rodmjay\.com([^<]*)<\/loc>/g)) urls.add(m[1]);
 const missing = [...urls].filter((u) => !existsSync(join("out", u.endsWith("/") ? `${u}index.html` : u)));
 if (missing.length) { console.error(`old URLs missing from out/:\n${missing.join("\n")}`); process.exit(1); }
