@@ -80,6 +80,7 @@ export function Home({ lang }: { lang: Lang }) {
           <div className="hero-actions">
             <Link className="ds-btn" href={`${about}#resume`}>{h.resume}</Link>
             <Link className="ds-btn outlined" href={`${about}#contact`}>{h.contact}</Link>
+            <Link className="ds-btn outlined" href={`${home}white-papers/`}>{d.papers.nav}</Link>
           </div>
         </section>
         {/* White papers (Rod 12/23): below Resume and Contact, the projects' card pattern, each card links to its paper page. */}
