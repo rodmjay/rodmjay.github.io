@@ -86,7 +86,7 @@ export function PaperPage({ lang, slug }: { lang: Lang; slug: string }) {
         </section>
       </article>
       <section id="download" aria-labelledby="download-h">
-        <h2 className="ds-title-large" id="download-h">{w.form.heading}</h2>
+        <h2 className="ds-label-large paper-rule" id="download-h">{w.form.heading}</h2>
         {PAPERS_LIVE && <p className="ds-body-large">{w.form.lede}</p>}
         {PAPERS_LIVE ? <PaperForm lang={HTML_LANG[lang]} paper={slug} privacyHref={privacyHref} t={w.form} />
           : <div className="rbox ds-card outlined"><p className="ds-body-large">{w.form.soon}</p></div>}
