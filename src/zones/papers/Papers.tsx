@@ -65,7 +65,7 @@ export function PaperPage({ lang, slug }: { lang: Lang; slug: string }) {
         <header className="paper-head">
           <p className="paper-kicker ds-label-large">{w.kind}</p>
           <h1 className="ds-display-small paper-title">{p.title}</h1>
-          <p className="ds-title-large ds-variant">{p.standfirst}</p>
+          <p className="ds-title-large ds-variant paper-standfirst">{p.standfirst}</p>
           <Byline lang={lang} p={p} />
         </header>
         <section aria-labelledby="abstract">
@@ -74,11 +74,11 @@ export function PaperPage({ lang, slug }: { lang: Lang; slug: string }) {
         </section>
         <section aria-labelledby="contents">
           <h2 className="ds-label-large paper-rule" id="contents">{w.contents}</h2>
-          <ol className="paper-contents ds-body-large plain">
+          <ol className="paper-contents ds-body-large">
             {p.contents.map((c, i) => <li key={c}><span className="paper-n">{i + 1}</span>{c}</li>)}
             <li><span className="paper-n" />{w.glossary}</li>
           </ol>
-          <p className="ds-body-large">{w.evidence}</p>
+          <p className="ds-body-large paper-evidence">{w.evidence}</p>
         </section>
         <section aria-labelledby="cite">
           <h2 className="ds-label-large paper-rule" id="cite">{w.cite}</h2>
@@ -87,8 +87,9 @@ export function PaperPage({ lang, slug }: { lang: Lang; slug: string }) {
       </article>
       <section id="download" aria-labelledby="download-h">
         <h2 className="ds-title-large" id="download-h">{w.form.heading}</h2>
-        <p className="ds-body-large">{PAPERS_LIVE ? w.form.lede : w.form.soon}</p>
-        {PAPERS_LIVE && <PaperForm lang={HTML_LANG[lang]} paper={slug} privacyHref={privacyHref} t={w.form} />}
+        {PAPERS_LIVE && <p className="ds-body-large">{w.form.lede}</p>}
+        {PAPERS_LIVE ? <PaperForm lang={HTML_LANG[lang]} paper={slug} privacyHref={privacyHref} t={w.form} />
+          : <div className="rbox ds-card outlined"><p className="ds-body-large">{w.form.soon}</p></div>}
       </section>
     </main>
   );
