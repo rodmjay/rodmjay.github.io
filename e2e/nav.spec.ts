@@ -142,3 +142,19 @@ test("resume form: a pending answer says Rod reviews each request and shows no d
   await expect(page.locator("#rdone")).toBeHidden();
   await expect(page.locator("#rdone-link")).toBeHidden();
 });
+
+test("footer → white papers → paper, no reload", async ({ page }) => {
+  await page.goto("/");
+  await mark(page);
+  await page.locator("footer").getByRole("link", { name: "White papers" }).click();
+  await expectStayed(page, /\/white-papers\/$/);
+  await page.locator(".paper-toc h2 a").first().click();
+  await expectStayed(page, /\/white-papers\/[a-z-]+\/$/);
+});
+
+test("home: the White papers card opens the paper page, no reload", async ({ page }) => {
+  await page.goto("/es/");
+  await mark(page);
+  await page.locator("#papers .home-project-link").first().click();
+  await expectStayed(page, /\/es\/white-papers\/[a-z-]+\/$/);
+});
