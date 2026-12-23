@@ -632,6 +632,10 @@
         "name": "Should",
         "line": "Ponga sus metas de vida en piloto automático."
       },
+      "cadenza": {
+        "name": "Cadenza",
+        "line": "Música clásica de piano, gratis en su teléfono."
+      },
       "rvp": {
         "name": "RVP System",
         "line": "Las noticias vistas desde recursos, valores y procesos."
