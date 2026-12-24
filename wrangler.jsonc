@@ -1,0 +1,6 @@
+// rodmjay.com on Cloudflare (ADR 0031, step 1): the built site as Worker static assets. The Worker script comes in step 2 (live data).
+{
+  "name": "rodmjay-site",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "out", "html_handling": "force-trailing-slash", "not_found_handling": "404-page" }
+}
