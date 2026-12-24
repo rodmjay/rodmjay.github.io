@@ -40,6 +40,8 @@ export function Home({ lang }: { lang: Lang }) {
     { key: "should", href: lang === "en" ? "/should/" : "/should/?lang=es", external: true, mark: <span className="home-mark"><img src="/img/marks/should.svg" width={48} height={48} alt="" /></span> },
     // Opus Lotus (was Cadenza), the classical MIDI player (Rod 12/24), live on its own host.
     { key: "opuslotus", href: "https://opuslotus.com", external: true, mark: <span className="home-mark"><img src="/img/marks/opus-lotus.svg" width={48} height={48} alt="" /></span> },
+    // Folio, the sacred-text reader (Rod 12/24), live on its own domain.
+    { key: "folio", href: "https://vesper.garden", external: true, mark: <span className="home-mark"><img src="/img/marks/folio.svg" width={48} height={48} alt="" /></span> },
     // RVP System (Rod 12/5), live on its own host.
     { key: "rvp", href: "https://rvp.squared.pro/", external: true, mark: <span className="home-mark"><img src="/img/marks/rvp.svg" width={48} height={48} alt="" /></span> },
     // Coming soon, off-site (Rod 11/27 via EA; Business Executive cleared the URLs). No sign-up, no pricing, no availability claim.
