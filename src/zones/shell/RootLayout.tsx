@@ -44,6 +44,7 @@ export async function RootLayout({ lang, children }: { lang: Lang; children: Rea
           <Link href={`${home}about/#contact`}>{d.home.contact}</Link>
           {hasQuotes && <Link href={`${home}quotes/`}>{d.home.quotes}</Link>}
           <Link href={`${home}white-papers/`}>{d.papers.nav}</Link>
+          <Link href={`${home}ebooks/`}>{d.ebooks.nav}</Link>
           <Link href={lang === "en" ? "/privacy/" : "/privacy/es/"}>{d.home.privacy}</Link>
           {REMOVE_LIVE && <Link href={lang === "en" ? "/remove/" : "/es/remove/"}>{d.remove.footerLink}</Link>}
           <span className="foot-note">{d.footer.cookies}</span>

@@ -57,6 +57,7 @@ export async function sitemap() {
   if (REMOVE_LIVE) urls.push(pair("/remove/", "/es/remove/"));
   if (DISCOVER_ON) urls.push(pair("/slc/", "/es/slc/"));
   for (const x of q.quotes) urls.push(pair(`/quotes/${x.slug}/`, `/es/quotes/${x.slug}/`));
+  urls.push(pair("/ebooks/", "/es/ebooks/"));
   urls.push(pair("/white-papers/", "/es/white-papers/"));
   for (const x of dict("en").papers.list) urls.push(pair(`/white-papers/${x.slug}/`, `/es/white-papers/${x.slug}/`, x.date));
   const body = `<?xml version="1.0" encoding="utf-8"?>
