@@ -637,6 +637,10 @@
         "name": "Opus Lotus",
         "line": "Música clásica de piano, gratis en su teléfono."
       },
+      "folio": {
+        "name": "Folio",
+        "line": "Un lector gratuito de los textos sagrados del mundo."
+      },
       "rvp": {
         "name": "RVP System",
         "line": "Las noticias vistas desde recursos, valores y procesos."
