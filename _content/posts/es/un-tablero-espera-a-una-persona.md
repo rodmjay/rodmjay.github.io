@@ -11,7 +11,7 @@ Un tablero le muestra que el trabajo está atascado y luego espera a que alguien
 
 La diferencia crece cuando los agentes hacen el trabajo. Los agentes pueden abrir cambios a cualquier hora y en paralelo, así que el volumen de cambios puede superar la atención de las personas que lo vigilan. Cuando eso pasa, la persona que tiene que notar cada elemento atascado marca el ritmo de todo el flujo de entrega.
 
-![Dos lazos lado a lado. A la izquierda, el lazo abierto: el flujo de entrega alimenta un tablero que muestra la brecha, la brecha espera a que una persona la lea y la persona actúa después, con una flecha de regreso punteada marcada horas o días. A la derecha, el lazo cerrado: el flujo de entrega alimenta un sensor que mide cada etapa, la lectura se compara con la consigna, un manual de respuestas ejecuta una acción acotada sobre el flujo en minutos y un registro guarda cada acción.](/blog/media/dashboard-waits-for-a-person-es.png "La misma brecha, dos tiempos de respuesta.")
+![Dos lazos lado a lado. A la izquierda, el lazo abierto: el flujo de entrega alimenta un tablero que muestra la brecha, la brecha espera a que una persona la lea y la persona actúa después, con una flecha de regreso punteada marcada horas o días. A la derecha, el lazo cerrado: el flujo de entrega alimenta un sensor que mide cada etapa, la lectura se compara con la consigna, un manual de respuestas ejecuta una acción acotada sobre el flujo en minutos y un registro guarda cada acción.](/blog/media/dashboard-waits-for-a-person.png "La misma brecha, dos tiempos de respuesta. Las etiquetas del diagrama están en inglés.")
 
 ## El vocabulario del control
 
