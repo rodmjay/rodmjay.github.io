@@ -42,13 +42,15 @@ export function Home({ lang }: { lang: Lang }) {
     { key: "opuslotus", href: "https://opuslotus.com", external: true, mark: <span className="home-mark"><img src="/img/marks/opus-lotus.svg" width={48} height={48} alt="" /></span> },
     // Folio, the sacred-text reader (Rod 12/24), live on its own domain.
     { key: "folio", href: "https://vesper.garden", external: true, mark: <span className="home-mark"><img src="/img/marks/folio.svg" width={48} height={48} alt="" /></span> },
+    // Bamboo Village, a small merge game (Rod 12/25), live on its own host; its app icon, copied in (not hotlinked).
+    { key: "bamboovillage", href: "https://bamboovillage.app", external: true, mark: <span className="home-mark"><img src="/img/marks/bamboo-village.png" width={48} height={48} alt="" /></span> },
     // RVP System (Rod 12/5), live on its own host.
     { key: "rvp", href: "https://rvp.squared.pro/", external: true, mark: <span className="home-mark"><img src="/img/marks/rvp.svg" width={48} height={48} alt="" /></span> },
     // Coming soon, off-site (Rod 11/27 via EA; Business Executive cleared the URLs). No sign-up, no pricing, no availability claim.
     { key: "agencypro", href: "https://agency.squared.pro", external: true, mark: <span className="home-mark"><img src="/img/agencypro-icon.svg" width={48} height={48} alt="" /></span> },
     { key: "privacy", href: "https://privacy.squared.pro", external: true, mark: <span className="home-mark"><img src="/img/privacy-icon.svg" width={48} height={48} alt="" /></span> },
     { key: "blog", href: `${home}blog/`, mark: <span className="home-tile"><img src="/favicon.svg" width={48} height={48} alt="" /></span> },
-  ].filter(Boolean).map((x) => ({ ...(x as { key: "supswipe" | "should" | "opuslotus" | "rvp" | "agencypro" | "privacy" | "blog"; href: string; external?: boolean; mark: React.ReactNode }), ...h.projects[(x as { key: string }).key] }));
+  ].filter(Boolean).map((x) => ({ ...(x as { key: "supswipe" | "should" | "opuslotus" | "folio" | "bamboovillage" | "rvp" | "agencypro" | "privacy" | "blog"; href: string; external?: boolean; mark: React.ReactNode }), ...h.projects[(x as { key: string }).key] }));
   return (
     <>
       {/* The stage (Rod 11/27; design/specs/rodmjay-home.md): the cover, the avatar straddling its bottom edge, and the name
