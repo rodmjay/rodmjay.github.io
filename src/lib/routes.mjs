@@ -11,6 +11,7 @@ export function altMap() {
     const map = { "/": "/es/", "/es/": "/", "/privacy/": "/privacy/es/", "/privacy/es/": "/privacy/",
       "/remove/": "/es/remove/", "/es/remove/": "/remove/", "/remove/confirm/": "/es/remove/confirm/", "/es/remove/confirm/": "/remove/confirm/",
       "/quotes/": "/es/quotes/", "/es/quotes/": "/quotes/",
+      "/ebooks/": "/es/ebooks/", "/es/ebooks/": "/ebooks/",
       "/white-papers/": "/es/white-papers/", "/es/white-papers/": "/white-papers/",
       "/about/": "/es/about/", "/es/about/": "/about/", };
     const blog = await loadBlog();

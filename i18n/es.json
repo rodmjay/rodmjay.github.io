@@ -1007,6 +1007,27 @@
     ],
     "goTest": "Ir a la prueba"
   },
+  "ebooks": {
+    "nav": "Libros",
+    "metaTitle": "Libros",
+    "metaDescription": "Libros de Rod Johnson, gratis en inglés y español, en PDF y EPUB.",
+    "title": "Libros",
+    "lede": "Escritos más largos, gratis para descargar. Cada libro está en inglés y en español, en PDF y en EPUB para su lector electrónico.",
+    "kind": "Libro",
+    "pdf": "PDF",
+    "epub": "EPUB",
+    "langName": { "en": "Inglés", "es": "Español" },
+    "rights": "Puede leerlo y compartirlo completo, citando la fuente.",
+    "list": [
+      {
+        "slug": "should-way",
+        "title": "El método Should",
+        "subtitle": "Cómo llevar su vida con un equipo de agentes de IA y dejar su mente libre para vivir",
+        "about": "Dieciocho capítulos cortos sobre cómo puede trabajar para usted un asistente personal hecho con agentes de IA: un ciclo que compara lo que usted quiere con lo que pasa, puertas que solo usted abre y próximas acciones tan pequeñas que puede empezar hoy.",
+        "pages": { "en": "Unas 9.600 palabras", "es": "Unas 10.400 palabras" }
+      }
+    ]
+  },
   "papers": {
     "nav": "Documentos técnicos",
     "metaTitle": "Documentos técnicos",

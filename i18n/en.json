@@ -1007,6 +1007,27 @@
     ],
     "goTest": "Go to the test"
   },
+  "ebooks": {
+    "nav": "Ebooks",
+    "metaTitle": "Ebooks",
+    "metaDescription": "Books by Rod Johnson, free to download in English and Spanish as PDF and EPUB.",
+    "title": "Ebooks",
+    "lede": "Longer writing, free to download. Each book comes in English and Spanish, as a PDF and as an EPUB for your e-reader.",
+    "kind": "Ebook",
+    "pdf": "PDF",
+    "epub": "EPUB",
+    "langName": { "en": "English", "es": "Spanish" },
+    "rights": "Free to read and share whole, with credit.",
+    "list": [
+      {
+        "slug": "should-way",
+        "title": "The Should Way",
+        "subtitle": "How to run a life with a staff of AI agents, and keep your mind for living",
+        "about": "Eighteen short chapters on how a personal assistant built on AI agents can work for you: a loop that compares what you want with what is happening, doors that only you open, and next actions small enough to start today.",
+        "pages": { "en": "About 9,600 words", "es": "About 10,400 words" }
+      }
+    ]
+  },
   "papers": {
     "nav": "White papers",
     "metaTitle": "White papers",
