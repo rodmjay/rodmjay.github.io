@@ -13,7 +13,8 @@ for (const [lang, base] of [["en", "/white-papers/"], ["es", "/es/white-papers/"
     await expect(page.locator("h1")).toHaveCount(1);
     await page.locator(`.paper-toc a[href="${base}${SLUG}/"]`).first().click();
     await expect(page).toHaveURL(new RegExp(`${base}${SLUG}/$`));
-    await expect(page.locator(".paper-contents li")).toHaveCount(15);
+    await expect(page.locator(".paper-contents li")).toHaveCount(13);
+    await expect(page.locator(".paper-figure img")).toHaveAttribute("alt", /.+/);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(await page.evaluate(() => window.innerWidth));
     const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
     expect(axe.violations.map((v) => v.id)).toEqual([]);

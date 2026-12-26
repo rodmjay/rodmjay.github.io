@@ -253,6 +253,9 @@ body:has(main.home-page) .foot.col { max-width: 44rem; }
 .ds .paper-contents li { display: flex; gap: var(--space-3); margin: 0 0 var(--space-2); }
 .paper-n { flex: 0 0 2ch; text-align: right; font-variant-numeric: tabular-nums; color: var(--md-sys-color-on-surface-variant); }
 .ds .paper-evidence { margin-top: var(--space-6); }
+.paper-figure { margin: var(--space-6) 0 0; }
+.paper-figure img { display: block; width: 100%; height: auto; border: 1px solid var(--md-sys-color-outline-variant); border-radius: var(--md-sys-shape-corner-medium); }
+.paper-figure figcaption { margin-top: var(--space-2); }
 .paper-cite { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .paper-clamp { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .paper-toc > li { padding: var(--space-6) 0; border-bottom: 1px solid var(--md-sys-color-outline-variant); }
