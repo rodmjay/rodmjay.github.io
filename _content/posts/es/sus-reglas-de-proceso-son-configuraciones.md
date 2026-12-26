@@ -11,7 +11,7 @@ Todo equipo tiene reglas sobre cómo fluye el trabajo: un límite de cambios abi
 
 En el modelo de control de mi documento técnico, ese registro es el actuador. Cuando un agente o una persona quiere cambiar cómo corre el flujo de entrega, mueve una palanca del registro, y el cambio queda anotado.
 
-![Una fila del registro de palancas dibujada como un control deslizante: el límite de cambios abiertos, con el efecto esperado de menos trabajo en espera de revisión y un nivel de aprobación de sistema más persona. El valor actual está en el mínimo, el valor anterior queda un paso máximo a la derecha, y una flecha va del valor fijo en el mínimo a un recuadro que dice decide una persona. Una nota dice: la palanca está en su límite y el indicador sigue por encima de la meta, así que el planificador se detiene, la marca como saturada y pasa el caso a una persona.](/blog/media/process-rules-are-settings-es.png "Una palanca en su límite pasa a una persona.")
+![Una fila del registro de palancas dibujada como un control deslizante: el límite de cambios abiertos, con el efecto esperado de menos trabajo en espera de revisión y un nivel de aprobación de sistema más persona. El valor actual está en el mínimo, el valor anterior queda un paso máximo a la derecha, y una flecha va del valor fijo en el mínimo a un recuadro que dice decide una persona. Una nota dice: la palanca está en su límite y el indicador sigue por encima de la meta, así que el planificador se detiene, la marca como saturada y pasa el caso a una persona.](/blog/media/process-rules-are-settings.png "Una palanca en su límite pasa a una persona. Las etiquetas del diagrama están en inglés.")
 
 ## Una regla en un documento no se puede ajustar
 
