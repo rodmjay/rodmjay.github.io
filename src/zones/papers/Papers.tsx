@@ -7,7 +7,7 @@ import { meta } from "@/lib/meta";
 import { PaperForm } from "./PaperForm";
 
 type Lang = "en" | "es";
-type Paper = { slug: string; title: string; date: string; version: string; standfirst: string; abstract: string; contents: string[] };
+type Paper = { slug: string; title: string; date: string; version: string; standfirst: string; abstract: string; contents: string[]; figure?: { src: string; width: number; height: number; alt: string; caption: string } };
 const BASE = { en: "/white-papers/", es: "/es/white-papers/" } as const;
 const other = (l: Lang): Lang => (l === "en" ? "es" : "en");
 export const paperUrl = (lang: Lang, slug: string) => `${BASE[lang]}${slug}/`;
@@ -72,6 +72,12 @@ export function PaperPage({ lang, slug }: { lang: Lang; slug: string }) {
           <h2 className="ds-label-large paper-rule" id="abstract">{w.abstract}</h2>
           <p className="ds-body-large">{p.abstract}</p>
         </section>
+        {p.figure && (
+          <figure className="paper-figure">
+            <a href={p.figure.src}><img src={p.figure.src} width={p.figure.width} height={p.figure.height} alt={p.figure.alt} loading="lazy" decoding="async" /></a>
+            <figcaption className="ds-body-medium ds-variant">{p.figure.caption}</figcaption>
+          </figure>
+        )}
         <section aria-labelledby="contents">
           <h2 className="ds-label-large paper-rule" id="contents">{w.contents}</h2>
           <ol className="paper-contents ds-body-large">

@@ -1048,27 +1048,32 @@
     "list": [
       {
         "slug": "software-delivery-control-system",
-        "title": "Software delivery as a control system: a reference model",
-        "date": "2026-12-21",
-        "version": "1.0",
-        "standfirst": "A software delivery pipeline is a dynamic system, and a team can control it with the same feedback structure that engineers use for machines.",
-        "abstract": "AI agents now write, test and merge code faster than people can supervise each change. Dashboards show the result but do not act on it. This paper presents a reference model that treats the software development life cycle (SDLC) as a dynamic system under feedback control. Service level indicators are the sensors. Service level objectives are the setpoints. A registry of bounded settings, called levers, supplies the actuators. A fast loop corrects stuck work within minutes. A slow loop changes one setting at a time and judges the result after a fixed window. An append-only ledger records each action. People keep the decisions that cannot be reversed. The paper maps each part to established control theory and site reliability engineering practice, answers the main objections, and gives an adoption roadmap. It presents a design model, not a measured result, and it reports no outcome data.",
+        "title": "Delivery Under Control: a feedback model for software delivery when AI agents do the work",
+        "date": "2026-12-26",
+        "version": "2.0",
+        "standfirst": "A software delivery pipeline is a dynamic system. A team can control it with the same feedback structure that engineers use for machines.",
+        "abstract": "AI agents now write, test and merge code faster than people can supervise each change. Dashboards show the result but do not act on it. This paper presents a reference model that treats the software development life cycle (SDLC) as a system under feedback control. Service level indicators are the sensors. Service level objectives are the setpoints. A registry of bounded settings, called levers, supplies the actuators. A fast loop corrects stuck work within minutes. A slow loop changes one setting at a time and judges the result after a fixed window. An append-only ledger records each action. People keep the decisions that cannot be reversed. The paper maps each part to established control theory and site reliability engineering practice, answers the main objections, and gives an adoption roadmap. It presents a design model. It reports no outcome data.",
         "contents": [
-          "Executive summary",
+          "Summary",
           "The problem: delivery at agent speed",
-          "Feedback control in brief",
-          "Prior work",
-          "The reference model",
-          "Sensors, setpoints and error",
+          "The model at a glance",
+          "Control basics",
+          "Sensors and targets",
           "Actuators: the lever registry",
-          "Two controllers at two speeds",
-          "Where SRE, AI agents and people fit",
-          "What the model means for each reader",
+          "Two loops at two speeds",
+          "Agents and people",
           "Objections and responses",
           "Failure modes and mitigations",
           "Adoption roadmap",
           "Conclusion"
-        ]
+        ],
+        "figure": {
+          "src": "/img/papers/software-delivery-control-system-fig1.webp",
+          "width": 2550,
+          "height": 1785,
+          "alt": "Diagram of the reference model. The SDLC plant runs from accepted work through code and build, test and review, and merge to deploy, inside enforced safety boundaries. Events and indicators feed a fast loop that acts on single items and a slow loop that runs experiments on the lever registry. Human authority holds merge and production permission and approves experiments. Every loop and decision writes to an append-only audit ledger.",
+          "caption": "Figure 1. Software delivery as a controlled system: the reference model."
+        }
       }
     ]
   }
