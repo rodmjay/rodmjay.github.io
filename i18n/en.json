@@ -641,6 +641,10 @@
         "name": "Folio",
         "line": "A free reader for the sacred texts of the world."
       },
+      "bamboovillage": {
+        "name": "Bamboo Village",
+        "line": "A small merge game: grow sprouts into a jade palace."
+      },
       "rvp": {
         "name": "RVP System",
         "line": "The news read through resources, values and processes."
