@@ -11,7 +11,7 @@ Cuando un elemento de su flujo de entrega rebasa su límite, el sistema debería
 
 El lazo rápido de mi documento técnico existe para quitar ese límite. Corre cada pocos minutos, y cada corrida pasa por un detector, un manual de respuestas, una acción acotada y una entrada en el registro de solo anexión.
 
-![El lazo rápido como cuatro recuadros en fila: un detector encuentra un elemento fuera de su límite, el manual de respuestas elige una acción conocida, una acción acotada corre sobre un solo elemento y el registro de solo anexión la anota. Una flecha punteada regresa del registro al detector cada pocos minutos. Debajo cuelgan protecciones en dorado: un vigilante en cada sensor bajo el detector, y bajo la acción un límite de ritmo por elemento y por hora, una segunda lectura antes de reiniciar y un bloqueo de una corrida por elemento. Una etiqueta verde bajo el manual dice prueba de Ashby, causas y respuestas.](/blog/media/let-a-breach-start-an-action-es.png "El lazo rápido y sus protecciones.")
+![El lazo rápido como cuatro recuadros en fila: un detector encuentra un elemento fuera de su límite, el manual de respuestas elige una acción conocida, una acción acotada corre sobre un solo elemento y el registro de solo anexión la anota. Una flecha punteada regresa del registro al detector cada pocos minutos. Debajo cuelgan protecciones en dorado: un vigilante en cada sensor bajo el detector, y bajo la acción un límite de ritmo por elemento y por hora, una segunda lectura antes de reiniciar y un bloqueo de una corrida por elemento. Una etiqueta verde bajo el manual dice prueba de Ashby, causas y respuestas.](/blog/media/let-a-breach-start-an-action.png "El lazo rápido y sus protecciones. Las etiquetas del diagrama están en inglés.")
 
 ## Detectores
 
