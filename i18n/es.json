@@ -1048,27 +1048,32 @@
     "list": [
       {
         "slug": "software-delivery-control-system",
-        "title": "La entrega de software como sistema de control: un modelo de referencia",
-        "date": "2026-12-21",
-        "version": "1.0",
-        "standfirst": "Un flujo de entrega de software es un sistema dinámico, y un equipo puede controlarlo con la misma estructura de retroalimentación que los ingenieros usan para las máquinas.",
-        "abstract": "Hoy los agentes de IA escriben, prueban e integran código más rápido de lo que las personas pueden supervisar cada cambio. Los tableros muestran el resultado, pero no actúan sobre él. Este documento presenta un modelo de referencia que trata el ciclo de vida del desarrollo de software (SDLC) como un sistema dinámico bajo control por retroalimentación. Los indicadores de nivel de servicio son los sensores. Los objetivos de nivel de servicio son las consignas. Un registro de ajustes acotados, llamados palancas, aporta los actuadores. Un lazo rápido corrige el trabajo atascado en minutos. Un lazo lento cambia un ajuste a la vez y juzga el resultado tras una ventana fija. Un libro de registro de solo anexión guarda cada acción. Las personas conservan las decisiones que no se pueden revertir. El documento relaciona cada parte con la teoría de control establecida y la práctica de ingeniería de confiabilidad de sitios, responde a las principales objeciones y propone una hoja de ruta de adopción. Presenta un modelo de diseño, no un resultado medido, y no reporta datos de resultados.",
+        "title": "Entrega bajo control: un modelo de retroalimentación para la entrega de software cuando los agentes de IA hacen el trabajo",
+        "date": "2026-12-26",
+        "version": "2.0",
+        "standfirst": "Un flujo de entrega de software es un sistema dinámico. Un equipo puede controlarlo con la misma estructura de retroalimentación que los ingenieros usan para las máquinas.",
+        "abstract": "Hoy los agentes de IA escriben, prueban e integran código más rápido de lo que las personas pueden supervisar cada cambio. Los tableros muestran el resultado, pero no actúan sobre él. Este documento presenta un modelo de referencia que trata el ciclo de vida del desarrollo de software (SDLC) como un sistema bajo control por retroalimentación. Los indicadores de nivel de servicio son los sensores. Los objetivos de nivel de servicio son las consignas. Un registro de ajustes acotados, llamados palancas, aporta los actuadores. Un lazo rápido corrige el trabajo atascado en minutos. Un lazo lento cambia un ajuste a la vez y juzga el resultado tras una ventana fija. Un libro de registro de solo anexión guarda cada acción. Las personas conservan las decisiones que no se pueden revertir. El documento relaciona cada parte con la teoría de control establecida y la práctica de ingeniería de confiabilidad de sitios, responde a las principales objeciones y propone una hoja de ruta de adopción. Presenta un modelo de diseño. No reporta datos de resultados.",
         "contents": [
-          "Resumen ejecutivo",
+          "Resumen",
           "El problema: entregar a la velocidad de los agentes",
-          "El control por retroalimentación en breve",
-          "Trabajos previos",
-          "El modelo de referencia",
-          "Sensores, consignas y error",
+          "El modelo de un vistazo",
+          "Bases del control",
+          "Sensores y metas",
           "Actuadores: el registro de palancas",
-          "Dos controladores a dos velocidades",
-          "Dónde encajan SRE, los agentes de IA y las personas",
-          "Qué significa el modelo para cada lector",
+          "Dos lazos a dos velocidades",
+          "Agentes y personas",
           "Objeciones y respuestas",
           "Modos de falla y mitigaciones",
           "Hoja de ruta de adopción",
           "Conclusión"
-        ]
+        ],
+        "figure": {
+          "src": "/img/papers/software-delivery-control-system-fig1.webp",
+          "width": 2550,
+          "height": 1785,
+          "alt": "Diagrama del modelo de referencia. La planta del SDLC va del trabajo aceptado al código y la compilación, la prueba y la revisión, la integración y el despliegue, dentro de límites de seguridad que se hacen cumplir. Los eventos e indicadores alimentan un lazo rápido que actúa sobre cada elemento y un lazo lento que hace experimentos sobre el registro de palancas. La autoridad humana tiene el permiso de integración y de producción y aprueba los experimentos. Cada lazo y cada decisión se escriben en un libro de auditoría de solo anexión.",
+          "caption": "Figura 1. La entrega de software como sistema controlado: el modelo de referencia. Las etiquetas del diagrama están en inglés."
+        }
       }
     ]
   }
