@@ -7,21 +7,21 @@ tags: [architecture, ai, delivery]
 toc: false
 draft: false
 ---
-Cuando un ítem de su flujo de entrega rebasa su límite, el sistema debería actuar sobre él en cuestión de minutos. Si el incumplimiento solo genera un aviso, alguien tiene que leerlo, y esa persona pasa a ser el límite de todo el flujo.
+Cuando un elemento de su flujo de entrega rebasa su límite, el sistema debería actuar sobre él en cuestión de minutos. Si el incumplimiento solo genera un aviso, alguien tiene que leerlo, y esa persona pasa a ser el límite de todo el flujo.
 
 El lazo rápido de mi documento técnico existe para quitar ese límite. Corre cada pocos minutos, y cada corrida pasa por un detector, un manual de respuestas, una acción acotada y una entrada en el registro de solo anexión.
 
-![El lazo rápido como cuatro recuadros en fila: un detector encuentra un ítem fuera de su límite, el manual de respuestas elige una acción conocida, una acción acotada corre sobre un solo ítem y el registro de solo anexión la anota. Una flecha punteada regresa del registro al detector cada pocos minutos. Debajo cuelgan protecciones en dorado: un vigilante en cada sensor bajo el detector, y bajo la acción un límite de ritmo por ítem y por hora, una segunda lectura antes de reiniciar y un bloqueo de una corrida por ítem. Una etiqueta verde bajo el manual dice prueba de Ashby, causas y respuestas.](/blog/media/let-a-breach-start-an-action-es.png "El lazo rápido y sus protecciones.")
+![El lazo rápido como cuatro recuadros en fila: un detector encuentra un elemento fuera de su límite, el manual de respuestas elige una acción conocida, una acción acotada corre sobre un solo elemento y el registro de solo anexión la anota. Una flecha punteada regresa del registro al detector cada pocos minutos. Debajo cuelgan protecciones en dorado: un vigilante en cada sensor bajo el detector, y bajo la acción un límite de ritmo por elemento y por hora, una segunda lectura antes de reiniciar y un bloqueo de una corrida por elemento. Una etiqueta verde bajo el manual dice prueba de Ashby, causas y respuestas.](/blog/media/let-a-breach-start-an-action-es.png "El lazo rápido y sus protecciones.")
 
 ## Detectores
 
-Un detector compara cada ítem con el límite de su etapa. Un pull request lleva demasiado tiempo esperando revisión, o una compilación falló y nadie la tocó. Conviene que los detectores avisen temprano, por ejemplo a la mitad del límite, para que la acción tenga tiempo de surtir efecto antes del incumplimiento.
+Un detector compara cada elemento con el límite de su etapa. Un pull request lleva demasiado tiempo esperando revisión, o una compilación falló y nadie la tocó. Conviene que los detectores avisen temprano, por ejemplo a la mitad del límite, para que la acción tenga tiempo de surtir efecto antes del incumplimiento.
 
 ## El manual de respuestas
 
-El manual asigna a cada detector una acción conocida: asignar un responsable, reiniciar una compilación fallida, resolver un conflicto, empezar una corrección. Cada entrada es una cosa pequeña y concreta que el ejecutor puede hacerle a un solo ítem.
+El manual asigna a cada detector una acción conocida: asignar un responsable, reiniciar una compilación fallida, resolver un conflicto, empezar una corrección. Cada entrada es una cosa pequeña y concreta que el ejecutor puede hacerle a un solo elemento.
 
-Dos detalles lo mantienen seguro. Primero, el lazo rápido no ajusta nada. Nunca mueve un límite de cambios abiertos ni una meta, y actúa sobre un ítem a la vez. Segundo, el manual solo acepta acciones conocidas. Si el texto de un issue o de un archivo le pide a un agente otra cosa, ese texto es un dato y el ejecutor lo ignora. Una lista de acciones permitidas dentro del ejecutor lo hace cumplir.
+Dos detalles lo mantienen seguro. Primero, el lazo rápido no ajusta nada. Nunca mueve un límite de cambios abiertos ni una meta, y actúa sobre un elemento a la vez. Segundo, el manual solo acepta acciones conocidas. Si el texto de un issue o de un archivo le pide a un agente otra cosa, ese texto es un dato y el ejecutor lo ignora. Una lista de acciones permitidas dentro del ejecutor lo hace cumplir.
 
 ## Cuente causas contra respuestas
 
@@ -31,11 +31,11 @@ Yo haría esta prueba antes de construir cualquier otra parte del lazo rápido. 
 
 ## Protéjase de las acciones equivocadas
 
-Una acción automática equivocada tiene un costo. Los tiempos de entrega tienen una cola larga, así que un aviso temprano a veces saltará con un ítem que solo va lento. Yo pondría estas protecciones antes de activar la primera acción:
+Una acción automática equivocada tiene un costo. Los tiempos de entrega tienen una cola larga, así que un aviso temprano a veces saltará con un elemento que solo va lento. Yo pondría estas protecciones antes de activar la primera acción:
 
-- Un límite de ritmo para las acciones, por ítem y por hora.
+- Un límite de ritmo para las acciones, por elemento y por hora.
 - Una segunda lectura antes de cualquier acción disruptiva, como un reinicio o una reasignación.
-- Un bloqueo de corrida, para que dos corridas nunca actúen sobre el mismo ítem.
+- Un bloqueo de corrida, para que dos corridas nunca actúen sobre el mismo elemento.
 - Un freno de carga que detiene el trabajo nuevo cuando las máquinas están ocupadas.
 - Un vigilante que da la alarma cuando un sensor se queda callado, porque un sensor muerto se ve igual que un flujo tranquilo.
 
@@ -51,9 +51,9 @@ Cada detección y cada acción entran en el registro, con quién, qué, cuándo 
 
 1. Elija la etapa donde el trabajo se atora más seguido y anote su límite.
 2. Haga una lista de cada causa de trabajo atorado que conozca en esa etapa. Junto a cada una, escriba la acción que hoy toma una persona.
-3. Marque las acciones que una máquina puede correr sin riesgo sobre un solo ítem. Esas son sus primeras entradas del manual.
+3. Marque las acciones que una máquina puede correr sin riesgo sobre un solo elemento. Esas son sus primeras entradas del manual.
 4. Cuente las causas que quedan sin respuesta. Ese número es el trabajo que las personas siguen cubriendo a mano.
 5. Antes de activar cualquier acción, agregue el límite de ritmo, el bloqueo de corrida y una entrada en el registro por cada corrida.
-6. Ponga el aviso temprano a la mitad del límite y observe cuántas veces salta con ítems que de todos modos iban a terminar.
+6. Ponga el aviso temprano a la mitad del límite y observe cuántas veces salta con elementos que de todos modos iban a terminar.
 
 Los detectores, el manual de respuestas y las protecciones están en la sección 7 del [documento técnico](/es/white-papers/software-delivery-control-system/).
